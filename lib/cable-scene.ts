@@ -59,18 +59,28 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
   // Surface realism: PVC grain, drawn-wire marks on the strands, zinc spangle on galvanised steel.
   const grain = pvcGrain(), tubeMarks = drawnMarks(false), spangle = zincSpangle()
   const tuned = (m: T.MeshStandardMaterial, bump: T.Texture, scale: number, rough: number, metal?: number) => { m.bumpMap = bump; m.bumpScale = scale; m.roughness = rough; if (metal !== undefined) m.metalness = metal; m.needsUpdate = true }
-  tuned(rubber, grain, .32, .43); rubber.color.set(0x15181b)
-  // A soft studio reflection gives the black jacket its gloss while the base stays dark.
-  rubber.clearcoat = .53
-  rubber.clearcoatRoughness = .3
-  tuned(bedding, grain, .35, .62)
-  tuned(aluminium, tubeMarks, .9, .26, 1); aluminium.color.set(0xc9d0d6)
-  tuned(steel, spangle, .4, .36, .9); steel.color.set(0x9aa3a8)
-  colours.forEach(c => tuned(c, grain, .18, .36))
+  tuned(rubber, grain, .15, .49, 0)
+  rubber.color.set(0x171717)
+  rubber.clearcoat = .31
+  rubber.clearcoatRoughness = .4
+  tuned(bedding, grain, .18, .62)
+  bedding.color.set(0x232323)
+  tuned(aluminium, tubeMarks, .65, .33, 1)
+  aluminium.color.set(0xbec2c4)
+  tuned(steel, spangle, .3, .42, .9)
+  steel.color.set(0x929799)
+  const insulationPalette = [0x963d35, 0xb18b2f, 0x305b7c, 0x242424]
+  colours.forEach((material, index) => {
+    tuned(material, grain, .1, .52, 0)
+    material.color.set(insulationPalette[index])
+    material.clearcoat = .12
+    material.clearcoatRoughness = .42
+  })
+  yellow.color.set(0xba913a)
   // Clone the bare metals before assigning the warm strand pulse to the cutaway cables.
   const bareAluminium = aluminium.clone(); bareAluminium.bumpMap = tubeMarks
   const earthSteel = steel.clone(); earthSteel.bumpMap = tubeMarks
-  const copper = new T.MeshPhysicalMaterial({color:0xc97a4a, metalness:1, roughness:.27, bumpMap:tubeMarks, bumpScale:.9, clearcoat:.15})
+  const copper = new T.MeshPhysicalMaterial({color:0xb47450, metalness:1, roughness:.35, bumpMap:tubeMarks, bumpScale:.65, clearcoat:.08})
   const strandPulse = {speed:.55,spacing:.9,width:.1}
   const aluminiumCurrent = addCurrent(aluminium,strandPulse)
   const copperCurrent = addCurrent(copper,strandPulse)
@@ -159,8 +169,6 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
   earth.position.set(1.95,-.18,-.1);earth.rotation.z=-.24;root.add(earth)
   // PCI's four-core armoured copper control cable joins the range at the back right, entering last.
   const copperCable=buildCopperCable(kit,{rubber,bedding,steel,copper})
-  const copperLegend = legendShell(.36,2.2,'CONTROL CABLE')
-  copperLegend.mesh.position.y=-.36; copperCable.group.add(copperLegend.mesh)
   copperCable.group.scale.setScalar(.86);copperCable.group.rotation.set(.05,.3,-.12);copperCable.group.position.set(1.36,.3,-.7);root.add(copperCable.group)
   const companions = [single,aerial,bare,earth,copperCable.group].map(group=>({group,home:group.position.clone(),scale:group.scale.x}))
   // Sparks at the live tips (bare aluminium end, copper strand ends) and motes drifting through the light.
@@ -397,7 +405,7 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
     kit.dispose()
     ;[grain,tubeMarks,spangle].forEach(t=>t.dispose())
     ;[bareAluminium,earthSteel,copper].forEach(m=>m.dispose())
-    ;[powerLegend,copperLegend,bareHalo,earthHalo,bareSparks,copperSparks,dust,copperCable].forEach(x=>x.dispose())
+    ;[powerLegend,bareHalo,earthHalo,bareSparks,copperSparks,dust].forEach(x=>x.dispose())
     environment.dispose();renderer.dispose();canvas.remove();delete host.dataset.ready
     if(art)delete art.dataset.anchors
   }

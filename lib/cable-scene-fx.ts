@@ -199,7 +199,6 @@ export function motes(parent: T.Object3D, count = 140) {
  */
 export function buildCopperCable(kit: CableKit, {rubber, bedding, steel, copper}: {rubber:T.Material, bedding:T.Material, steel:T.Material, copper:T.MeshStandardMaterial}) {
   const group = new T.Group()
-  const materials = [0xc4231c, 0xe6bd16, 0x1f49ad, 0x1b1d20].map(color => new T.MeshPhysicalMaterial({color, roughness:.34, metalness:.04, clearcoat:.45, clearcoatRoughness:.3}))
   kit.cylinder(group, .36, 2.2, -.8, rubber)              // outer sheath, top at y = .3
   kit.collar(group, .345, .3, rubber)
   const armour = kit.track(new T.CylinderGeometry(.021, .021, .3, 14, 1))
@@ -208,14 +207,14 @@ export function buildCopperCable(kit: CableKit, {rubber, bedding, steel, copper}
   group.add(ring)
   kit.cylinder(group, .3, .32, .66, bedding)              // inner sheath, .5 → .82
   const tips: T.Vector3[] = []
-  materials.forEach((material, i) => {
+  kit.materials.colours.forEach((material, i) => {
     const a = i * Math.PI / 2 + Math.PI / 4, x = Math.cos(a) * .135, z = Math.sin(a) * .135
     const top = 1.18 + [0, .09, .04, .13][i]
     kit.cylinder(group, .118, top - .8, (top + .8) / 2, material, x, z)
     strandTip(kit, group, copper, .098, top - .02, top + .3, x, z)
     tips.push(new T.Vector3(x, top + .3, z))
   })
-  return {group, tips, dispose() { materials.forEach(m => m.dispose()) }}
+  return {group, tips}
 }
 
 const up = new T.Vector3(0, 1, 0)
