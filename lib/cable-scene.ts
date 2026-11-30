@@ -123,7 +123,7 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
     {name:'conductor',object:anchor(cores[0].strands,.08,1.98)},
   ].map(a=>({...a,ax:0,ay:0,left:true,last:''}))
   // Printed legend along the sheath, as on PCI's cables.
-  const powerLegend = legendShell(.58,2.65,'PCI CABLES  ·  1.1 kV  ·  4C × 95 mm²  ·  A2XWY  ·  IS 7098')
+  const powerLegend = legendShell(.58,2.65,'XLPE POWER CABLE')
   powerLegend.mesh.position.y=-.9; sheathG.add(powerLegend.mesh)
   root.add(power)
 
@@ -159,8 +159,8 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
   earth.position.set(1.95,-.18,-.1);earth.rotation.z=-.24;root.add(earth)
   // PCI's four-core armoured copper control cable joins the range at the back right, entering last.
   const copperCable=buildCopperCable(kit,{rubber,bedding,steel,copper})
-  const copperLegend = legendShell(.36,2.2,'PCI CABLES  ·  1.1 kV  ·  4C × 2.5 mm² CU  ·  YWY  ·  IS 1554')
-  copperLegend.mesh.position.y=-.8; copperCable.group.add(copperLegend.mesh)
+  const copperLegend = legendShell(.36,2.2,'CONTROL CABLE')
+  copperLegend.mesh.position.y=-.36; copperCable.group.add(copperLegend.mesh)
   copperCable.group.scale.setScalar(.86);copperCable.group.rotation.set(.05,.3,-.12);copperCable.group.position.set(1.36,.3,-.7);root.add(copperCable.group)
   const companions = [single,aerial,bare,earth,copperCable.group].map(group=>({group,home:group.position.clone(),scale:group.scale.x}))
   // Sparks at the live tips (bare aluminium end, copper strand ends) and motes drifting through the light.

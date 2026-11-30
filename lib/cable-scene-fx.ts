@@ -51,23 +51,26 @@ export function zincSpangle() {
   }, [2, 2])
 }
 
-/** Printed legend running along a sheath, as on PCI's real cables. Returns a thin shell to wrap the sheath. */
-export function legendShell(radius: number, length: number, text: string) {
+/** Two aligned lines of ink on the curved sheath, with the brand reading along the cable axis. */
+export function legendShell(radius: number, length: number, cableName: string) {
+  const printLength = length * .72
+  const arc = Math.min(.64,.24 / radius)
   const canvas = document.createElement('canvas')
-  // Drawn at 2x so the print stays crisp on high-density screens.
-  canvas.width = 128; canvas.height = 2048
+  canvas.width = 256; canvas.height = 2048
   const g = canvas.getContext('2d')!
-  g.translate(64, 0); g.rotate(Math.PI / 2)
-  g.fillStyle = 'rgba(214,218,214,.82)'; g.font = '700 30px Arial, Helvetica, sans-serif'; g.textBaseline = 'middle'
-  g.fillText(text, 40, 0)
+  g.translate(canvas.width / 2, canvas.height / 2)
+  g.rotate(-Math.PI / 2)
+  g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.fillStyle = 'rgba(224,229,230,.84)'; g.font = '800 146px Arial, Helvetica, sans-serif'
+  g.fillText('PCI CABLES', 0, -43, canvas.height * .88)
+  g.fillStyle = 'rgba(197,204,206,.76)'; g.font = '700 62px Arial, Helvetica, sans-serif'
+  g.fillText(cableName, 0, 61, canvas.height * .88)
   const texture = new T.CanvasTexture(canvas)
-  texture.wrapS = T.ClampToEdgeWrapping; texture.wrapT = T.RepeatWrapping
-  texture.repeat.set(1, length / 1.15)
   texture.anisotropy = 8
-  // The print occupies a narrow strip of the circumference facing the camera.
-  texture.offset.set(-.42, 0); texture.repeat.x = 8
-  const material = new T.MeshStandardMaterial({map:texture, transparent:true, alphaTest:.35, roughness:.6, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2})
-  const mesh = new T.Mesh(new T.CylinderGeometry(radius * 1.004, radius * 1.004, length, 64, 1, true), material)
+  texture.colorSpace = T.SRGBColorSpace
+  const material = new T.MeshStandardMaterial({map:texture, transparent:true, alphaTest:.06, roughness:.72, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2})
+  const printRadius = radius * 1.004
+  const mesh = new T.Mesh(new T.CylinderGeometry(printRadius, printRadius, printLength, 24, 1, true, .38 - arc / 2, arc), material)
   mesh.renderOrder = 1
   return {mesh, dispose() { texture.dispose(); material.dispose(); mesh.geometry.dispose() }}
 }
