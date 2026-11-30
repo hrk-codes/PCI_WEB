@@ -59,41 +59,24 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
   // Surface realism: PVC grain, drawn-wire marks on the strands, zinc spangle on galvanised steel.
   const grain = pvcGrain(), tubeMarks = drawnMarks(false), spangle = zincSpangle()
   const tuned = (m: T.MeshStandardMaterial, bump: T.Texture, scale: number, rough: number, metal?: number) => { m.bumpMap = bump; m.bumpScale = scale; m.roughness = rough; if (metal !== undefined) m.metalness = metal; m.needsUpdate = true }
-  tuned(rubber, grain, .5, .52); rubber.color.set(0x15181b)
+  tuned(rubber, grain, .32, .43); rubber.color.set(0x15181b)
+  // A soft studio reflection gives the black jacket its gloss while the base stays dark.
+  rubber.clearcoat = .53
+  rubber.clearcoatRoughness = .3
   tuned(bedding, grain, .35, .62)
   tuned(aluminium, tubeMarks, .9, .26, 1); aluminium.color.set(0xc9d0d6)
   tuned(steel, spangle, .4, .36, .9); steel.color.set(0x9aa3a8)
   colours.forEach(c => tuned(c, grain, .18, .36))
-  // Bare conductors and the copper cable get materials of their own, so current lights only them.
+  // Clone the bare metals before assigning the warm strand pulse to the cutaway cables.
   const bareAluminium = aluminium.clone(); bareAluminium.bumpMap = tubeMarks
   const earthSteel = steel.clone(); earthSteel.bumpMap = tubeMarks
   const copper = new T.MeshPhysicalMaterial({color:0xc97a4a, metalness:1, roughness:.27, bumpMap:tubeMarks, bumpScale:.9, clearcoat:.15})
-
-  // Energy pulse: a soft orange band scrolling along additive shells. No post-processing.
-  const band = new Uint8Array(128*4)
-  for (let i=0;i<128;i++) {
-    const v=i/127, core=Math.exp(-(((v-.5)/.07)**2)), tail=Math.exp(-(((v-.36)/.16)**2))*.28
-    const a=Math.round(Math.min(1,core+tail)*255)
-    band.set([a,a,a,a],i*4)
-  }
-  const bandTexture = new T.DataTexture(band,1,128)
-  bandTexture.wrapS = bandTexture.wrapT = T.RepeatWrapping
-  bandTexture.magFilter = bandTexture.minFilter = T.LinearFilter
-  bandTexture.needsUpdate = true
-  const bandTextureB = bandTexture.clone()
-  bandTextureB.needsUpdate = true
-  const pulseMaterial = (map:T.Texture,opacity:number) => new T.MeshBasicMaterial({color:0xff7444,alphaMap:map,transparent:true,premultipliedAlpha:true,opacity,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,side:T.DoubleSide})
-  const pulseA = pulseMaterial(bandTexture,1), pulseB = pulseMaterial(bandTextureB,1), glow = pulseMaterial(bandTexture,.35)
-  const shells: T.Mesh[] = []
+  const strandPulse = {speed:.55,spacing:.9,width:.1}
+  const aluminiumCurrent = addCurrent(aluminium,strandPulse)
+  const copperCurrent = addCurrent(copper,strandPulse)
 
   const root = new T.Group()
   scene.add(root)
-  function shell(parent:T.Object3D,r:number,length:number,y:number,material:T.Material,x=0,z=0) {
-    const geo = track(new T.CylinderGeometry(r,r,length,40,1,true))
-    const mesh = new T.Mesh(geo,material)
-    mesh.position.set(x,y,z); mesh.visible=false; mesh.renderOrder=2
-    parent.add(mesh); shells.push(mesh)
-  }
   // Anchor points sit on the camera-facing side of each layer.
   const facing = new T.Vector3(.37,0,.93).normalize()
   function anchor(parent:T.Object3D,r:number,y:number) {
@@ -147,7 +130,6 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
   // A separate single-core covered conductor, with its own metallic end face.
   const single = new T.Group()
   cylinder(single,.31,2.6,-.85,rubber)
-  shell(single,.325,2.6,-.85,pulseA)
   collar(single,.295,.45,rubber)
   bundle(single,.265,.35,1.4)
   single.rotation.z=.12;single.position.set(-1.05,-.32,-.15);root.add(single)
@@ -157,7 +139,6 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
     const angle=i*Math.PI*2/3
     const x=Math.cos(angle)*.27,z=Math.sin(angle)*.27
     cylinder(aerial,.265,2.5,-.8,rubber,x,z)
-    shell(aerial,.28,2.5,-.8,i%2?pulseA:pulseB,x,z)
     cylinder(aerial,.24,.1,.48,bedding,x,z)
     bundle(aerial,.22,.44,1.12+(i%2)*.09,x,z)
   }
@@ -178,7 +159,6 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
   earth.position.set(1.95,-.18,-.1);earth.rotation.z=-.24;root.add(earth)
   // PCI's four-core armoured copper control cable joins the range at the back right, entering last.
   const copperCable=buildCopperCable(kit,{rubber,bedding,steel,copper})
-  const copperCurrent=addCurrent(copper,{speed:.55,spacing:.9,width:.1})
   const copperLegend = legendShell(.36,2.2,'PCI CABLES  ·  1.1 kV  ·  4C × 2.5 mm² CU  ·  YWY  ·  IS 1554')
   copperLegend.mesh.position.y=-.8; copperCable.group.add(copperLegend.mesh)
   copperCable.group.scale.setScalar(.86);copperCable.group.rotation.set(.05,.3,-.12);copperCable.group.position.set(1.36,.3,-.7);root.add(copperCable.group)
@@ -287,21 +267,16 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
       c.group.scale.setScalar(c.scale*lerp(.7,1,t))
     })
     const pulseOn=tl.pulse>.001
-    shells.forEach(s=>{s.visible=pulseOn})
     const seconds=now/1000, live=tl.pulse
-    bareCurrent.curTime.value=copperCurrent.curTime.value=seconds
+    bareCurrent.curTime.value=aluminiumCurrent.curTime.value=copperCurrent.curTime.value=seconds
     // The earth wire flickers irregularly rather than streaming.
     earthCurrent.curTime.value=seconds
     bareCurrent.curStrength.value=1.45*live
+    aluminiumCurrent.curStrength.value=.82*live
     copperCurrent.curStrength.value=1.1*live
     earthCurrent.curStrength.value=.6*live*(.55+.45*Math.abs(Math.sin(seconds*7.3)*Math.sin(seconds*2.1)))
     bareHalo.mesh.visible=earthHalo.mesh.visible=pulseOn
     bareSparks.update(seconds,live);copperSparks.update(seconds,live*.8);dust.update(seconds,Math.max(live,tl.companions*.6))
-    if (pulseOn) {
-      const travel=now*.00042+progress*1.5
-      bandTexture.offset.y=-(travel%1);bandTextureB.offset.y=-((travel+.47)%1)
-      pulseA.opacity=pulseB.opacity=tl.pulse*.95;glow.opacity=tl.pulse*.32
-    }
     camera.position.copy(cameraHome).multiplyScalar(cameraScale*lerp(.9,1,settle))
     camera.lookAt(lookAt)
     renderer.render(scene,camera)
@@ -423,8 +398,6 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
     ;[grain,tubeMarks,spangle].forEach(t=>t.dispose())
     ;[bareAluminium,earthSteel,copper].forEach(m=>m.dispose())
     ;[powerLegend,copperLegend,bareHalo,earthHalo,bareSparks,copperSparks,dust,copperCable].forEach(x=>x.dispose())
-    ;[pulseA,pulseB,glow].forEach(m=>m.dispose())
-    bandTexture.dispose();bandTextureB.dispose()
     environment.dispose();renderer.dispose();canvas.remove();delete host.dataset.ready
     if(art)delete art.dataset.anchors
   }

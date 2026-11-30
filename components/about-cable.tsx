@@ -5,6 +5,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { CableScene } from '@/components/cable-scene'
 import { aboutTimeline, chapterAt } from '@/lib/about-timeline'
+import openingFrame from '@/public/media/about-cable-opening.webp'
+import settledFrame from '@/public/media/about-cable-settled.webp'
 import './about-cable.css'
 
 /** Layers called out during the anatomy beat; anchor names match lib/cable-scene.ts. */
@@ -115,8 +117,8 @@ export function AboutCable() {
             <div className="conductor-halo"/>
             <div className="conductor-grid"/>
             <div className="conductor-main">
-              <Image className="cable-fallback cable-fallback-opening" src="/media/about-cable-opening.webp" width={1280} height={800} alt="" sizes="(max-width: 820px) 100vw, 70vw" />
-              <Image className="cable-fallback cable-fallback-settled" src="/media/about-cable-settled.webp" width={1280} height={800} alt="" sizes="(max-width: 820px) 100vw, 70vw" />
+              <Image className="cable-fallback cable-fallback-opening" src={openingFrame} alt="" sizes="(max-width: 820px) 100vw, 70vw" />
+              <Image className="cable-fallback cable-fallback-settled" src={settledFrame} alt="" sizes="(max-width: 820px) 100vw, 70vw" />
               <CableScene />
             </div>
             <div className="conductor-floor"/>
