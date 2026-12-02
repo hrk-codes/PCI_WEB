@@ -19,7 +19,7 @@
   display: inline-flex;
   align-items: center;
   gap: .55rem;
-  min-height: 44px;
+  min-height: max(44px,2.3913rem);
   color: var(--navy);
   font-size: .85rem;
   font-weight: 800;
@@ -40,7 +40,7 @@
   margin-bottom: clamp(3rem, 7vw, 6rem);
   padding: clamp(1rem, 3.2vw, 2.75rem);
   border: 1px solid #cdd6d5;
-  border-top: 3px solid var(--orange);
+  border-top: max(3px,0.163rem) solid var(--orange);
   background: #eeeee5;
 }
 
@@ -52,7 +52,7 @@
 
 .directoryHeading h2:focus-visible {
   outline: 2px solid #2c627e;
-  outline-offset: 4px;
+  outline-offset: max(4px,0.2174rem);
 }
 
 .directoryHeading p {
@@ -81,7 +81,7 @@
 .filters select {
   width: 100%;
   min-width: 0;
-  min-height: 44px;
+  min-height: max(44px,2.3913rem);
   padding: .45rem .7rem;
   border: 1px solid #81929a;
   border-radius: 0;
@@ -103,7 +103,7 @@
 }
 
 .filterActions :global(.button) {
-  min-height: 44px;
+  min-height: max(44px,2.3913rem);
   padding-block: .45rem;
 }
 
@@ -111,7 +111,7 @@
 .empty a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: max(44px,2.3913rem);
   color: var(--navy);
   font-size: .82rem;
   font-weight: 800;
@@ -201,7 +201,7 @@
   display: inline-flex;
   align-items: center;
   gap: .3rem;
-  min-height: 44px;
+  min-height: max(44px,2.3913rem);
   padding: .4rem .65rem;
   border: 1px solid #81929a;
   background: var(--white);
@@ -224,7 +224,7 @@
 }
 
 .additional summary {
-  min-height: 44px;
+  min-height: max(44px,2.3913rem);
   padding-block: .65rem;
   color: var(--navy);
   font-weight: 800;

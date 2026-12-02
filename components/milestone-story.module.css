@@ -40,7 +40,7 @@
 
 .start {
   display: inline-flex;
-  min-height: 44px;
+  min-height: max(44px,2.3913rem);
   align-items: center;
   gap: .6rem;
   margin-top: 1rem;
@@ -97,9 +97,9 @@
 
 .index {
   position: sticky;
-  top: 125px;
+  top: max(125px,6.7935rem);
   align-self: start;
-  border-top: 3px solid var(--orange);
+  border-top: max(3px,0.163rem) solid var(--orange);
   background: #eeeee5;
 }
 
@@ -118,7 +118,7 @@
 .index a {
   display: grid;
   gap: .1rem;
-  min-height: 44px;
+  min-height: max(44px,2.3913rem);
   padding: .65rem 1rem;
   border-top: 1px solid #d1d9d7;
   color: var(--navy);
@@ -185,8 +185,8 @@
 .events::before {
   content: '';
   position: absolute;
-  inset: .6rem auto .2rem 5px;
-  width: 3px;
+  inset: .6rem auto .2rem max(5px,0.2717rem);
+  width: max(3px,0.163rem);
   border-radius: 2px;
   background: linear-gradient(90deg, #7c919b, #e2ebeb, #7c919b);
 }
@@ -200,12 +200,12 @@
   content: '';
   position: absolute;
   inset: .42rem auto auto 0;
-  width: 13px;
-  height: 13px;
+  width: max(13px,0.7065rem);
+  height: max(13px,0.7065rem);
   border: 2px solid #839aa5;
   border-radius: 50%;
   background: var(--navy);
-  box-shadow: 0 0 0 3px var(--paper);
+  box-shadow: 0 0 0 max(3px,0.163rem) var(--paper);
 }
 
 .events time {
@@ -261,8 +261,8 @@
   padding: 1.15rem;
   border: 1px solid #aebfc3;
   background:
-    linear-gradient(#6c828d13 1px, transparent 1px) 0 0 / 22px 22px,
-    linear-gradient(90deg, #6c828d13 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(#6c828d13 1px, transparent 1px) 0 0 / max(22px,1.1957rem) max(22px,1.1957rem),
+    linear-gradient(90deg, #6c828d13 1px, transparent 1px) 0 0 / max(22px,1.1957rem) max(22px,1.1957rem),
     #e5edeb;
   color: var(--navy);
 }
@@ -287,8 +287,8 @@
 .exportLine::before {
   content: '';
   position: absolute;
-  inset: 7px 25% auto;
-  height: 4px;
+  inset: max(7px,0.3804rem) 25% auto;
+  height: max(4px,0.2174rem);
   background: linear-gradient(#7c919b, #e2ebeb, #7c919b);
 }
 
@@ -301,9 +301,9 @@
 
 .exportLine div::before {
   content: '';
-  width: 18px;
-  height: 18px;
-  border: 3px solid #a7bbc6;
+  width: max(18px,0.9783rem);
+  height: max(18px,0.9783rem);
+  border: max(3px,0.163rem) solid #a7bbc6;
   border-radius: 50%;
   background: var(--navy);
 }
@@ -318,7 +318,7 @@
 }
 
 .additional summary {
-  min-height: 44px;
+  min-height: max(44px,2.3913rem);
   padding-block: .7rem;
   color: var(--navy);
   font-weight: 800;
@@ -327,7 +327,7 @@
 
 .more {
   padding: clamp(1.25rem, 3vw, 2.1rem);
-  border-top: 3px solid var(--orange);
+  border-top: max(3px,0.163rem) solid var(--orange);
   background: #eeeee5;
 }
 
@@ -351,7 +351,7 @@
 
 .related a {
   display: inline-flex;
-  min-height: 44px;
+  min-height: max(44px,2.3913rem);
   align-items: center;
   color: var(--navy);
   font-size: .82rem;

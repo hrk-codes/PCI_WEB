@@ -13,7 +13,7 @@ export const menus = [
   { title: 'Updates', items: [['Blog','/blog/'], ['Press releases','/press-releases/'], ['Gallery','/gallery/']] },
 ]
 export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
-  return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={diagonal ? 'M6 18 18 6M7 6h11v11' : 'M3 12h17m-7-7 7 7-7 7'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+  return <svg width="17" height="17" style={{ width: 'max(17px, .924rem)', height: 'max(17px, .924rem)' }} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={diagonal ? 'M6 18 18 6M7 6h11v11' : 'M3 12h17m-7-7 7 7-7 7'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
 }
 export function Brand({ live = false }: { live?: boolean }) {
   return <Link className="brand" href="/">{live ? <HeaderLogo/> : <span className="brand-mark"><Image src="/media/logo.webp" width={62} height={48} alt="" /></span>}<span><strong>PCI Cables</strong><small>INDUSTRIES PVT. LTD.</small></span></Link>
