@@ -1,5 +1,6 @@
 'use client'
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { milestoneChapter, milestoneKinds, milestoneYears, milestones, type MilestoneKind } from '@/content/milestones'
 import styles from './milestone-story.module.css'
@@ -7,73 +8,107 @@ import styles from './milestone-story.module.css'
 type Filter = 'all' | 'first' | MilestoneKind
 
 const years = [...new Set(milestones.map(m => milestoneChapter(m.date)))]
-const slug = (year: string) => year.replace('–', '-')
-const filters: [Filter, string][] = [['all', 'All'], ['first', 'Firsts'], ['Order', 'Orders'], ['Delivered', 'Deliveries'], ['Export', 'Exports'], ['Event', 'Events'], ['Company', 'Company']]
+const chapters = years.map(year => ({year, items: milestones.filter(m => milestoneChapter(m.date) === year)}))
+const yearId = (year: string) => 'year-' + year.replace('–', '-')
+const filters: [Filter, string][] = [
+  ['all', 'All milestones'], ['first', 'PCI firsts'], ['Order', 'Orders'], ['Delivered', 'Deliveries'],
+  ['Export', 'Exports'], ['Event', 'Events'], ['Company', 'Company'],
+]
 
-/**
- * The timeline: a sticky bar with the year rail (jump to a year; the year in view is highlighted) and type filters,
- * then a spine of years, each with its milestones as cards. Without JavaScript every milestone is shown.
- */
 export function MilestoneTimeline() {
   const [filter, setFilter] = useState<Filter>('all')
   const [current, setCurrent] = useState(years[0])
-  const root = useRef<HTMLDivElement>(null)
-  const matches = useMemo(() => (kind: MilestoneKind, first?: boolean) => filter === 'all' || (filter === 'first' ? !!first : kind === filter), [filter])
+  const root = useRef<HTMLElement>(null)
+  const bar = useRef<HTMLDivElement>(null)
+  const visibleChapters = chapters.map(({year, items}) => ({
+    year,
+    items: items.filter(m => filter === 'all' || (filter === 'first' ? m.first : m.kind === filter)),
+  }))
+  const activeYear = visibleChapters.find(chapter => chapter.year === current && chapter.items.length)?.year
+    ?? visibleChapters.find(chapter => chapter.items.length)?.year
+  const shown = visibleChapters.reduce((sum, chapter) => sum + chapter.items.length, 0)
 
   useEffect(() => {
-    const rows = [...(root.current?.querySelectorAll<HTMLElement>('[data-year]') ?? [])]
-    const seen = new IntersectionObserver(entries => {
-      const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-      if (visible) setCurrent((visible.target as HTMLElement).dataset.year!)
-    }, { rootMargin: '-35% 0px -55% 0px' })
-    rows.forEach(row => seen.observe(row))
-    return () => seen.disconnect()
+    const timeline = root.current!
+    const toolbar = bar.current!
+    const header = document.querySelector<HTMLElement>('.site-head')
+    const rows = [...timeline.querySelectorAll<HTMLElement>('[data-year]')]
+    let frame = 0
+
+    function highlightYear() {
+      frame = 0
+      const top = Math.max(header?.getBoundingClientRect().bottom ?? 0, toolbar.getBoundingClientRect().bottom)
+      const landmark = top + Math.min(120, innerHeight * .16)
+      const chapter = rows.findLast(row => row.getBoundingClientRect().top <= landmark) ?? rows[0]
+      if (chapter) setCurrent(chapter.dataset.year!)
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(highlightYear)
+    }
+
+    function measureToolbar() {
+      const sticky = getComputedStyle(toolbar).position === 'sticky'
+      timeline.style.setProperty('--milestone-toolbar', sticky ? toolbar.offsetHeight + 'px' : '0px')
+      schedule()
+    }
+
+    const resize = new ResizeObserver(measureToolbar)
+    resize.observe(toolbar)
+    window.addEventListener('resize', measureToolbar)
+    window.addEventListener('scroll', schedule, {passive: true})
+    measureToolbar()
+
+    return () => {
+      cancelAnimationFrame(frame)
+      resize.disconnect()
+      window.removeEventListener('resize', measureToolbar)
+      window.removeEventListener('scroll', schedule)
+    }
   }, [filter])
 
-  const shown = milestones.filter(m => matches(m.kind, m.first)).length
-  return <div ref={root} className={styles.timeline}>
-    <div className={styles.bar}>
+  return <section ref={root} className={styles.timeline} aria-label="Milestone timeline">
+    <div ref={bar} className={styles.bar}>
       <div className={`wrap ${styles.barInner}`}>
         <nav className={styles.rail} aria-label="Jump to a year">
-          {years.map(year => {
-            const count = milestones.filter(m => milestoneChapter(m.date) === year && matches(m.kind, m.first)).length
-            return <a key={year} href={`#year-${slug(year)}`} aria-current={current === year ? 'true' : undefined} aria-disabled={!count || undefined}>{year}<small>{count}</small></a>
-          })}
+          {visibleChapters.map(({year, items}) => items.length
+            ? <a key={year} href={`#${yearId(year)}`} aria-current={activeYear === year ? 'true' : undefined}>{year}</a>
+            : <span key={year} aria-disabled="true">{year}</span>)}
         </nav>
-        <div className={styles.filters} role="group" aria-label="Show milestones by type">
-          {filters.map(([value, label]) => <button key={value} type="button" data-kind={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
-        </div>
+        <label className={styles.filter}>
+          <span>Filter</span>
+          <select value={filter} onChange={event => setFilter(event.target.value as Filter)}>
+            {filters.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
       </div>
     </div>
-    <p className={styles.status} aria-live="polite">{filter === 'all' ? `${milestones.length} milestones since 2013` : `Showing ${shown} of ${milestones.length} milestones`}</p>
+    <p className={styles.status} role="status">{`Showing ${shown} of ${milestones.length} milestones`}</p>
 
     <div className={`wrap ${styles.spine}`}>
-      {years.map((year, y) => {
-        const items = milestones.filter(m => milestoneChapter(m.date) === year && matches(m.kind, m.first))
-        if (!items.length) return null
-        return <section key={year} id={`year-${slug(year)}`} data-year={year} className={styles.year} aria-labelledby={`year-${slug(year)}-title`}>
-          <header className={styles.yearHead} data-reveal style={{ '--d': 0 } as CSSProperties}>
-            <h2 id={`year-${slug(year)}-title`}>{year}</h2>
-            <p>{milestoneYears[year]}</p>
-            <small>{items.length} {items.length === 1 ? 'milestone' : 'milestones'}</small>
-          </header>
-          <ol className={styles.cards}>
-            {items.map((m, i) => <li key={m.date + m.title} className={styles.card} data-kind={m.kind} data-reveal style={{ '--d': i + 1 } as CSSProperties}>
-              <div className={styles.cardTop}>
-                <time dateTime={m.date}>{m.month ? `${m.month} ${m.date.slice(0, 4)}` : m.date.slice(0, 4)}</time>
-                <span className={styles.kind}>{milestoneKinds[m.kind]}</span>
-              </div>
+      {visibleChapters.filter(chapter => chapter.items.length).map(({year, items}) => <section
+        key={year} id={yearId(year)} data-year={year} className={styles.year} aria-labelledby={`${yearId(year)}-title`}
+      >
+        <header className={styles.yearHead}>
+          <h2 id={`${yearId(year)}-title`}>{year}</h2>
+          <p>{milestoneYears[year]}</p>
+        </header>
+        <ol className={styles.entries}>
+          {items.map(m => <li key={m.date + m.title} className={styles.entry} data-kind={m.kind}>
+            <div className={styles.entryMeta}>
+              <time dateTime={m.date}>{m.month ? `${m.month} ${m.date.slice(0, 4)}` : m.date.slice(0, 4)}</time>
+              <span className={styles.kind}>{milestoneKinds[m.kind]}</span>
+            </div>
+            <div className={styles.entryCopy}>
               <h3>{m.title}</h3>
-              <p>{m.detail}</p>
-              {(m.first || m.link) && <div className={styles.cardFoot}>
-                {m.first && <span className={styles.first}>First for PCI</span>}
-                {m.link && <Link href={m.link.href}>{m.link.label} <span aria-hidden="true">→</span></Link>}
-              </div>}
-            </li>)}
-          </ol>
-          {y < years.length - 1 && <span className={styles.joint} aria-hidden="true"/>}
-        </section>
-      })}
+              {m.detail && <p>{m.detail}</p>}
+            </div>
+            {m.link && <Link className={styles.entryLink} href={m.link.href} aria-label={`${m.link.label} · ${m.title}`}>
+              {m.link.label} <span aria-hidden="true">↗</span>
+            </Link>}
+          </li>)}
+        </ol>
+      </section>)}
     </div>
-  </div>
+  </section>
 }

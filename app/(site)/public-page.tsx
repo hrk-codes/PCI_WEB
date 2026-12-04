@@ -16,6 +16,7 @@ import { ManagementPage } from '@/components/management-page'
 import { ProductRange } from '@/components/product-range'
 import { BlogPage } from '@/components/blog-page'
 import { PressCoverage } from '@/components/press-coverage'
+import pageCopy from '@/content/page-copy.json'
 import { address, articles, catalogue, cleanHtml, company, edited, families, metaDescription, publicDocs, shareImage, siteUrl, structured } from '@/lib/content'
 
 /**
@@ -40,7 +41,7 @@ const intros: Record<string, [string,string]> = {
   testing: ['Testing facilities', 'Our in-house laboratory tests what we make, from the breaking load of a conductor to the smoke density of an FRLSH cable: 25 tests on calibrated equipment.'],
   certificates: ['Certifications', 'ISO 9001, 14001 and 45001 management systems and eight BIS product licences stand behind every PCI cable, conductor and earth wire we make.'],
   management: ['Management', 'Meet the board and senior management guiding PCI Cables’ manufacturing, sales and business development from our works in Dankuni, West Bengal.'],
-  achievements: ['Built connection by connection.', 'Follow PCI Cables from its first years in West Bengal through cable and conductor manufacturing, first exports and new product milestones.'],
+  achievements: ['Built connection by connection.', 'From our founding in Dankuni in 2013 to new conductors, rail projects and first exports.'],
 }
 /** Search-result descriptions (120–160 characters) where the page's visible intro is too long or too short for a
  *  snippet. They only change the meta description; the page text and its CMS copy stay as written. */
@@ -106,10 +107,11 @@ async function resolve(segments: string[]) {
     const title = revision?.title.trim()
     const summary = revision?.summary.trim()
     const html = revision?.html.trim()
+    const legacySummary = first === 'achievements' && summary === pageCopy.achievements.summary
     return {
       slug: first,
       title: title && title !== doc?.title.trim() ? title : intros[first][0],
-      summary: summary && summary !== doc?.summary.trim() ? summary : intros[first][1],
+      summary: summary && summary !== doc?.summary.trim() && !legacySummary ? summary : intros[first][1],
       html: html && html !== cleanHtml(doc?.html || '').trim() ? html : '',
       product: undefined,
       article: undefined,
