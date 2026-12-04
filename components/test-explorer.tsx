@@ -5,7 +5,7 @@ import { testFamilies, tests, type TestFamily } from '@/content/capabilities'
 import styles from './capabilities.module.css'
 
 /** Line icons for the four test families. */
-export function FamilyIcon({ family }: { family: TestFamily }) {
+function FamilyIcon({ family }: { family: TestFamily }) {
   const paths: Record<TestFamily, React.ReactNode> = {
     conductor: <><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="6.6" r="2.4"/><circle cx="12" cy="17.4" r="2.4"/><circle cx="7.3" cy="9.3" r="2.4"/><circle cx="16.7" cy="9.3" r="2.4"/><circle cx="7.3" cy="14.7" r="2.4"/><circle cx="16.7" cy="14.7" r="2.4"/></>,
     electrical: <path d="M13.5 2.5 5 13.5h6l-1.5 8 8.5-11h-6l1.5-8Z"/>,
@@ -22,17 +22,23 @@ export function TestExplorer() {
   const families = Object.entries(testFamilies) as [TestFamily, typeof testFamilies[TestFamily]][]
   return <div className={styles.explorer}>
     <div className={styles.filters} role="group" aria-label="Filter tests by family">
-      <button type="button" aria-pressed={family === 'all'} onClick={() => setFamily('all')}>All tests <b>{tests.length}</b></button>
+      <button type="button" aria-pressed={family === 'all'} onClick={() => setFamily('all')}>All tests</button>
       {families.map(([id, f]) => <button type="button" key={id} data-family={id} aria-pressed={family === id} onClick={() => setFamily(id)}>
-        <FamilyIcon family={id}/>{f.name} <b>{tests.filter(test => test.family === id).length}</b>
+        <FamilyIcon family={id}/>{f.name}
       </button>)}
     </div>
-    <p className={styles.filterNote} aria-live="polite">{family === 'all' ? `All ${tests.length} tests in PCI’s laboratory, numbered as in our published list.` : `${shown.length} ${testFamilies[family].name.toLowerCase()} tests: ${testFamilies[family].text}`}</p>
-    <ol className={styles.testGrid}>
+    <p className={styles.filterNote} role="status">{family === 'all' ? `${tests.length} tests · Select a test to see what it measures.` : `${shown.length} tests · ${testFamilies[family].text}`}</p>
+    <ol className={styles.testGrid} role="list">
       {tests.map(test => <li key={test.no} data-family={test.family} hidden={family !== 'all' && test.family !== family}>
-        <div className={styles.testTop}><span className={styles.testNo}>{String(test.no).padStart(2, '0')}</span><span className={styles.testFamily}><FamilyIcon family={test.family}/>{testFamilies[test.family].short}</span></div>
-        <h3>{test.name}</h3>
-        <p>{test.proves}</p>
+        <details>
+          <summary>
+            <span className={styles.testNo}>{String(test.no).padStart(2, '0')}</span>
+            <span className={styles.testName}>{test.name}</span>
+            <span className={styles.testFamily}>{testFamilies[test.family].short}</span>
+            <span className={styles.testToggle} aria-hidden="true"/>
+          </summary>
+          <p>{test.proves}</p>
+        </details>
       </li>)}
     </ol>
   </div>

@@ -38,7 +38,7 @@ const intros: Record<string, [string,string]> = {
   blog: ['Stories and updates', 'Events, project news and manufacturing updates from PCI Cables.'],
   turnover: ['Company turnover', `PCI Cables’ published financial year turnover from ${turnoverFirstYear} through ${turnoverLatestYear}.`],
   clients: ['Clients', 'Explore the organisations PCI Cables has supplied across utilities, rail and public sector, international markets, and renewable energy.'],
-  testing: ['Testing facilities', 'Our in-house laboratory tests what we make, from the breaking load of a conductor to the smoke density of an FRLSH cable: 25 tests on calibrated equipment.'],
+  testing: ['Testing facilities', 'Our Dankuni laboratory checks conductor strength, cable insulation and fire performance.'],
   certificates: ['Certifications', 'ISO 9001, 14001 and 45001 management systems and eight BIS product licences stand behind every PCI cable, conductor and earth wire we make.'],
   management: ['Management', 'Meet the board and senior management guiding PCI Cables’ manufacturing, sales and business development from our works in Dankuni, West Bengal.'],
   achievements: ['Built connection by connection.', 'From our founding in Dankuni in 2013 to new conductors, rail projects and first exports.'],
@@ -107,7 +107,7 @@ async function resolve(segments: string[]) {
     const title = revision?.title.trim()
     const summary = revision?.summary.trim()
     const html = revision?.html.trim()
-    const legacySummary = first === 'achievements' && summary === pageCopy.achievements.summary
+    const legacySummary = (first === 'achievements' || first === 'testing') && summary === pageCopy[first].summary
     return {
       slug: first,
       title: title && title !== doc?.title.trim() ? title : intros[first][0],
