@@ -155,7 +155,8 @@
   box-shadow: 0 0 0 .24rem var(--paper);
 }
 .yearHead h2 { font-size: clamp(2.1rem, 3.45vw, 3.05rem); line-height: 1; }
-.yearHead p { margin-top: .4rem; color: var(--muted); font-size: .81rem; line-height: 1.45; }
+.yearDash { margin-inline: .16em; font-size: .66em; vertical-align: .15em; }
+.yearHead p { margin-top: .25rem; color: var(--muted); font-size: .81rem; line-height: 1.45; }
 
 .entries {
   min-width: 0;

@@ -90,7 +90,9 @@ export function MilestoneTimeline() {
         key={year} id={yearId(year)} data-year={year} className={styles.year} aria-labelledby={`${yearId(year)}-title`}
       >
         <header className={styles.yearHead}>
-          <h2 id={`${yearId(year)}-title`}>{year}</h2>
+          <h2 id={`${yearId(year)}-title`}>
+            {year.split(/(–)/).map(part => part === '–' ? <span key={part} className={styles.yearDash}>{part}</span> : part)}
+          </h2>
           <p>{milestoneYears[year]}</p>
         </header>
         <ol className={styles.entries}>

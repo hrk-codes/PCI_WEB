@@ -33,6 +33,7 @@ export const milestoneYears: Record<string, string> = {
   '2023': 'New alloys and rail projects',
   '2024': 'New orders and conductor types',
   '2025': 'Exhibition and 33 kV milestone',
+  '2026': 'High-temperature conductors',
 }
 
 export const milestones: Milestone[] = [
@@ -55,4 +56,12 @@ export const milestones: Milestone[] = [
   { date: '2024-12', month: 'Dec', kind: 'Delivered', first: true, title: 'First MVCC order completed', detail: '52.8 mm² ACS Rabbit covered conductor.', link: { label: 'MVCC', href: '/products/covered-conductor/' } },
   { date: '2025-02', month: 'Feb', kind: 'Event', title: 'PCI at ELECRAMA 2025', detail: 'Cables, conductors and earth wire at India Expo Mart, Greater Noida.', link: { label: 'Read update', href: '/blog/pci-have-participated-at-elecrama-2025/' } },
   { date: '2025-09', month: 'Sep', kind: 'Delivered', first: true, title: 'First 33 kV covered conductor completed', detail: '353 mm² conductor.', link: { label: 'MVCC', href: '/products/covered-conductor/' } },
+  {
+    date: '2026',
+    kind: 'Order',
+    first: true,
+    title: 'First major HTLS conductor order',
+    detail: 'High-temperature, low-sag conductors help increase transmission capacity by carrying more current while limiting sag at elevated temperatures.',
+    link: { label: 'HTLS range', href: '/conductors/#htls' },
+  },
 ]
