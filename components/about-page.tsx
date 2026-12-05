@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import Link from 'next/link'
 import { catalogue } from '@/lib/content'
+import { productStructure, type ProductFamily } from '@/content/product-structure'
 import { reachExports, reachIndiaCount } from '@/content/reach'
 import { Arrow, Kicker, Picture } from './site'
 import { PciLogo3D } from './pci-logo-3d'
@@ -17,11 +18,12 @@ const facts = [
   {value:800, unit:'kV', label:'Line rating our conductors serve', count:true},
 ]
 
-const range = [
-  {family:'cables', title:'Cables', image:'/media/products/lt-xlpe-cable.webp', text:'PVC and XLPE insulated power and control cables, service and aerial bunched cables up to 1.1 kV, and covered conductors up to 33 kV.'},
-  {family:'conductors', title:'Overhead conductors', image:'/media/products/acsr.webp', text:'AAC, AAAC, ACSR, AACSR, AL-59, ACAR and ECO conductors for lines up to 800 kV, made to BIS, BS, IEC and ASTM standards.'},
-  {family:'earth-wire', title:'Earth wire', image:'/media/products/gi-earth-wire.webp', text:'Hot-dip galvanised steel earth wire and stay strand that shields lines and anchors their supports.'},
-]
+const familyModels: Record<ProductFamily['id'], string> = {
+  conductors: 'acsr',
+  cables: 'lt-xlpe-cable',
+  'earth-wire': 'gi-earth-wire',
+}
+const productsBySlug = Object.fromEntries(catalogue.map(product => [product.slug, product]))
 
 const iso = [
   {code:'ISO 9001:2015', name:'Quality management'},
@@ -122,16 +124,19 @@ export function AboutPage({ title, intro, children }: { title: string; intro: st
           <p>From the conductor strung between towers to the cable that reaches a customer’s meter, PCI’s range covers the whole line.</p>
         </div>
         <div className={styles.rangeGrid}>
-          {range.map((item, i) => {
-            const items = catalogue.filter(p => p.family === item.family)
-            return <article key={item.family} className={styles.rangeCard} data-reveal style={d(i)}>
-              <div className={styles.rangeImage}><Picture src={item.image} alt="" sizes="(max-width: 820px) 90vw, 30vw"/><span>{String(i + 1).padStart(2, '0')}</span></div>
+          {productStructure.map((family, i) => {
+            const items = family.groups.flatMap(group => group.sets.flatMap(set => set.items))
+            return <article key={family.id} className={styles.rangeCard} data-family={family.id} data-reveal style={d(i)}>
+              <div className={styles.rangeImage}>
+                <Picture src={`/media/product-cutouts/${familyModels[family.id]}.webp`} alt="" sizes="(max-width: 640px) 90vw, (max-width: 820px) 42vw, 30vw"/>
+                <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              </div>
               <div className={styles.rangeBody}>
                 <p className={styles.count}>{items.length} {items.length === 1 ? 'product' : 'products'}</p>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-                <ul role="list">{items.map(p => <li key={p.slug}><Link href={`/products/${p.slug}/`}>{p.short}</Link></li>)}</ul>
-                <Link className="text-link" href={`/${item.family}/`}>Browse {item.title.toLowerCase()} <Arrow diagonal/></Link>
+                <h3>{family.title}</h3>
+                <p>{family.text}</p>
+                <ul role="list">{items.map(slug => <li key={slug}><Link href={`/products/${slug}/`}>{productsBySlug[slug].short}</Link></li>)}</ul>
+                <Link className="text-link" href={`/${family.id}/`}>Browse {family.title.toLowerCase()} <Arrow diagonal/></Link>
               </div>
             </article>
           })}
