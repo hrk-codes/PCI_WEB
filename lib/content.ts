@@ -40,7 +40,15 @@ export const editedMany = async (slugs: string[]) => {
   try {
     const cms = await payload()
     const { docs } = await cms.find({ collection: 'site-content', where: { and: [{ slug: { in: slugs } }, { published: { equals: true } }] }, limit: slugs.length, depth: 0, overrideAccess: true })
-    for (const d of docs) result.set(String(d.slug), { title: String(d.title), summary: String(d.summary), html: cleanHtml(String(d.html || '')) })
+    for (const d of docs) {
+      const slug = String(d.slug)
+      let title = String(d.title)
+      // Existing CMS records can still carry the original seeded product name.
+      if (slug === 'product:lt-xlpe-cable' && title.trim() === 'LT XLPE Cable') {
+        title = catalogue.find(product => product.slug === 'lt-xlpe-cable')!.name
+      }
+      result.set(slug, { title, summary: String(d.summary), html: cleanHtml(String(d.html || '')) })
+    }
   } catch (err) {
     console.error('CMS content unavailable', err instanceof Error ? err.message : 'unknown error')
   }
