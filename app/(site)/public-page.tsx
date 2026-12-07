@@ -16,6 +16,7 @@ import { ManagementPage } from '@/components/management-page'
 import { ProductRange } from '@/components/product-range'
 import { BlogPage } from '@/components/blog-page'
 import { PressCoverage } from '@/components/press-coverage'
+import { ElecramaStory, elecramaIntro, elecramaSlug, elecramaTitle } from '@/components/elecrama-story'
 import pageCopy from '@/content/page-copy.json'
 import { address, articles, catalogue, cleanHtml, company, edited, families, metaDescription, publicDocs, shareImage, siteUrl, structured } from '@/lib/content'
 
@@ -84,6 +85,19 @@ async function resolve(segments: string[]) {
     const article = articles.find(a=>a.slug===second)
     if (!article) notFound()
     const revision = await edited(second)
+    if (second === elecramaSlug) {
+      const title = revision?.title.trim()
+      const summary = revision?.summary.trim()
+      const html = revision?.html.trim()
+      return {
+        slug: first,
+        article,
+        title: title && title !== article.title ? title : elecramaTitle,
+        summary: summary && summary !== article.summary && summary !== pageCopy[elecramaSlug].summary ? summary : elecramaIntro,
+        html: html && html !== cleanHtml(article.html).trim() ? html : '',
+        product: undefined,
+      }
+    }
     return { slug: first, article, title: revision?.title || article.title, summary: revision?.summary || article.summary, html: revision?.html || article.html, product: undefined }
   }
   if (segments.length !== 1 || (!intros[first] && !pages.has(first))) notFound()
@@ -179,6 +193,15 @@ export async function PublicPage({ segments, filters = {} }: { segments: string[
     </>
   }
   const schema = d.product ? {'@type':'Product', name:d.title, description:d.summary, image:siteUrl+productImage(d.product), url, manufacturer:{'@type':'Organization',name:company}} : d.article ? {'@type':'Article',headline:d.title,description:d.summary,datePublished:d.article.date+'+05:30',image:siteUrl+'/media/'+articleImages[d.article.slug],mainEntityOfPage:url,author:{'@type':'Organization',name:company,url:siteUrl}} : null
+  if (d.article?.slug === elecramaSlug) {
+    return <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured(breadcrumbs) }}/>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured(schema!) }}/>
+      <ElecramaStory title={d.title} intro={d.summary} date={d.article.date} image={'/media/' + articleImages[elecramaSlug]}>
+        {d.html ? <Rich html={d.html}/> : null}
+      </ElecramaStory>
+    </>
+  }
   let body: React.ReactNode
   if (d.product) {
     return <>
