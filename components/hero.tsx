@@ -11,8 +11,10 @@ export const heroDefaults = {
 }
 
 type Copy = { title: string; summary: string } | null
-const LANDSCAPE_FILM = 'landscape-v7'
-const PORTRAIT_FILM = 'portrait-v7'
+// v8 (2026-12-10): the same shots and cut times as v7, with continuous transitions instead of dips and flashes.
+// Rendered in Video_PCI (tools/hero_capture).
+const LANDSCAPE_FILM = 'landscape-v8'
+const PORTRAIT_FILM = 'portrait-v8'
 const FILM_RELEASE = `${LANDSCAPE_FILM}:${PORTRAIT_FILM}`
 // New filenames keep Next's image cache from showing the previous film during the first frame.
 const filmAsset = (name: string) => `/media/pci-hero-film-${name}`
