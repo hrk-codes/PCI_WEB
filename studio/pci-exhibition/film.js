@@ -15,6 +15,7 @@ const B = (b) => b * BEAT;                          // beats -> seconds
 // One caption at a time, lower left, each held at least 3 s where the cut allows.
 // num rolls up like an odometer; sub is a quieter line beneath.
 const CAPTIONS = [
+  { t0: B(1.5), t1: B(6.2), label: 'PCI CABLES INDUSTRIES', word: 'BUILT IN BENGAL.' },   // the site's own tagline, opened
   { t0: B(12), t1: B(15.6), label: 'DANKUNI · WEST BENGAL', word: 'SINCE 2013' },
   { t0: B(16.8), t1: B(21.6), label: 'THE MAKING  01', word: 'WIRE DRAWING' },
   { t0: B(22.8), t1: B(27.6), label: 'THE MAKING  02', word: 'STRANDING' },
@@ -98,7 +99,7 @@ function caption(ctx, c, t) {
   const out = E.inCubic(prog(t, c.t1 - .18, c.t1));
   const vis = inn * (1 - out);
   if (vis <= 0) return;
-  const wordSize = 92 * k, numSize = 196 * k, labelSize = 32 * k, subSize = 31 * k;
+  const wordSize = 92 * k, numSize = 196 * k, labelSize = 38 * k, subSize = 34 * k;
   const hasNum = c.num != null;
   const yWord = H * (c.sub ? .80 : .855);
   const capH = (hasNum ? numSize : wordSize) * .73;

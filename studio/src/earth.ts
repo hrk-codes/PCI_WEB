@@ -81,22 +81,23 @@ varying vec3 vN; varying vec3 vW;
 ${NOISE}
 ${CLOUDS}
 const float PI=3.141592653589793;
-float edgeW(vec2 uv){ float e=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)); return smoothstep(0.,.06,e); }
+float edgeW(vec2 uv){ float e=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)); return smoothstep(0.,.22,e); }
 vec2 merc(float lat,float lon,vec4 b){
   float N=b.w; float fx=(lon+PI)/(2.*PI)*N; float fy=(1.-log(tan(lat)+1./cos(lat))/PI)*.5*N;
   return vec2((fx-b.x)/b.z, 1.-(fy-b.y)/b.z);
 }
-vec3 layer(vec3 base,sampler2D t,vec4 b,float lat,float lon){
+vec3 layer(vec3 base,sampler2D t,vec4 b,float lat,float lon,float topCut){
   vec2 uv=merc(lat,lon,b); if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return base;
   vec3 s=texture2D(t,uv).rgb*mosaicGain;
   float g=dot(s,vec3(.3333)); s=max(mix(vec3(g),s,1.25),0.); s=pow(s,vec3(1.08))*1.08;
-  return mix(base,s,edgeW(uv));
+  // topCut drops a mosaic's top rows (uv.y near 1): EOX's 2016 z9 tiles carry a lighter acquisition strip there.
+  return mix(base,s,edgeW(uv)*smoothstep(topCut,topCut-.08,uv.y));
 }
 void main(){
   vec3 n=normalize(vN);
   float lat=asin(clamp(n.y,-1.,1.)), lon=atan(n.x,n.z);
   vec3 col=texture2D(dayTex,vec2((lon+PI)/(2.*PI),(lat+PI*.5)/PI)).rgb;
-  col=layer(col,m0,b0,lat,lon); col=layer(col,m1,b1,lat,lon); col=layer(col,m2,b2,lat,lon); col=layer(col,m3,b3,lat,lon);
+  col=layer(col,m0,b0,lat,lon,1.2); col=layer(col,m1,b1,lat,lon,.86); col=layer(col,m2,b2,lat,lon,1.2); col=layer(col,m3,b3,lat,lon,1.2);
   vec3 N=normalize(earthRot*n);
   vec3 V=normalize(camPos-vW);
   float ndl=dot(N,sunDir);
@@ -160,9 +161,10 @@ varying vec2 vUv;
 ${NOISE}
 void main(){
   vec2 p=(vUv-.5)*aspect;
-  float n=fbm(vec3(p*2.2,veilTime*.6))*.5+.5;
-  float a=smoothstep(.35,.8,n+density*.55-.25)*density;
-  gl_FragColor=vec4(vec3(1.,.98,.96)*1.1,a);
+  // Inside a cloud: mostly an even white haze, with soft, large billows drifting through it.
+  float n=fbm(vec3(p*1.05,veilTime*.35))*.5+.5;
+  float a=density*(.5+.5*smoothstep(.2,.85,n));
+  gl_FragColor=vec4(vec3(1.,.985,.97)*1.18,a);
 }
 `
 
@@ -327,11 +329,12 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
     cloudMat.uniforms.cloudAlpha.value = .92
     const p = easeInOut(clamp01(t / 10.4))
     // Ground target drifts from central India to Dankuni.
-    const lat = lerp(19.5, DANKUNI.lat, easeInOut(clamp01((t - 1) / 8))), lon = lerp(80.5, DANKUNI.lon, easeInOut(clamp01((t - 1) / 8)))
+    const glide = easeInOut(clamp01((t - 1) / 5.8))      // on Dankuni before the sharpest imagery is needed
+    const lat = lerp(19.5, DANKUNI.lat, glide), lon = lerp(80.5, DANKUNI.lon, glide)
     frameAt(lat, lon)
     const target = surfacePoint(lat, lon, tmp2)
-    // Distance runs in log space: a steady dolly from 26,000 km to 14 km.
-    const d = 26000 * Math.pow(11 / 26000, p)
+    // Distance runs in log space: a steady dolly from 19,000 km to 11 km.
+    const d = 19000 * Math.pow(11 / 19000, p)
     const tilt = lerp(0, 62, easeInOut(clamp01((t - 5.5) / 4.5))) * rad
     camera.position.copy(target).addScaledVector(up, Math.cos(tilt) * d).addScaledVector(north, -Math.sin(tilt) * d)
     camera.up.copy(north)
@@ -365,7 +368,7 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
       void tip
     }
     // Through the cloud layer around beat 8 (6 s).
-    veilMat.uniforms.density.value = Math.exp(-Math.pow((t - 6.1) / .42, 2)) * .7
+    veilMat.uniforms.density.value = Math.exp(-Math.pow((t - 6.1) / .45, 2)) * .82
     veilMat.uniforms.veilTime.value = t
     surfaceMat.uniforms.haze.value = 1 / 4000 * (1 - p) + 1 / 260 * p
     atmoMat.uniforms.atmoGain.value = 1.6
@@ -430,7 +433,7 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
     // Arcs fold back into the works during the first beat.
     // The mark, in front of the camera above the limb, drawn by its cable.
     markRig.visible = true
-    mark.pose(Math.min(MARK_INTRO_SECONDS, Math.max(0, t - .5) * 1.25))
+    mark.pose(Math.min(MARK_INTRO_SECONDS, (t + .35) * 1.35))   // already drawing on the cut
     const md = 600
     camera.updateMatrixWorld()
     const right = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
@@ -440,7 +443,7 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
     const width = 2 * md * Math.tan(T.MathUtils.degToRad(camera.fov / 2)) * camera.aspect
     const scale = width * .3 / 165
     markRig.scale.setScalar(scale)
-    const settle = ease(span(t, .5, 3.4))
+    const settle = ease(span(t, .2, 2.8))
     mark.group.rotation.set(.14 * (1 - settle), -.4 * (1 - settle), 0)
     markKey.position.copy(markRig.position).addScaledVector(camUp, 300).addScaledVector(right, -250).addScaledVector(fwd, -400)
     markKey.target.position.copy(markRig.position)
