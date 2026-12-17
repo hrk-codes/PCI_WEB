@@ -3,10 +3,10 @@ import { createLook, drift, ease, easeInOut, lerp } from '@/lib/hero-film/look'
 import { buildCountryside } from '@/lib/hero-film/countryside'
 import { createMist } from '@/lib/hero-film/mist'
 import { addPulse } from '@/lib/hero-film/pulse'
-import { createStrandingShot } from '@/lib/hero-film/stranding-shot'
 import type { Shot } from '@/lib/hero-film/studio-set'
 import { createEarthShot, loadEarthAssets, type EarthAssets } from './earth'
-import { createAssemblyShot, createDrawingShot, createInsulationShot } from './making'
+import { createAssemblyShot } from './making'
+import { createHeavyStrandingShot } from './stranding'
 import { createShowroomShot } from './showroom'
 
 /**
@@ -18,7 +18,7 @@ export const FILM_SECONDS = 60
 export { loadEarthAssets }
 
 type Run = (t: number) => void
-type Entry = { start: number, end: number, run: Run, warmth: number, dip?: boolean }
+type Entry = { start: number, end: number, run: Run, warmth: number, dip?: boolean, footage?: boolean }
 const BLUE_HOUR = { top: 0x0a1830, mid: 0x1f3a66, band: 0xc0714a, ground: 0x0b111a }
 
 export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, height: number, earthAssets: EarthAssets) {
@@ -36,11 +36,9 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
   let gridReady = false
 
   const earth = createEarthShot(renderer, earthAssets)
-  const drawing = createDrawingShot(renderer)
-  const stranding = createStrandingShot(renderer)
-  const insulation = createInsulationShot(renderer)
+  const stranding = createHeavyStrandingShot(renderer)
   const assembly = createAssemblyShot(renderer)
-  const showroom = createShowroomShot(renderer)
+  const showroom = createShowroomShot(renderer, width, height)
 
   function inScene(s: T.Scene, toneMapping: T.ToneMapping, exposure: number) {
     look.useScene(s)
@@ -95,11 +93,12 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
 
   const shots: Entry[] = [
     { start: 0, end: 12, run: earthRun('descent', 1), warmth: .55 },
-    { start: 12, end: 16.5, run: closeUp(drawing, .05, 600, .95), warmth: .7 },
-    { start: 16.5, end: 21, run: closeUp(stranding, .1, 600, .95, 4 / 4.5), warmth: .6 },
-    { start: 21, end: 25.5, run: closeUp(insulation, .1, 800, .95), warmth: .5 },
-    { start: 25.5, end: 30, run: closeUp(assembly, .05, 600, .95), warmth: .6 },
-    { start: 30, end: 45, run: closeUp(showroom, .1, 800, .85), warmth: .6, dip: true },
+    // 12–16.5 and 21–25.5 are real machine footage, laid in by film.js (FOOTAGE): nothing to render here.
+    { start: 12, end: 16.5, run: () => {}, warmth: .6, footage: true },
+    { start: 16.5, end: 21, run: closeUp(stranding, .1, 900, .95), warmth: .55 },
+    { start: 21, end: 25.5, run: () => {}, warmth: .6, footage: true },
+    { start: 25.5, end: 30, run: closeUp(assembly, .05, 900, .95), warmth: .55 },
+    { start: 30, end: 45, run: closeUp(showroom, .1, 900, .9), warmth: .45, dip: true },
     { start: 45, end: 49.5, run: grid, warmth: .3, dip: true },
     { start: 49.5, end: 54, run: earthRun('reach', 1.1), warmth: .4, dip: true },
     { start: 54, end: 60, run: earthRun('finale', 1), warmth: .55 },
@@ -116,13 +115,17 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
   function setTime(seconds: number) {
     const t = Math.min(Math.max(seconds, 0), FILM_SECONDS - 1e-6)
     const shot = shots.find(s => t >= s.start && t < s.end) ?? shots[0]
+    if (shot.footage) return false
     shot.run(t - shot.start)
     camera.updateProjectionMatrix()
     // Act changes marked `dip` ease briefly through the navy; every other cut is a straight cut on the beat.
     let fade = 0
     for (const s of shots) if (s.dip) fade = Math.max(fade, 1 - ease(Math.abs(t - s.start) / .3))
-    look.setGrade({ time: t, fade: fade * .85, warmth: shot.warmth })
+    // A short flash on the cuts into the 3D making shots, matching the cuts into the footage (film.js).
+    const flash = Math.max(...[16.5, 25.5].map(c => t >= c ? Math.pow(Math.max(0, 1 - (t - c) / .2), 2) : 0))
+    look.setGrade({ time: t, fade: fade * .85, warmth: shot.warmth, flash: flash * .5 })
     look.render()
+    return true
   }
   return { setTime, resize, duration: FILM_SECONDS }
 }

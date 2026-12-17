@@ -6,6 +6,24 @@ import { productModel } from '@/lib/product-viewer'
 import { createStudioSet, type Shot } from '@/lib/hero-film/studio-set'
 import type { Look } from '@/lib/hero-film/look'
 import { drift, ease, easeInOut, lerp, mulberry, span } from './util'
+import { createWorksSet, weathered } from './works'
+
+/** The armouring line around the assembly shot: a cage of galvanised wire bobbins turning on the cable's axis behind it,
+ * and a pair of guide rollers with their stand. Returns the per-frame pose. */
+function armouringLine(scene: T.Scene) {
+  const paint = weathered(0x2c5f8c, { metalness: .3, roughness: .5, repeat: 1.5, wear: 6 })
+  const steel = weathered(0x9aa2a8, { metalness: .9, roughness: .3, repeat: 3, wear: 7 })
+  const galv = new T.MeshStandardMaterial({ color: 0xb9c2c8, metalness: .85, roughness: .38 })
+  const cage = new T.Group(); cage.position.z = -9; scene.add(cage)
+  const ring = new T.Mesh(new T.TorusGeometry(4.2, .3, 16, 96), paint); cage.add(ring)
+  const ring2 = ring.clone(); ring2.position.z = -3.5; cage.add(ring2)
+  const spool = new T.CylinderGeometry(.6, .6, 1.1, 32); spool.rotateX(Math.PI / 2)
+  for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, b = new T.Mesh(spool, galv); b.position.set(Math.cos(a) * 3.1, Math.sin(a) * 3.1, -1.75); cage.add(b) }
+  const rollerGeo = new T.CylinderGeometry(.55, .55, 1.6, 40); rollerGeo.rotateZ(Math.PI / 2)
+  const rollers = [0, 1].map(i => { const r = new T.Mesh(rollerGeo, steel); r.position.set(0, i ? 1.35 : -1.35, 6.5); scene.add(r); return r })
+  const stand = new T.Mesh(new T.BoxGeometry(.5, 5, .5), paint); stand.position.set(1.2, -1.7, 6.5); scene.add(stand)
+  return (t: number) => { cage.rotation.z = t * 1.6; rollers.forEach((r, i) => { r.rotation.x = (i ? -1 : 1) * t * 2.4 }) }
+}
 
 /**
  * The making act: wire drawing, insulation through the cooling trough, and the armoured cable assembling.
@@ -195,8 +213,11 @@ export function createInsulationShot(renderer: T.WebGLRenderer): Shot {
 
 // ------------------------------------------------------------------------------------------------ laying up, armour, sheath
 export function createAssemblyShot(renderer: T.WebGLRenderer): Shot {
-  const set = createStudioSet(renderer, { glow: 0xff9a52, glowAt: new T.Vector3(.3, .15, -1), envIntensity: .6, glowStrength: .16, size: 300 })
+  // On the works floor (works.ts), beside the armouring line: a spinning cage of galvanised wire bobbins behind the
+  // cable and guide rollers in front, both soft in the depth of field.
+  const set = createWorksSet(renderer, { floorY: -4.2, haze: .02, columns: false })
   const { scene } = set
+  const line = armouringLine(scene)
   const model = productModel('lt-xlpe-cable')
   scene.add(model.group)
   // "PCI CABLES" printed along the sheath, as on PCI's cable (lib/cable-scene-fx.ts legendShell).
@@ -238,9 +259,10 @@ export function createAssemblyShot(renderer: T.WebGLRenderer): Shot {
       camera.position.copy(startCam).normalize().applyQuaternion(new T.Quaternion().slerp(q, u)).multiplyScalar(lerp(r0, r1, u))
       target.lerpVectors(new T.Vector3(0, 0, -.4), printAt, u)
       camera.up.set(0, 1, 0); camera.lookAt(target)
-      look.setDepthOfField(camera.position.length(), .0015, .01)
-      look.setAo(.5, .6)
-      look.setBloom(.3, 1.4, .5)
+      line(t)
+      look.setDepthOfField(camera.position.distanceTo(target), .0016, .012)
+      look.setAo(.6, .6)
+      look.setBloom(.35, 1.3, .5)
       look.setFlare(.5, .5, 0)
     },
     dispose() { model.dispose(); legend.dispose(); set.dispose() },

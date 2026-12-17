@@ -21,16 +21,28 @@ const CAPTIONS = [
   { t0: B(22.8), t1: B(27.6), label: 'THE MAKING  02', word: 'STRANDING' },
   { t0: B(28.8), t1: B(33.6), label: 'THE MAKING  03', word: 'XLPE INSULATION' },
   { t0: B(34.8), t1: B(39.6), label: 'THE MAKING  04', word: 'ARMOUR & SHEATH' },
-  { t0: B(40.5), t1: B(43.8), label: 'THE RANGE', word: 'POWER & CONTROL CABLES' },
-  { t0: B(44.5), t1: B(47.8), label: 'THE RANGE  ·  UP TO 1.1 KV', word: 'AERIAL BUNCHED CABLES' },
-  { t0: B(48.5), t1: B(51.8), label: 'AAC · AAAC · ACSR · AACSR · HTLS', word: 'OVERHEAD CONDUCTORS' },
-  { t0: B(52.5), t1: B(55.6), label: 'GALVANISED STEEL', word: 'EARTH WIRE' },
-  { t0: B(56.2), t1: B(59.8), label: 'ONE WORKS  ·  DANKUNI', num: 21, word: 'PRODUCTS' },
+  { t0: B(40.4), t1: B(42.75), label: 'THE RANGE', word: 'CONTROL CABLES' },
+  { t0: B(43.4), t1: B(45.75), label: 'THE RANGE  ·  UP TO 1.1 KV', word: 'AERIAL BUNCHED CABLES' },
+  { t0: B(46.4), t1: B(48.75), label: 'AAC · AAAC · ACSR · AACSR · HTLS', word: 'OVERHEAD CONDUCTORS' },
+  { t0: B(49.4), t1: B(51.75), label: 'GALVANISED STEEL', word: 'EARTH WIRE' },
+  { t0: B(55.6), t1: B(59.8), label: 'THE FULL RANGE  ·  ONE WORKS', num: 21, word: 'PRODUCTS' },
   { t0: B(60.6), t1: B(65.8), label: 'BUILT FOR LINES UP TO', num: 800, word: 'kV', sub: '25 IN-HOUSE TESTS  ·  3 ISO  ·  8 BIS LICENCES' },
   { t0: B(66.6), t1: B(71.8), label: 'OUR REACH', num: 23, word: 'LOCATIONS IN INDIA', sub: 'AND 9 COUNTRIES ABROAD' },
 ];
 const END = { name: B(75), tag: B(75.6), url: B(76.2), out: B(78.3) };
 const LOOP = B(79);                                 // the last beat dissolves into frame 0
+
+// Real machine footage for making 01 and 03: tight crops of reference clip 3 (machines only), upscaled to 4K,
+// graded and conformed to 60 fps by tools/clips.sh into assets/clips/<name>/0001.jpg... Cuts sit on beats.
+const FOOTAGE = [
+  { name: 'rolling', t0: B(16), t1: B(18) },
+  { name: 'drawing', t0: B(18), t1: B(22) },
+  { name: 'extrusion', t0: B(28), t1: B(29.5) },
+  { name: 'trough', t0: B(29.5), t1: B(32) },
+  { name: 'drum', t0: B(32), t1: B(34) },
+];
+const footageAt = (t) => FOOTAGE.find((f) => t >= f.t0 && t < f.t1);
+const FLASH_IN = [B(16), B(28)];                     // the cuts from 3D into footage get a short warm flash
 
 // Every accent, voiced by sfx.mjs on its own frame.
 const HITS = [
@@ -39,19 +51,23 @@ const HITS = [
   [12, 'the beacon', 'bell', { pitch: 'D6', gain: .22, verb: .6 }],
   [16, 'into the cut end', 'riser', { len: 2.2, gain: .22 }],
   [16, 'wire drawing', 'impact', { gain: .42 }],
+  [18, 'drawing line', 'thud', { pitch: 80, to: 50, gain: .26 }],
   [22, 'stranding', 'whoosh', { len: 1.4, from: 120, to: 600, gain: .2 }],
   [27, 'die closes', 'click', { gain: .18 }],
-  [28, 'insulation', 'thud', { pitch: 70, to: 45, gain: .32 }],
+  [28, 'extruder', 'impact', { gain: .34 }],
+  [29.5, 'cooling trough', 'whoosh', { len: 1.6, from: 400, to: 3000, gain: .16 }],
+  [32, 'onto the drum', 'thud', { pitch: 70, to: 45, gain: .28 }],
   [34, 'laying up', 'whoosh', { len: 1.2, from: 150, to: 700, gain: .18 }],
   [34.5, 'armour tick', 'tick', { gain: .14 }], [35, 'armour tick', 'tick', { gain: .14 }], [35.5, 'armour tick', 'tick', { gain: .14 }],
   [38.6, 'print lands', 'blip', { pitch: 'A5', gain: .12, verb: .5 }],
   [40, 'showroom', 'sub', { len: 1.6, gain: .4 }],
-  [40, 'power cable glides in', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17 }],
-  [44, 'aerial bunched', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17, pan: .2 }],
-  [48, 'overhead conductors', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17, pan: -.2 }],
-  [52, 'earth wire', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17 }],
-  [56, 'the family', 'thud', { pitch: 62, to: 40, gain: .36 }],
-  [56.4, '21 rolls', 'type', { len: .7, gain: .1 }],
+  [40, 'control cable glides in', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17 }],
+  [43, 'aerial bunched', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17, pan: .2 }],
+  [46, 'overhead conductors', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17, pan: -.2 }],
+  [49, 'earth wire', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17 }],
+  [52, 'the full range', 'thud', { pitch: 62, to: 40, gain: .36 }],
+  [52, 'range travel', 'whoosh', { len: 3, from: 120, to: 700, gain: .14 }],
+  [55.8, '21 rolls', 'type', { len: .7, gain: .1 }],
   [60, 'to the grid', 'swell', { len: 2.4, gain: .2 }],
   [60, 'blue hour', 'sub', { len: 2, gain: .36 }],
   [60.8, '800 rolls', 'type', { len: .7, gain: .1 }],
@@ -158,6 +174,17 @@ M.film({
   samples: 1,
   fonts: [M.font(100, 700, 'Display'), M.font(40, 500, 'UI')],
   hits: HITS,
+  // Load the footage frame this time needs before draw() (motion.js awaits it).
+  async prepare(t) {
+    const f = footageAt(t);
+    if (!f) { S.clip = null; return; }
+    const i = Math.min(Math.floor((t - f.t0) * 60), Math.round((f.t1 - f.t0) * 60) - 1) + 1;
+    const src = `assets/clips/${f.name}/${String(i).padStart(4, '0')}.jpg`;
+    if (S.clipSrc === src) return;
+    const im = new Image(); im.src = src;
+    await im.decode();
+    S.clip = im; S.clipSrc = src;
+  },
   async init() {
     S.canvas = document.createElement('canvas');
     const earth = await loadEarthAssets('assets/earth');
@@ -168,8 +195,16 @@ M.film({
     S.first.getContext('2d').drawImage(S.canvas, 0, 0);
   },
   draw(ctx, u, t) {
-    S.film.setTime(Math.min(t, 59.99));
-    ctx.drawImage(S.canvas, 0, 0);
+    if (footageAt(t) && S.clip) {
+      ctx.drawImage(S.clip, 0, 0, W, H);
+    } else {
+      S.film.setTime(Math.min(t, 59.99));
+      ctx.drawImage(S.canvas, 0, 0);
+    }
+    for (const c of FLASH_IN) {
+      const a = t >= c ? Math.pow(Math.max(0, 1 - (t - c) / .22), 2) * .55 : 0;
+      if (a > 0) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(255,232,206,${a})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+    }
     for (const c of CAPTIONS) caption(ctx, c, t);
     endCard(ctx, t);
     // The loop: the end card dims almost to space, and the opening Earth comes up out of it.

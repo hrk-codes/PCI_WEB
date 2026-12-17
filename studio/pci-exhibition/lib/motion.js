@@ -16,7 +16,9 @@ const params = new URLSearchParams(location.search);
 export const RENDER = params.get('render') === '1';
 const SIZES = { '16x9': [1920, 1080], '9x16': [1080, 1920], '1x1': [1080, 1080] };
 const fmtName = params.get('format') || '16x9';
-const [fw, fh] = SIZES[fmtName] || SIZES['16x9'];
+// ?scale=2 renders the same layout at twice the size (3840x2160 for 16x9): everything is laid out in W/H.
+const SCALE = Number(params.get('scale') || 1);
+const [fw, fh] = (SIZES[fmtName] || SIZES['16x9']).map((v) => v * SCALE);
 // Safe areas: 9x16 keeps clear of the social UI (top bar, caption + buttons at the bottom/right).
 const SAFE = { '16x9': [96, 60, 96, 60], '9x16': [72, 250, 150, 430], '1x1': [72, 72, 72, 72] };
 const [sl, st, sr, sb] = SAFE[fmtName] || SAFE['16x9'];
@@ -237,7 +239,7 @@ export const TS = (u) => GRID.offset + u * GRID.period;   // beats -> seconds
 // anything else that must not be averaged away by the sub-frame samples.
 // samples may be a number or a function of t (fewer sub-frames where nothing moves fast or a shot
 // is expensive, e.g. a raymarched 3-D scene).
-export async function film({ draw, init, post, fonts = [], images = {}, hits = [], samples = 16, shutter = 0.5 }) {
+export async function film({ draw, init, post, prepare, fonts = [], images = {}, hits = [], samples = 16, shutter = 0.5 }) {
   const canvas = document.getElementById('film');
   canvas.width = W; canvas.height = H;
   if (RENDER) document.body.classList.add('render');
@@ -280,8 +282,11 @@ export async function film({ draw, init, post, fonts = [], images = {}, hits = [
     post(mctx, U(t0), t0, IMG);
     mctx.restore();
   };
-  window.seek = (t) => {
+  // prepare(t) may load what frame t needs (e.g. a footage frame) before it is drawn; seek then returns a promise
+  // that render.mjs awaits.
+  window.seek = async (t) => {
     const t0 = t + 0.5 / fps;
+    if (prepare) await prepare(t0);
     const n = typeof samples === 'function' ? samples(t0) : samples;
     if (!blur || n <= 1) { frame(mctx, t0); runPost(t0); return; }
     for (let k = 0; k < n; k++) {
@@ -295,7 +300,7 @@ export async function film({ draw, init, post, fonts = [], images = {}, hits = [
   window.HITS = hits;
   window.DURATION = Number(cfg.duration || 15);
   window.filmReady = true;
-  window.seek(0);
+  await window.seek(0);
   if (!RENDER) preview(canvas, window.DURATION);
 }
 

@@ -19,3 +19,4 @@ test-results/
 /studio/pci-exhibition/audio/*.wav
 /studio/bench/
 /studio/pci-exhibition/lib/exhibition.js
+/studio/pci-exhibition/assets/clips/

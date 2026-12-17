@@ -1,4 +1,18 @@
-# PCI Cables: From Dankuni to the Grid (shot list v4)
+# PCI Cables: From Dankuni to the Grid (shot list v5)
+
+**Changes in v5 (after the first delivery):**
+- **Making 01 and 03 are real machine footage**, cut from reference clip 3 (no logo on it): hot rod through the
+  rolling mill and wire over the drawing capstans (12–16.5 s), the extruder crosshead, the cooling trough and the
+  take-up drum (21–25.5 s). Tight crops show the machine, not the hall; upscaled to 4K, graded to the film, cut on
+  the beat with a short warm flash on the way in. Reference clip 2 is not used: its maker's logo is on every frame.
+- **Making 02 and 04 stay 3D but heavier**: a big rigid strander (four bolted ring frames, 18 bobbins) and the
+  armouring line, both on a works floor with weathered blue enamel, worn steel, tread plate, haze and high-bay lamps.
+- **The range**: the four hero products are kept (now 2.25 s each), then a new 6 s shot shows **all 21 catalogue
+  products** on a two-tier display grouped by family (13 conductors; 6 cables and 2 earth wires), each named,
+  with a wave of layers opening along the rows. New gallery backdrop: charcoal, soft light panels, a polished black
+  reflective floor and copper accents (the orange-brown backdrop is gone).
+- **4K master** (3840 × 2160, 60 fps).
+
 60 s · 80 bpm · 80 beats (1 beat = 0.75 s, 1 bar = 3 s) · format: 16:9 YouTube, 4K master for the booth screen
 Music: bespoke synthesized cinematic score in D minor: slow drone and piano, a low pulse from the product range on, resolving on the logo · VO: none
 Pace: premium and unhurried. Shots of 4.5–12 s with slow, weighted camera moves; at most one short caption on screen at a time.
