@@ -20,3 +20,22 @@ Worst three, fixed:
 2. Finale dead air: the mark now starts drawing on the cut (b72) and settles by b75.
 3. Labels 32 → 38 px, subs 31 → 34 px; caption scrim widened. Plus a hook: the site's tagline "BUILT IN BENGAL." on
    b1.5–6 and the globe starts closer (19,000 km), so frame 0 already holds the planet large.
+
+## Round 2
+
+| | score | evidence |
+|---|---|---|
+| Hook | 8 | b0: globe large on black with motion from frame 1; "BUILT IN BENGAL." reads by b2. |
+| Readability (phone) | 7 | Captions read on phone pages; the end card's tagline and URL (32/26 px) do not (b76–79). |
+| Motion quality | 7 | Mark now draws on the cut (b72); the dive ends on rounded "bulb" strand tips with a white bloom on the insulation (b15). |
+| Variety | 8 | unchanged |
+| Brand accuracy | 8 | unchanged; the finale limb read as a milky band, not the thin blue line of the opening. |
+| Sound sync | 8 | 37/48 within 20 ms, median 5.3 ms; -14.0 LUFS. |
+
+Checks: longest gap now 2.3 s (b6–9) ✓ · others ✓
+
+Worst three, fixed:
+1. Dive: strand ends are flat cut faces (no caps); the beacon light is gone by the time the insulation fills frame; the
+   SINCE 2013 caption leaves before the dive (b14.7).
+2. End card: name 78 px, tagline 40 px, URL 32 px.
+3. Finale limb: atmosphere gain 1.3 → 0.7, a thin blue line matching the opening.

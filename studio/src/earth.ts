@@ -226,6 +226,7 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
   const cream = new T.MeshStandardMaterial({ color: 0xf3ead8, roughness: .45 })
   const copper = new T.MeshPhysicalMaterial({ color: 0xd8875a, metalness: 1, roughness: .22, emissive: 0xff7a2a, emissiveIntensity: 0 })
   const BH = 3.4, BR = .3
+  const cutFace = new T.MeshStandardMaterial({ color: 0xf0b48a, metalness: 1, roughness: .12, emissive: 0xff8a3d, emissiveIntensity: .15 })
   const sheath = new T.Mesh(new T.CylinderGeometry(BR, BR * 1.06, BH, 64, 1, false), orange); sheath.position.y = BH / 2; beacon.add(sheath)
   const ins = new T.Mesh(new T.CylinderGeometry(BR * .72, BR * .72, .08, 48), cream); ins.position.y = BH + .04; beacon.add(ins)
   const strands: T.Mesh[] = []
@@ -234,7 +235,8 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
     const s = new T.Mesh(new T.CylinderGeometry(BR * .17, BR * .17, .26, 24), copper)
     s.position.set(Math.cos(a) * r, BH + .13, Math.sin(a) * r)
     s.rotation.set(Math.sin(a) * .18 * (r ? 1 : 0), 0, -Math.cos(a) * .18 * (r ? 1 : 0))
-    const tip = new T.Mesh(new T.SphereGeometry(BR * .17, 16, 12), copper); tip.position.y = .13; s.add(tip)
+    // A flat, freshly cut face, as on a real cable end (not rounded caps).
+    const face = new T.Mesh(new T.CircleGeometry(BR * .165, 32).rotateX(-Math.PI / 2), cutFace); face.position.y = .131; s.add(face)
     beacon.add(s); strands.push(s)
   }
   const glow = new T.PointLight(0xffa052, 0, 30, 1.2); glow.position.y = BH + .4; beacon.add(glow)
@@ -363,8 +365,8 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
       const aim = target.clone().lerp(tipWorld, ease(dive * 1.4))
       camera.near = lerp(camera.near, .005, dive)
       camera.lookAt(aim)
-      copper.emissiveIntensity = lerp(.25, .55, dive)
-      glow.intensity = lerp(25, 0, ease(dive * 2))
+      copper.emissiveIntensity = lerp(.25, .38, dive)
+      glow.intensity = lerp(25, 0, ease(Math.min(1, dive * 3.5)))   // gone before the cream insulation can bloom
       void tip
     }
     // Through the cloud layer around beat 8 (6 s).
@@ -428,7 +430,7 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
     sunDir.copy(flat).multiplyScalar(Math.cos(sunPitch)).addScaledVector(up, Math.sin(sunPitch)).normalize()
     surfaceMat.uniforms.nightGain.value = 3
     cloudMat.uniforms.cloudAlpha.value = .75
-    atmoMat.uniforms.atmoGain.value = 1.3
+    atmoMat.uniforms.atmoGain.value = .7
     surfaceMat.uniforms.haze.value = 0
     // Arcs fold back into the works during the first beat.
     // The mark, in front of the camera above the limb, drawn by its cable.

@@ -16,7 +16,7 @@ const B = (b) => b * BEAT;                          // beats -> seconds
 // num rolls up like an odometer; sub is a quieter line beneath.
 const CAPTIONS = [
   { t0: B(1.5), t1: B(6.2), label: 'PCI CABLES INDUSTRIES', word: 'BUILT IN BENGAL.' },   // the site's own tagline, opened
-  { t0: B(12), t1: B(15.6), label: 'DANKUNI · WEST BENGAL', word: 'SINCE 2013' },
+  { t0: B(12), t1: B(14.7), label: 'DANKUNI · WEST BENGAL', word: 'SINCE 2013' },
   { t0: B(16.8), t1: B(21.6), label: 'THE MAKING  01', word: 'WIRE DRAWING' },
   { t0: B(22.8), t1: B(27.6), label: 'THE MAKING  02', word: 'STRANDING' },
   { t0: B(28.8), t1: B(33.6), label: 'THE MAKING  03', word: 'XLPE INSULATION' },
@@ -146,9 +146,9 @@ function endCard(ctx, t) {
     shadowed(ctx, () => M.text(ctx, str, W / 2, y + (1 - a) * 16 * k, f, color, 'center', track));
     ctx.restore();
   };
-  line(END.name, 'PCI Cables Industries', H * .575, M.font(64 * k, 700, 'Display'), WHITE, 0);
-  line(END.tag, 'Built in Bengal. Strung across India and beyond.', H * .635, M.font(32 * k, 500, 'UI'), SOFT, 0);
-  line(END.url, 'PCICABLESINDUSTRIES.COM', H * .695, M.font(26 * k, 500, 'UI'), ORANGE, 26 * k * .22);
+  line(END.name, 'PCI Cables Industries', H * .575, M.font(78 * k, 700, 'Display'), WHITE, 0);
+  line(END.tag, 'Built in Bengal. Strung across India and beyond.', H * .645, M.font(40 * k, 500, 'UI'), SOFT, 0);
+  line(END.url, 'PCICABLESINDUSTRIES.COM', H * .71, M.font(32 * k, 500, 'UI'), LABEL, 32 * k * .2);
   line(END.url, 'Earth imagery: NASA  ·  Sentinel-2 cloudless by EOX (CC BY 4.0)', H - MX * .55, M.font(15 * k, 500, 'UI'), 'rgba(220,228,236,.5)', 0);
 }
 
