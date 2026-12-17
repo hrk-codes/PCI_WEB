@@ -17,3 +17,5 @@ test-results/
 /studio/refsrc/
 /studio/pci-exhibition/docs/reference/
 /studio/pci-exhibition/audio/*.wav
+/studio/bench/
+/studio/pci-exhibition/lib/exhibition.js

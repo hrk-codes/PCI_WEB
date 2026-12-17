@@ -13,9 +13,12 @@ used on the About page, the header and the homepage hero film). Every stroke is 
 straight-on view matches the flat logo exactly: the orange P ends in a cut cable showing its insulation and
 strands, the blue C, the blue I, and CABLES in satin steel. No company-suffix line, as on the site.
 
+**Facts updated during the build:** the site computes its counts from live data, which now give 21 products,
+23 Indian locations and 9 international destinations (the older notes said 14, 17 and 7).
+
 Facts used (all from PCI's own site content in this repo): founded 2013 in Dankuni, West Bengal ·
-14 products · 25 in-house tests · 3 ISO certifications · 8 BIS licences · conductors for lines up to
-800 kV · clients in 17 Indian states · 7 export countries. Tagline from the site: "Built in Bengal.
+21 products · 25 in-house tests · 3 ISO certifications · 8 BIS licences · conductors for lines up to
+800 kV · clients in 23 Indian locations · 9 international destinations. Tagline from the site: "Built in Bengal.
 Strung across India and beyond."
 
 Other 3D models reused from the site: conductors (`lib/conductor-models.ts`), power-cable cores and layers
@@ -52,14 +55,14 @@ One caption per product.
 | 6 | 40–44 | 30.0–33.0 | **Power cables** | Armoured XLPE power cable opens: sheath, armour, bedding, coloured cores, conductor. **POWER & CONTROL CABLES** | Slow 30° orbit, layers part along the length | Layers close; the cable slides off the plinth as the next product glides in | soft whoosh @40, layer ticks @41–43 |
 | 7 | 44–48 | 33.0–36.0 | **Aerial bunched cable** | Aerial bunched cable twists into view, its cores parting. **AERIAL BUNCHED CABLES** · up to 1.1 kV | Low angle, slow rise | Same hand-over move | whoosh @44 |
 | 8 | 48–52 | 36.0–39.0 | **Overhead conductors** | ACSR: aluminium layers lift away to show the steel core; AAAC and HTLS profiles glide in beside it. **OVERHEAD CONDUCTORS** · AAC · AAAC · ACSR · AACSR · HTLS | End-on to side-on reveal | Same hand-over move | layer ticks @48–50 |
-| 9 | 52–60 | 39.0–45.0 | **Earth wire, then the full family** | Galvanised earth wire, then the camera pulls back as all products stand together on the plinth. **14 PRODUCTS · ONE WORKS** | Slow wide pull back, held for 3 s | The conductor in front stretches out of frame into a power line | soft impact @56, swell @58 |
+| 9 | 52–60 | 39.0–45.0 | **Earth wire, then the full family** | Galvanised earth wire, then the camera pulls back as all products stand together on the plinth. **21 PRODUCTS · ONE WORKS** | Slow wide pull back, held for 3 s | The conductor in front stretches out of frame into a power line | soft impact @56, swell @58 |
 
 ## Act 4: Proof, reach, finale (45–60 s): the mark over the Earth
 
 | # | beats | time | shot | on screen | motion | out (transition) | sound (hits) |
 |---|-------|------|------|-----------|--------|------------------|--------------|
 | 10 | 60–66 | 45.0–49.5 | **To the grid** | Lattice towers at blue hour, PCI conductors spanning to the horizon, a warm current pulse travelling the line. **FOR LINES UP TO 800 kV**, small line beneath: 25 in-house tests · 3 ISO · 8 BIS licences | Slow crane up the tower, pitching up to the sky | The sky becomes orbit and the photoreal Earth again (bookend) | riser @60, lift @64 |
-| 11 | 66–72 | 49.5–54.0 | **Reach** | Photoreal Earth at night; thin orange arcs rise from the Dankuni beacon to client states, then export countries. **17 STATES · 7 COUNTRIES** | Slow orbit, arcs drawn on the half-beats | The arcs gather back into the beacon | soft pluck per arc, swell @70 |
+| 11 | 66–72 | 49.5–54.0 | **Reach** | Photoreal Earth at night; thin orange arcs rise from the Dankuni beacon to client states, then export countries. **23 LOCATIONS IN INDIA · 9 COUNTRIES** | Slow orbit, arcs drawn on the half-beats | The arcs gather back into the beacon | soft pluck per arc, swell @70 |
 | 12 | 72–76 | 54.0–57.0 | **Finale: the mark over the Earth** | The beacon's cable rises off the planet and redraws the full 3D mark above the curve of the Earth as the sun crests the horizon behind it (P, C, I, CABLES in one sweep) | Mark turns to face camera, sunrise glint across it @75 | — | boom @72, plucks @73–74, bell @75 |
 | 13 | 76–80 | 57.0–60.0 | End card (hold) | Mark over Earth + **PCI Cables Industries** · "Built in Bengal. Strung across India and beyond." · pcicablesindustries.com · small imagery credit | Held; in the last beat the mark folds back into the beacon and the view eases out to the opening Earth frame | Last frame = first frame (loop) | resolve chord @76, tail into drone @79 |
 
