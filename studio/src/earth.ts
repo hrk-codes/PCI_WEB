@@ -414,7 +414,7 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
     const base = surfacePoint(DANKUNI.lat - 9, DANKUNI.lon - 1, tmp)
     camera.position.copy(base).addScaledVector(up, h)
     const dip = Math.acos(R / (R + h))
-    const pitch = -(dip - 9.5 * rad)                       // horizon 9.5 degrees below the centre of frame
+    const pitch = -(dip - 11 * rad)                        // horizon 11 degrees below the centre: room for the end card
     const fwd = new T.Vector3().copy(north).multiplyScalar(Math.cos(pitch)).addScaledVector(up, Math.sin(pitch)).normalize()
     camera.up.copy(up); camera.fov = 30; camera.near = 2; camera.far = 200000
     camera.lookAt(tmp2.copy(camera.position).add(fwd))
@@ -425,7 +425,7 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
     sunDir.copy(flat).multiplyScalar(Math.cos(sunPitch)).addScaledVector(up, Math.sin(sunPitch)).normalize()
     surfaceMat.uniforms.nightGain.value = 3
     cloudMat.uniforms.cloudAlpha.value = .75
-    atmoMat.uniforms.atmoGain.value = 2
+    atmoMat.uniforms.atmoGain.value = 1.3
     surfaceMat.uniforms.haze.value = 0
     // Arcs fold back into the works during the first beat.
     // The mark, in front of the camera above the limb, drawn by its cable.
@@ -435,10 +435,10 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
     camera.updateMatrixWorld()
     const right = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
     const camUp = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 1)
-    markRig.position.copy(camera.position).addScaledVector(fwd, md).addScaledVector(camUp, md * .085)
+    markRig.position.copy(camera.position).addScaledVector(fwd, md).addScaledVector(camUp, md * .12)
     markRig.quaternion.copy(camera.quaternion)
     const width = 2 * md * Math.tan(T.MathUtils.degToRad(camera.fov / 2)) * camera.aspect
-    const scale = width * .34 / 165
+    const scale = width * .3 / 165
     markRig.scale.setScalar(scale)
     const settle = ease(span(t, .5, 3.4))
     mark.group.rotation.set(.14 * (1 - settle), -.4 * (1 - settle), 0)
@@ -450,7 +450,7 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
     markRim.color.set(0xffc48a); markRim.intensity = 1.5 + 2 * rise   // the sunrise rims the mark
     const sweep = span(t, 3.4, 4.5)
     glint.distance = 0; glint.decay = 2
-    glint.intensity = Math.sin(Math.PI * sweep) * 9e4 * scale * scale
+    glint.intensity = Math.sin(Math.PI * sweep) * 2.2e4 * scale * scale
     glint.position.copy(markRig.position).addScaledVector(right, lerp(-.55, .55, sweep) * width * .34).addScaledVector(camUp, 20 * scale).addScaledVector(fwd, -30 * scale)
     setCommon(camera, look, t + 60)
     const sp = camera.position.clone().addScaledVector(sunDir, 60000).project(camera)

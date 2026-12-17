@@ -31,8 +31,8 @@ export function createShowroomShot(renderer: T.WebGLRenderer): Shot {
   const solos = SOLO.map(s => { const m = productModel(s.slug); scene.add(m.group); return { ...s, m } })
   const family = FAMILY.map(slug => { const m = productModel(slug); scene.add(m.group); return m })
   scene.traverse(o => { if (o instanceof T.Mesh) { o.castShadow = true; o.receiveShadow = true } })
-  // In the wide family shot, mirror-bright strands bloom into each other; give the line-up's bare metal a satin finish.
-  family.forEach(m => m.group.traverse(o => {
+  // Mirror-bright strands bloom into each other under the spot; give the bare metal a satin finish.
+  ;[...family, ...solos.map(s => s.m)].forEach(m => m.group.traverse(o => {
     if (!(o instanceof T.Mesh)) return
     for (const mat of [o.material].flat()) if (mat instanceof T.MeshStandardMaterial && mat.metalness > .85) { mat.roughness = Math.max(mat.roughness, .34); mat.envMapIntensity = .7 }
   }))
@@ -60,7 +60,7 @@ export function createShowroomShot(renderer: T.WebGLRenderer): Shot {
         const enter = 1 - easeOut(span(local, -.7, .35))
         const exit = easeInOut(span(local, 2.75, 3.7))
         const x = enter * 16 - exit * 16
-        place(m, x, -.1, 0, lerp(-.75, -.35, ease(span(local, 0, 3))) + drift(t * .3, 7) * .02)
+        place(m, x + 2.3, .3, 0, lerp(-.75, -.35, ease(span(local, 0, 3))) + drift(t * .3, 7) * .02)
       })
       family.forEach((m, i) => {
         m.group.visible = famOn
