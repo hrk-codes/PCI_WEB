@@ -8,5 +8,4 @@
   (Contains modified Copernicus Sentinel data 2016), licensed CC BY 4.0. Credit shown on the end card.
 - Fonts: Inter and Inter Display by Rasmus Andersson, SIL Open Font License 1.1.
 - 3D models and the PCI mark: PCI's own website code in this repository (`lib/`).
-- `clips/` (not in git): machine footage cut from reference clip 3, which the client supplied; source and
-  rights unknown, used at the client's request. Rebuild with `tools/clips.sh`.
+- No stock or reference footage is used from v6 on (the v5 `clips/` from reference clip 3 are retired).

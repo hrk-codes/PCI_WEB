@@ -1,4 +1,37 @@
-# PCI Cables: From Dankuni to the Grid (shot list v5)
+# PCI Cables: From Dankuni to the Grid (shot list v6)
+
+**v6: 95 s in five chapters** (after the client asked for a longer, well-structured film, all polished 3D,
+no reference footage and no PCI photos). A thin numbered chapter bar runs along the top margin throughout;
+captions stay lower left.
+
+95 s · 80 bpm · 126.7 beats (1 beat = 0.75 s) · 16:9, 4K master (3840 × 2160, 60 fps) and a 1080p copy · loops.
+
+| Chapter | Time (s) | Beats | Shot |
+|---|---|---|---|
+| 01 Arrival | 0–12 | 0–16 | Earth from space, descent through the clouds onto Dankuni, the beacon. "BUILT IN BENGAL." / "SINCE 2013" |
+| 02 The making | 12–16.5 | 16–22 | 01 Wire drawing: the glowing die, coolant spray, the capstan, on the works floor (lamp rows, haze, machines down the hall) |
+| | 16.5–22.5 | 22–30 | 02 Stranding: the heavy rigid strander spinning up, the conductor coming at the lens |
+| | 22.5–27 | 30–36 | 03 XLPE insulation: crosshead, four coloured cores down the cooling trough |
+| | 27–33 | 36–44 | 04 Armour & sheath: the cable assembles in reverse of its cutaway, armouring cage behind; the PCI legend lands |
+| | 33–39 | 44–52 | 05 Tested to breaking: PCI test bay, an ACSR sample in a universal testing machine between chrome columns; the load climbs on the console and in a readout (kN), the strands part on b50 in slow motion with sparks. "25 IN-HOUSE TESTS" |
+| | 39–42 | 52–56 | 06 Ready to ship: black cable winding onto a wooden drum stencilled PCI CABLES INDUSTRIES · DANKUNI, finished drums down the bay |
+| 03 The range | 42–54 | 56–72 | Four hero products in the gallery, 3 s each: control cable, aerial bunched cable, ACSR, GI earth wire |
+| | 54–63 | 72–84 | All 21 catalogue products on the two-tier display, named, a wave of layers opening. "21 PRODUCTS" |
+| 04 Proof | 63–69 | 84–92 | The grid at blue hour, current running the line. "BUILT FOR LINES UP TO 800 kV" |
+| | 69–75 | 92–100 | PCI in numbers over the empty gallery, one counter per beat: 2013 founded · 21 products · 25 in-house tests · 3 ISO systems · 8 BIS licences |
+| | 75–81 | 100–108 | Trusted by: a split-flap board of client names (names only) under Utilities, Rail & PSU, Renewables, International, turning over twice |
+| 05 Reach | 81–88.5 | 108–118 | Night Earth, arcs from the works to 23 locations in India and 9 countries |
+| Finale | 88.5–95 | 118–126.7 | The PCI mark draws itself over the Earth at sunrise, end card, dissolve back to frame 0 |
+
+Sources: everything is rendered from code (three.js) except the Earth imagery (NASA, Sentinel-2 by EOX).
+Licensed testing footage was looked for (Pexels, Pixabay, Mixkit, Coverr, Wikimedia, archive.org): none showed
+cable testing under a commercial licence, and other channels' YouTube videos can't be used, so the test is 3D.
+Facts from the site's content/ files: founded 6 Sep 2013, 21 catalogue products, 25 tests, ISO 9001/14001/45001,
+8 BIS licences, 34 named clients.
+
+---
+
+## Earlier: shot list v5
 
 **Changes in v5 (after the first delivery):**
 - **Making 01 and 03 are real machine footage**, cut from reference clip 3 (no logo on it): hot rod through the
