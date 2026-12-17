@@ -123,7 +123,7 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
     for (const s of shots) if (s.dip) fade = Math.max(fade, 1 - ease(Math.abs(t - s.start) / .3))
     // A short flash on the cuts into the 3D making shots, matching the cuts into the footage (film.js).
     const flash = Math.max(...[16.5, 25.5].map(c => t >= c ? Math.pow(Math.max(0, 1 - (t - c) / .2), 2) : 0))
-    look.setGrade({ time: t, fade: fade * .85, warmth: shot.warmth, flash: flash * .5 })
+    look.setGrade({ time: t, fade: fade * .85, warmth: shot.warmth, flash: flash * .4 })
     look.render()
     return true
   }

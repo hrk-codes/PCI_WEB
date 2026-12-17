@@ -117,14 +117,13 @@ export function createShowroomShot(renderer: T.WebGLRenderer, width: number, hei
     for (const mat of [o.material].flat()) if (mat instanceof T.MeshStandardMaterial && mat.metalness > .85) { mat.roughness = Math.max(mat.roughness, .34); mat.envMapIntensity = .75 }
   }))
 
-  // Light: a cool-neutral overhead spot, a soft key, a cool rim, and a low copper kicker from behind.
+  // Light: a cool-neutral overhead spot, a soft key, a cool rim. Copper comes only from the edge lines.
   const spot = new T.SpotLight(0xfff3e6, 115, 45, .55, .75, 1.4); spot.position.set(1, 15, 5); spot.target.position.set(0, -1, -1); spot.castShadow = true
   spot.shadow.mapSize.set(2048, 2048)
   const key = new T.DirectionalLight(0xf2f5ff, 1.6); key.position.set(-7, 8, 8)
   const rim = new T.DirectionalLight(0xa9cbff, 2.2); rim.position.set(9, 5, -9)
-  const kick = new T.PointLight(0xff9a52, 16, 30, 1.6); kick.position.set(0, -.5, -9)
   const fill = new T.HemisphereLight(0xa8bccf, 0x0a0c10, .3)
-  scene.add(spot, spot.target, key, rim, kick, fill)
+  scene.add(spot, spot.target, key, rim, fill)
   disposers.push(() => { stone.dispose(); riser.dispose(); copperLine.dispose() })
 
   const target = new T.Vector3(), focus = new T.Vector3()
@@ -138,6 +137,7 @@ export function createShowroomShot(renderer: T.WebGLRenderer, width: number, hei
       const range = t >= RANGE_AT
       plinth.visible = !range
       display.visible = range
+      spot.intensity = range ? 80 : 115
       solos.forEach(({ m, start }) => {
         const local = t - start
         const visible = !range && local > -.55 && local < HERO + .55

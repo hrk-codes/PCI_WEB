@@ -202,7 +202,7 @@ M.film({
       ctx.drawImage(S.canvas, 0, 0);
     }
     for (const c of FLASH_IN) {
-      const a = t >= c ? Math.pow(Math.max(0, 1 - (t - c) / .22), 2) * .55 : 0;
+      const a = t >= c ? Math.pow(Math.max(0, 1 - (t - c) / .22), 2) * .4 : 0;
       if (a > 0) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(255,232,206,${a})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
     }
     for (const c of CAPTIONS) caption(ctx, c, t);

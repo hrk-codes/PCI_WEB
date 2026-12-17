@@ -14,7 +14,7 @@ while read -r name first speed slot cx cy; do
   [ -z "$name" ] && continue
   n=$(python3 -c "print(round($slot*60))")
   mkdir -p "$OUT/$name"; rm -f "$OUT/$name"/*.jpg
-  ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number "$first" -i "$UP/$name/%04d.png" \
+  ffmpeg -nostdin -hide_banner -loglevel error -y -framerate 24 -start_number "$first" -i "$UP/$name/%04d.png" \
     -vf "crop=2160:1215:$cx:$cy,setpts=PTS/$speed,tpad=stop_mode=clone:stop_duration=1,minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=3840:2160:flags=lanczos,$GRADE" \
     -frames:v "$n" -q:v 2 -start_number 1 "$OUT/$name/%04d.jpg"
   echo "$name: $(ls "$OUT/$name" | wc -l)/$n frames"
