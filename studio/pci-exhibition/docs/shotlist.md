@@ -1,13 +1,12 @@
-# PCI Cables: From Dankuni to the Grid (shot list v3)
+# PCI Cables: From Dankuni to the Grid (shot list v4)
 60 s · 80 bpm · 80 beats (1 beat = 0.75 s, 1 bar = 3 s) · format: 16:9 YouTube, 4K master for the booth screen
 Music: bespoke synthesized cinematic score in D minor: slow drone and piano, a low pulse from the product range on, resolving on the logo · VO: none
 Pace: premium and unhurried. Shots of 4.5–12 s with slow, weighted camera moves; at most one short caption on screen at a time.
 Loop: the last frame matches the first (Earth in space), so the booth screen can loop it all day.
 
-**Changes from v2:** the PCI 3D logo from the site now runs through every act as the film's signature
-("the mark is made, not drawn"): it is the pin at Dankuni (Act 1), the production line manufactures
-it stroke by stroke (Act 2), it stands as the showroom's monument behind the products (Act 3), and it
-rises over the Earth for the finale (Act 4).
+**Changes from v3:** the PCI 3D logo now appears at two moments only, so it stays special: as the
+beacon at Dankuni (Act 1) and rising over the Earth for the finale (Act 4). The factory and the showroom
+show the product alone. The making act is back to four clean process steps.
 
 **The 3D logo:** PCI's own cable-built mark from the site (`lib/pci-mark.ts`, `lib/pci-logo-geometry.ts`,
 used on the About page, the header and the homepage hero film). Every stroke is a real round cable whose
@@ -33,29 +32,27 @@ Imagery: public-domain NASA Blue Marble / Black Marble for the globe, and Copern
 2016 (CC BY 4.0, credited on the end card in small type) for the close view. If those can't be fetched here I'll
 ask you for an approved satellite image of the site.
 
-## Act 2: Making (12–30 s): the line manufactures the logo
-
-The four process steps play as before, but the line now ends in a dark hall where its output forms the
-mark. Each step builds one part of the logo, so the viewer watches PCI's identity come off the line.
+## Act 2: Making (12–30 s): four hero steps, one material followed down the line
 
 | # | beats | time | shot | on screen | motion | out (transition) | sound (hits) |
 |---|-------|------|------|-----------|--------|------------------|--------------|
 | 2 | 16–22 | 12.0–16.5 | **Wire drawing** | Aluminium rod through the die under warm light, fine coolant mist, drawn wire running onto a capstan. Caption: **WIRE DRAWING** | Slow macro track alongside the rod, rack focus from die to wire | Wires run on toward the stranding cage | metal hum @16, soft hiss @18 |
-| 3 | 22–28 | 16.5–21.0 | **Stranding → the P's core** | Silver wires fan in and close in the die (ref 2 hero). The stranded conductor runs on and, in the hall, becomes the seven glowing strands at the heart of the P's cut end. Caption: **STRANDING** | Low camera down the convergence, then a slow follow along the conductor | The conductor enters the crosshead | rising hum @22, click @27 |
-| 4 | 28–34 | 21.0–25.5 | **Insulation → P and C** | Conductor leaves the crosshead in orange insulation, glides through the cooling trough with soft steam (ref 3), then rises out of the water and **draws the orange P** in the hall, its cut end opening. A blue core beside it sweeps round into the **blue C**. Caption: **INSULATION** | One continuous side dolly along the trough, craning up as the cable lifts | The camera follows the blue cable up into the I | thud @28, steam @30, swoosh as the P closes @32, C @33 |
-| 5 | 34–40 | 25.5–30.0 | **Armour & sheath → I and CABLES** | Galvanised armour wires wrap a cable at a raking angle (ref 2); the finished, sheathed cable raises the **I** and then strings **CABLES** letter by letter in satin steel. The complete 3D mark stands in the hall; one light glint crosses it at b39. Caption: **ARMOUR & SHEATH** | Spiral with the lay, then a slow pull back to reveal the whole mark | The hall lights rise: the hall is the showroom | metallic ticks @34–36, one pluck per letter @36–38, bell glint @39 |
+| 3 | 22–28 | 16.5–21.0 | **Stranding** (ref 2 hero) | Dozens of silver wires fan in from bobbins and converge into the closing die; the lay-up cage turns behind. Caption: **STRANDING** | Low camera down the convergence, very slow pull back and a quarter orbit | The stranded conductor slides into the crosshead | rising hum @22, click @27 |
+| 4 | 28–34 | 21.0–25.5 | **Insulation** (ref 3) | Conductor leaves the crosshead in XLPE, then four coloured cores (red, yellow, blue, black) glide through the cooling trough with soft steam. Caption: **XLPE INSULATION** | One continuous side dolly from the crosshead along the trough | The four cores rise and twist together | low thud @28, water and steam @30 |
+| 5 | 34–40 | 25.5–30.0 | **Laying up, armour, sheath** | The cores twist into one assembly, galvanised armour wires wrap it at a raking angle (ref 2), and the black outer sheath closes with "PCI CABLES" printed on it. Caption: **ARMOUR & SHEATH** | Camera spirals slowly with the lay, then settles on the print | The finished cable glides onto a dark showroom plinth | metallic ticks @34–36, hiss @38, whoosh @39.5 |
 
-## Act 3: The range (30–45 s): in front of the mark
+## Act 3: The range (30–45 s)
 
-The finished mark stays as a monumental backdrop, softly rim-lit and slightly out of focus. Products are
-presented on a dark plinth in front of it. Each hand-over sends a light sweep across the mark.
+A dark, premium showroom: a single plinth, a warm key light, soft reflections, haze. Each product arrives,
+turns slowly and opens its layers (using the site's layer-separation models), then hands over to the next.
+One caption per product.
 
 | # | beats | time | shot | on screen | motion | out (transition) | sound (hits) |
 |---|-------|------|------|-----------|--------|------------------|--------------|
-| 6 | 40–44 | 30.0–33.0 | **Power cables** | Armoured XLPE power cable opens: sheath, armour, bedding, coloured cores, conductor. **POWER & CONTROL CABLES** | Slow 30° orbit, layers part along the length; the mark glows behind | Layers close; light sweeps the mark as the next product glides in | soft whoosh @40, layer ticks @41–43 |
-| 7 | 44–48 | 33.0–36.0 | **Aerial bunched cable** | Aerial bunched cable twists into view, its cores parting. **AERIAL BUNCHED CABLES** · up to 1.1 kV | Low angle, slow rise | Same light sweep | whoosh @44 |
-| 8 | 48–52 | 36.0–39.0 | **Overhead conductors** | ACSR: aluminium layers lift away to show the steel core; AAAC and HTLS profiles glide in beside it. **OVERHEAD CONDUCTORS** · AAC · AAAC · ACSR · AACSR · HTLS | End-on to side-on reveal | Same light sweep | layer ticks @48–50 |
-| 9 | 52–60 | 39.0–45.0 | **Earth wire, then the family under the mark** | Galvanised earth wire, then the camera pulls back as all products stand together on the plinth beneath the full mark, now in sharp focus. **14 PRODUCTS · ONE WORKS** | Slow wide pull back, held for 3 s | The conductor in front stretches out of frame into a power line | soft impact @56, swell @58 |
+| 6 | 40–44 | 30.0–33.0 | **Power cables** | Armoured XLPE power cable opens: sheath, armour, bedding, coloured cores, conductor. **POWER & CONTROL CABLES** | Slow 30° orbit, layers part along the length | Layers close; the cable slides off the plinth as the next product glides in | soft whoosh @40, layer ticks @41–43 |
+| 7 | 44–48 | 33.0–36.0 | **Aerial bunched cable** | Aerial bunched cable twists into view, its cores parting. **AERIAL BUNCHED CABLES** · up to 1.1 kV | Low angle, slow rise | Same hand-over move | whoosh @44 |
+| 8 | 48–52 | 36.0–39.0 | **Overhead conductors** | ACSR: aluminium layers lift away to show the steel core; AAAC and HTLS profiles glide in beside it. **OVERHEAD CONDUCTORS** · AAC · AAAC · ACSR · AACSR · HTLS | End-on to side-on reveal | Same hand-over move | layer ticks @48–50 |
+| 9 | 52–60 | 39.0–45.0 | **Earth wire, then the full family** | Galvanised earth wire, then the camera pulls back as all products stand together on the plinth. **14 PRODUCTS · ONE WORKS** | Slow wide pull back, held for 3 s | The conductor in front stretches out of frame into a power line | soft impact @56, swell @58 |
 
 ## Act 4: Proof, reach, finale (45–60 s): the mark over the Earth
 
@@ -71,8 +68,8 @@ within 4.5 s. Captions hold for at least 3 s so they read from the aisle.
 
 ## Exhibition logic
 - **Muted-first:** the whole story reads in type; the score is a bonus where the booth has sound.
-- **Brand on screen throughout:** the mark appears in every act, so anyone glancing at the booth at any moment
-  sees PCI's logo or its cable within a few seconds.
+- **Brand at both ends of the loop:** the mark opens and closes every pass, so the booth shows the PCI logo
+  about every minute; "PCI CABLES" is also printed on the sheath in Act 2.
 - **Distance-readable:** caption words ≥ 4% of frame height, one caption at a time, 6% safe margin for LED walls.
 - **Seamless loop:** frame 0 and the final frame match.
 - **Deliverables:** `PCI_exhibition_4K.mp4` (3840 × 2160, booth screen), `PCI_exhibition_1080p.mp4` (YouTube) and a poster frame.
