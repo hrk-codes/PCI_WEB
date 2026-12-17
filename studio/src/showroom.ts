@@ -55,6 +55,9 @@ export function createShowroomShot(renderer: T.WebGLRenderer): Shot {
         if (!visible) return
         // Opens 0.5–1.8 s, holds, closes 2.1–2.8 s. separate() refits the model, so set it before placing.
         const open = ease(span(local, .5, 1.8)) * (1 - ease(span(local, 2.15, 2.85)))
+        // productModel's fit() centres in world space, so a leftover position from the previous frame would be
+        // subtracted into the model: reset it first, or a sequential render differs from a single still.
+        m.group.position.set(0, 0, 0)
         m.separate(open * .85)
         // Glides in from the right, out to the left (both shots on screen during the hand-over).
         const enter = 1 - easeOut(span(local, -.7, .35))
@@ -65,6 +68,7 @@ export function createShowroomShot(renderer: T.WebGLRenderer): Shot {
       family.forEach((m, i) => {
         m.group.visible = famOn
         if (!famOn) return
+        m.group.position.set(0, 0, 0)
         m.separate(0)
         // Fan of products across the plinth, each turned a little, arriving one after another.
         const k = easeOut(span(t, FAMILY_AT - .6 + i * .09, FAMILY_AT + .5 + i * .09))

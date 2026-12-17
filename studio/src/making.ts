@@ -232,7 +232,10 @@ export function createAssemblyShot(renderer: T.WebGLRenderer): Shot {
       endCam.copy(printAt).addScaledVector(normal, 6.2); endCam.y += 1.1
       const a = -.9
       startCam.set(Math.sin(a) * 7.5, 2.6, Math.cos(a) * 7.5)
-      camera.position.lerpVectors(startCam, endCam, u)
+      // Swing round the cable on an arc (direction slerped, distance eased), never a straight line through it.
+      const r0 = startCam.length(), r1 = endCam.length()
+      const q = new T.Quaternion().setFromUnitVectors(startCam.clone().normalize(), endCam.clone().normalize())
+      camera.position.copy(startCam).normalize().applyQuaternion(new T.Quaternion().slerp(q, u)).multiplyScalar(lerp(r0, r1, u))
       target.lerpVectors(new T.Vector3(0, 0, -.4), printAt, u)
       camera.up.set(0, 1, 0); camera.lookAt(target)
       look.setDepthOfField(camera.position.length(), .0015, .01)
