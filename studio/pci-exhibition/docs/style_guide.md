@@ -16,10 +16,11 @@ close-ups), `ref3` (9:16 rolling → drawing → extrusion → water trough → 
   with coolant spray → coloured insulation leaving the crosshead → steam off the water trough → a
   full drum. Each step hands the material to the next shot.
 
-## Rhythm (for this film)
-100 bpm, 0.6 s per beat, 2.4 s per bar. Act 1 is a single 9.6 s one-take (like ref1). Process shots run
-4 beats (2.4 s, ref2/ref3 median), with a caption change every 8 beats so text holds long enough for a
-crowd at a booth. Big changes on bar lines; small accents on beats.
+## Rhythm (for this film: slower and more premium than the references)
+80 bpm, 0.75 s per beat, 3 s per bar. Act 1 is a single 12 s photoreal one-take (the idea of ref1).
+Process and product shots run 4–6 beats (3–4.5 s), longer than the references' 1.2–2.8 s, with slow,
+weighted camera moves. At most one short caption at a time, each held at least 3 s. Big changes on bar
+lines; small accents on beats.
 
 ## Motion vocabulary
 - Camera: slow, heavy dollies and orbits on springs (`SPRING.gentle`), log-space zooms. No handheld
@@ -37,7 +38,8 @@ Subject on the right two-thirds, type on the left third. Strong scale contrast: 
 continental scale.
 
 ## Colour + texture (brand wins)
-- Ground: PCI deep navy `#081b2e` → `#102439`, studio-dark, lit with a cool rim and a warm key.
+- Opening and reach: photoreal Earth (satellite colour, clouds, atmosphere, city lights).
+- Process and showroom: PCI deep navy `#081b2e` → `#102439`, studio-dark, lit with a cool rim and a warm key.
 - Accent (the only one): PCI orange `#fd8b01` / web `#ff7444`: caption bar, current pulses,
   the hot rod, the map pin.
 - Materials: aluminium (neutral silver, as in PCI's approved cable film), galvanised steel armour,

@@ -1,59 +1,68 @@
-# PCI Cables: From Dankuni to the Grid (shot list)
-60 s · 100 bpm · 100 beats (1 beat = 0.6 s, 1 bar = 2.4 s) · format: 16:9 YouTube, 4K master for the booth screen
-Music: bespoke synthesized cinematic score in D minor (drone → pulse → lift → resolve) · VO: none (plays muted at the booth)
-Loop: the last frame matches the first, so the booth screen can loop it all day without a visible jump.
+# PCI Cables: From Dankuni to the Grid (shot list v2)
+60 s · 80 bpm · 80 beats (1 beat = 0.75 s, 1 bar = 3 s) · format: 16:9 YouTube, 4K master for the booth screen
+Music: bespoke synthesized cinematic score in D minor: slow drone and piano, a low pulse from the product range on, resolving on the logo · VO: none
+Pace: premium and unhurried. Shots of 4.5–12 s with slow, weighted camera moves; at most one short caption on screen at a time.
+Loop: the last frame matches the first (Earth in space), so the booth screen can loop it all day.
+
+**Changes from v1:** photoreal Earth opening, a new product range section (Act 3), and a slower,
+more premium pace with fewer, longer shots and less text (20 shots → 13).
 
 Facts used (all from PCI's own site content in this repo): founded 2013 in Dankuni, West Bengal ·
 14 products · 25 in-house tests · 3 ISO certifications · 8 BIS licences · conductors for lines up to
 800 kV · clients in 17 Indian states · 7 export countries. Tagline from the site: "Built in Bengal.
 Strung across India and beyond."
 
-3D models reused from the site (the approved PCI artwork): Earth globe and land data
-(`lib/earth-scene.ts`, `public/geography/earth.json`), conductors (`lib/conductor-models.ts`),
-power-cable cores and layers (`lib/power-cable-cores.ts`, `lib/cable-models.ts`), and the cable-drawn
-PCI mark (`lib/pci-logo-geometry.ts`). Conductors are aluminium, as in PCI's approved site film.
+3D models reused from the site (PCI's approved artwork): conductors (`lib/conductor-models.ts`),
+power-cable cores and layers (`lib/power-cable-cores.ts`, `lib/cable-models.ts`, `lib/layer-separation.ts`),
+aerial bunched cable (`lib/aerial-bunched-model.ts`), control cable (`lib/control-cable-model.ts`)
+and the cable-drawn PCI mark (`lib/pci-logo-geometry.ts`). Conductors are aluminium, as in PCI's approved site film.
 
-## Act 1: Arrival (the idea of ref 1)
-
-| # | beats | time | shot | on screen | motion | out (transition) | sound (hits) |
-|---|-------|------|------|-----------|--------|------------------|--------------|
-| 1 | 0–16 | 0.0–9.6 | **One-take descent** | Starfield → Earth (navy oceans, land drawn as fine light) turns to India → camera passes through a cloud layer (b8) → West Bengal outline and the Hooghly river → the orange pin drops on Dankuni (b12) with a coordinate readout. Caption b12: `DANKUNI · WEST BENGAL` / **SINCE 2013** | Continuous log-space dolly from orbit to about 2 km altitude; Earth rotation eases out at b6 | Camera dives into the glowing pin, whose light becomes the hot end of the rod (match cut on b16) | drone swell @0, cloud whoosh @8, pin impact + tick @12, deep impact @16 |
-
-## Act 2: Making (refs 2 and 3: one material, followed down the line)
+## Act 1: Arrival (0–12 s)
 
 | # | beats | time | shot | on screen | motion | out (transition) | sound (hits) |
 |---|-------|------|------|-----------|--------|------------------|--------------|
-| 2 | 16–20 | 9.6–12.0 | Rod enters the line | Aluminium rod, orange rim light from the die, through rolling stands. Caption: `STEP 01` / **WIRE DRAWING** | Low side tracking shot that matches the rod's speed | Rod passes into a die and the camera follows the thinner wire out | metallic roll @16, tick @18 |
-| 3 | 20–24 | 12.0–14.4 | Drawing die macro | Wire pulled through the die, coolant spray, the wire whipping round a capstan | Macro push-in, shallow depth of field | Several wires leave the frame toward the right, into shot 4 | spray hiss @20, whoosh @23.5 |
-| 4 | 24–28 | 14.4–16.8 | **Stranding fan** (ref 2 hero) | Dozens of silver wires fanning in from bobbins and converging into the closing die. Caption: `STEP 02` / **STRANDING** | Low camera looking down the convergence, slow pull back | Die output becomes the rotating conductor | rising hum @24, pop @26 |
-| 5 | 28–32 | 16.8–19.2 | Lay-up cage | Layers of wires laid in opposite directions, the cage turning; an orange light runs along one strand | Orbit of 40° around the cage | Camera swings to the conductor's cut end | whoosh @28 |
-| 6 | 32–36 | 19.2–21.6 | Cross-section | Conductor end-on: layers counter-rotate and lock; light glints across the strand ends. Caption: **AAC · AAAC · ACSR · AACSR · HTLS** | Static macro with a rack focus | The conductor slides forward into the extruder | lock click @33, @34, @35 |
-| 7 | 36–40 | 21.6–24.0 | Insulation extrusion | Conductor enters the crosshead and leaves with XLPE insulation. Caption: `STEP 03` / **XLPE INSULATION** | Side-on tracking shot | Insulated core dips into the water | thud @36, hiss @38 |
-| 8 | 40–44 | 24.0–26.4 | Water trough (ref 3) | Red, yellow, blue and black cores gliding through the cooling trough, with steam | High three-quarter dolly along the trough | The four cores rise and converge | water @40, steam @42 |
-| 9 | 44–48 | 26.4–28.8 | Laying up | The four cores twist into one round assembly. Caption: `STEP 04` / **LAYING UP & ARMOUR** | Camera spirals with the lay | Inner sheath closes over the cores | whoosh @44, pop @46 |
-| 10 | 48–52 | 28.8–31.2 | Armour (ref 2) | Galvanised steel wires wrapping the inner sheath at a raking angle | Macro at a raking angle, strong rim light | Armour is covered by the outer sheath | metallic ticks on each beat @48–51 |
-| 11 | 52–56 | 31.2–33.6 | Outer sheath | Black sheath closes; "PCI CABLES" print slides past. Caption: `STEP 05` / **SHEATHING** | Close tracking shot along the print | Cable lifts away onto the drum | hiss @52, whoosh @55.5 |
-| 12 | 56–60 | 33.6–36.0 | Drum | The finished cable winds onto a full drum; the camera pulls back to show its scale | Pull back, one heavy settle at b58 | Cut to the cable's cut end in the test rig | thud + small shake @58 |
+| 1 | 0–16 | 0.0–12.0 | **One-take photoreal descent** | Photoreal Earth in space: real satellite colour, moving cloud layer, thin blue atmosphere, the day/night line with city lights over India. Camera descends through the cloud layer (b8) to satellite imagery of the Hooghly and Dankuni, where an orange pin settles on the works (b12). Caption b12: `DANKUNI · WEST BENGAL` / **SINCE 2013** | One continuous log-space dolly from orbit to low altitude; Earth's turn eases out by b6 | The camera dives into the pin's glow, which becomes the warm light of the drawing die (b16) | low drone swell @0, soft air through clouds @8, pin chime @12, deep boom @16 |
 
-## Act 3: Proof, reach, mark
+Imagery: public-domain NASA Blue Marble / Black Marble for the globe, and Copernicus Sentinel-2 cloudless
+2016 (CC BY 4.0, credited on the end card in small type) for the close view. If those can't be fetched here I'll
+ask you for an approved satellite image of the site.
+
+## Act 2: Making (12–30 s): four hero steps, one material followed down the line
 
 | # | beats | time | shot | on screen | motion | out (transition) | sound (hits) |
 |---|-------|------|------|-----------|--------|------------------|--------------|
-| 13 | 60–64 | 36.0–38.4 | Test scan | Cut cable end, layered; a scanning light ring travels along it. Large numeral: **25** / IN-HOUSE TESTS | Odometer count-up, slow push | Cable now held in test grips | scan sweep @60, tick per digit |
-| 14 | 64–68 | 38.4–40.8 | Breaking-load test | Conductor sample in tensile grips, tension lines glowing. **3 ISO · 8 BIS LICENCES** | Static, with the camera tilting slightly as tension builds | The sample's line becomes a power line at dusk | tension creak @64, impact @67.5 |
-| 15 | 68–72 | 40.8–43.2 | To the grid | Lattice tower at blue hour, PCI conductors spanning away; an orange current pulse runs the line. Caption: `OVERHEAD CONDUCTORS` / **FOR LINES UP TO 800 kV** | Rising crane up the tower | Pulse runs to the horizon | riser @68 |
-| 16 | 72–76 | 43.2–45.6 | Span to horizon | Many towers to the horizon, the pulse travelling | Camera climbs and pitches up to the sky | Sky becomes orbit and Earth (bookend of shot 1) | lift @72, whoosh @75.5 |
-| 17 | 76–82 | 45.6–49.2 | Reach: India | Earth again; arcs rise from Dankuni to client states. **17 STATES** | Slow orbit; arcs draw one by one on 8ths | Camera pulls wider | pluck per arc, impact @76 |
-| 18 | 82–88 | 49.2–52.8 | Reach: world | Wider view: arcs to the export countries. **7 EXPORT COUNTRIES** · 14 PRODUCTS | Wider orbit | All arcs gather back into the Dankuni pin | pluck per arc, riser @86 |
-| 19 | 88–94 | 52.8–56.4 | **PCI mark** | The pin unfurls into the cable-drawn 3D PCI CABLES mark: orange P cable draws, blue C sweeps, I rises, CABLES strung | Mark turns to face camera, one light glint @93 | — | impact @88, string plucks @90–92, bell @93 |
-| 20 | 94–100 | 56.4–60.0 | End card (hold of 3.6 s) | Mark + **PCI Cables Industries** · "Built in Bengal. Strung across India and beyond." · pcicablesindustries.com | Held; at b99 the mark recedes into the starfield | Last frame = first frame (loop) | resolve chord @94, tail into drone @99 |
+| 2 | 16–22 | 12.0–16.5 | **Wire drawing** | Aluminium rod passing through the die under warm light, fine coolant mist, drawn wire running onto a capstan. Caption: **WIRE DRAWING** | Slow macro track alongside the rod, rack focus from die to wire | Wires run out of frame toward a bank of bobbins | metal hum @16, soft hiss @18 |
+| 3 | 22–28 | 16.5–21.0 | **Stranding** (ref 2 hero) | Dozens of silver wires fan in from bobbins and converge into the closing die; the lay-up cage turns behind. Caption: **STRANDING** | Low camera down the convergence, very slow pull back and a quarter orbit | The stranded conductor slides into the crosshead | rising hum @22, click @27 |
+| 4 | 28–34 | 21.0–25.5 | **Insulation** (ref 3) | Conductor leaves the crosshead in XLPE, then four coloured cores (red, yellow, blue, black) glide through the cooling trough with soft steam. Caption: **XLPE INSULATION** | One continuous side dolly from the crosshead along the trough | The four cores rise and twist together | low thud @28, water and steam @30 |
+| 5 | 34–40 | 25.5–30.0 | **Laying up, armour, sheath** | The cores twist into one assembly, galvanised armour wires wrap it at a raking angle (ref 2), and the black outer sheath closes with "PCI CABLES" printed on it. Caption: **ARMOUR & SHEATH** | Camera spirals slowly with the lay, then settles on the print | The finished cable glides onto a dark showroom plinth | metallic ticks @34–36, hiss @38, whoosh @39.5 |
 
-Longest stretch without a new event: 4 beats (2.4 s). Captions hold for at least 4 beats so they can be read
-from the aisle.
+## Act 3: The range (30–45 s): new
+
+A dark, premium showroom: a single plinth, a warm key light, soft reflections, haze. Each product arrives,
+turns slowly and opens its layers (using the site's layer-separation models), then hands over to the next.
+One caption per product: the family name, with an optional rating line from the catalogue.
+
+| # | beats | time | shot | on screen | motion | out (transition) | sound (hits) |
+|---|-------|------|------|-----------|--------|------------------|--------------|
+| 6 | 40–44 | 30.0–33.0 | **Power cables** | Armoured XLPE power cable opens: sheath, armour, bedding, coloured cores, conductor. **POWER & CONTROL CABLES** | Slow 30° orbit, layers part along the length | Layers close; the cable slides off the plinth as the next product glides in | soft whoosh @40, layer ticks @41–43 |
+| 7 | 44–48 | 33.0–36.0 | **Aerial bunched cable** | The aerial bunched cable twists into view, its cores parting. **AERIAL BUNCHED CABLES** · up to 1.1 kV | Low angle, slow rise | Same hand-over move | whoosh @44 |
+| 8 | 48–52 | 36.0–39.0 | **Overhead conductors** | ACSR: aluminium layers lift away to show the steel core; then AAAC and HTLS profiles glide in beside it. **OVERHEAD CONDUCTORS** · AAC · AAAC · ACSR · AACSR · HTLS | End-on to side-on reveal | Same hand-over move | layer ticks @48–50 |
+| 9 | 52–60 | 39.0–45.0 | **Earth wire, then the full family** | Galvanised earth wire, then the camera pulls back as all products stand together on the plinth. **14 PRODUCTS · ONE WORKS** | Slow wide pull back, held for 3 s | The conductor in front stretches out of frame into a power line | soft impact @56, swell @58 |
+
+## Act 4: Proof, reach, mark (45–60 s)
+
+| # | beats | time | shot | on screen | motion | out (transition) | sound (hits) |
+|---|-------|------|------|-----------|--------|------------------|--------------|
+| 10 | 60–66 | 45.0–49.5 | **To the grid** | Lattice towers at blue hour, PCI conductors spanning to the horizon, a warm current pulse travelling the line. **FOR LINES UP TO 800 kV**, small line beneath: 25 in-house tests · 3 ISO · 8 BIS licences | Slow crane up the tower, pitching up to the sky | The sky becomes orbit and photoreal Earth again (bookend) | riser @60, lift @64 |
+| 11 | 66–72 | 49.5–54.0 | **Reach** | Photoreal Earth at night; thin warm arcs rise from Dankuni to client states, then to export countries. **17 STATES · 7 COUNTRIES** | Slow orbit, arcs drawn on the half-beats | The arcs gather back into the Dankuni pin | soft pluck per arc, swell @70 |
+| 12 | 72–76 | 54.0–57.0 | **PCI mark** | The pin's light unfurls into the cable-drawn 3D PCI CABLES mark: orange P, blue C, rising I, CABLES strung | Mark turns to face camera, one light glint @75 | — | boom @72, string plucks @73–74, bell @75 |
+| 13 | 76–80 | 57.0–60.0 | End card (hold) | Mark + **PCI Cables Industries** · "Built in Bengal. Strung across India and beyond." · pcicablesindustries.com · small imagery credit | Held; in the last beat the mark recedes and the view eases back to the opening Earth frame | Last frame = first frame (loop) | resolve chord @76, tail into drone @79 |
+
+Longest stretch without a new event: shot 1 has four events in 12 s (one every 3 s); every other shot changes
+within 4.5 s. Captions hold for at least 3 s so they read from the aisle.
 
 ## Exhibition logic
 - **Muted-first:** the whole story reads in type; the score is a bonus where the booth has sound.
 - **Distance-readable:** caption words ≥ 4% of frame height, one caption at a time, 6% safe margin for LED walls.
-- **Seamless loop:** frame 3600 matches frame 0.
-- **Deliverables:** `PCI_exhibition_4K.mp4` (3840 × 2160, booth screen, H.264 at high bitrate plus an optional
-  ProRes), `PCI_exhibition_1080p.mp4` (YouTube), and a poster frame.
+- **Seamless loop:** frame 0 and the final frame match.
+- **Deliverables:** `PCI_exhibition_4K.mp4` (3840 × 2160, booth screen), `PCI_exhibition_1080p.mp4` (YouTube) and a poster frame.
