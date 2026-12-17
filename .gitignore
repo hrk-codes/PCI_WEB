@@ -10,3 +10,10 @@ test-results/
 .vercel/
 /later/
 /laterly_delete/
+
+# Video studio: dependencies, renders and third-party reference footage stay local
+/studio/node_modules/
+/studio/out/
+/studio/refsrc/
+/studio/pci-exhibition/docs/reference/
+/studio/pci-exhibition/audio/*.wav
