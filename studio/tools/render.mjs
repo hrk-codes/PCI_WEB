@@ -90,9 +90,15 @@ function ffmpeg(argv) {
   if (r.status !== 0) throw new Error(`ffmpeg failed: ${argv.join(' ')}`);
 }
 
+// Local change: each worker gets its own browser. SwiftShader renders every page of one browser in that browser's
+// single GPU process, on one core; separate browsers put each worker on its own core (about Nx for 3-D films).
+const LAUNCH = () => ({ args: ['--font-render-hinting=none', '--disable-lcd-text', ...(GPU ? gpuArgs : [])] });
+const extraBrowsers = [];
 async function openPages(browser, url, n) {
-  return Promise.all(Array.from({ length: n }, async () => {
-    const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  return Promise.all(Array.from({ length: n }, async (_, i) => {
+    const b = i === 0 ? browser : await chromium.launch(LAUNCH());
+    if (i > 0) extraBrowsers.push(b);
+    const page = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     page.on('pageerror', (e) => console.error('[page]', e.message));
     // name what's missing (Chromium's own message has no URL); the template's woff2-then-ttf font
     // fallback and the favicon are expected 404s
@@ -100,7 +106,7 @@ async function openPages(browser, url, n) {
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) console.error('[console]', m.text()); });
     await page.goto(url);
     // 3-D films build their sets in init(): give them time
-    await page.waitForFunction(() => window.filmReady === true, null, { timeout: 120000 });
+    await page.waitForFunction(() => window.filmReady === true, null, { timeout: 900000 });
     return page;
   }));
 }
@@ -194,7 +200,7 @@ const gpuArgs = process.platform === 'darwin'
 const server = await serve();
 const url = `http://127.0.0.1:${server.address().port}/${FILM}/index.html` +
   `?render=1&blur=${BLUR ? 1 : 0}&fps=${FPS}&format=${FORMAT}&scale=${SCALE}&w=${W}&h=${H}`;
-const browser = await chromium.launch({ args: ['--font-render-hinting=none', '--disable-lcd-text', ...(GPU ? gpuArgs : [])] });
+const browser = await chromium.launch(LAUNCH());
 const rel = (p) => path.relative(ROOT, p);
 async function reportGL(page) {
   const r = await page.evaluate(() => {
@@ -302,5 +308,6 @@ try {
   }
 } finally {
   await browser.close();
+  await Promise.all(extraBrowsers.map((b) => b.close()));
   server.close();
 }
