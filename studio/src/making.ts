@@ -3,7 +3,7 @@ import { conductorMaterials } from '@/lib/conductor-models'
 import { createCableKit } from '@/lib/cable-models'
 import { drawnMarks, pvcGrain, legendShell } from '@/lib/cable-scene-fx'
 import { productModel } from '@/lib/product-viewer'
-import { createStudioSet, type Shot } from '@/lib/hero-film/studio-set'
+import type { Shot } from '@/lib/hero-film/studio-set'
 import type { Look } from '@/lib/hero-film/look'
 import { drift, ease, easeInOut, lerp, mulberry, span } from './util'
 import { createWorksSet, weathered } from './works'
@@ -75,7 +75,8 @@ function vapour(parent: T.Object3D, box: { min: T.Vector3, max: T.Vector3 }, { c
 
 // ------------------------------------------------------------------------------------------------ wire drawing
 export function createDrawingShot(renderer: T.WebGLRenderer): Shot {
-  const set = createStudioSet(renderer, { glow: 0xffa25a, glowAt: new T.Vector3(.4, .2, -1), envIntensity: .6, glowStrength: .14, size: 300 })
+  // On the works floor (works.ts): lamp rows, haze and machines down the hall behind the die.
+  const set = createWorksSet(renderer, { floorY: -4.7, haze: .02, columns: true })
   const { scene } = set
   const metals = conductorMaterials()
   const enamel = paint(), st = steel(), dk = darkSteel()
@@ -110,7 +111,6 @@ export function createDrawingShot(renderer: T.WebGLRenderer): Shot {
   const drum = new T.Mesh(new T.CylinderGeometry(2.1, 2.1, 1.8, 72).rotateX(Math.PI / 2), dk); capstan.add(drum)
   for (let k = 0; k < 6; k++) { const ring = new T.Mesh(new T.TorusGeometry(2.1 + ROUT, ROUT, 16, 96), wireMat); ring.position.z = -.6 + k * .24; capstan.add(ring) }
   const flange = new T.Mesh(new T.CylinderGeometry(2.6, 2.6, .12, 72).rotateX(Math.PI / 2), enamel); flange.position.z = -1; capstan.add(flange)
-  const floor = new T.Mesh(new T.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0x0c1420, roughness: .55, metalness: .2 })); floor.position.y = -4.7; scene.add(floor)
   scene.traverse(o => { if (o instanceof T.Mesh) { o.castShadow = true; o.receiveShadow = true } })
   set.key.position.set(-4, 8, 7); set.key.intensity = 2.2
   set.rim.position.set(6, 4, -7); set.rim.intensity = 2.6
@@ -143,7 +143,7 @@ export function createDrawingShot(renderer: T.WebGLRenderer): Shot {
 
 // ------------------------------------------------------------------------------------------------ insulation
 export function createInsulationShot(renderer: T.WebGLRenderer): Shot {
-  const set = createStudioSet(renderer, { glow: 0x7fb6ff, glowAt: new T.Vector3(-.3, .3, -1), envIntensity: .65, glowStrength: .1, size: 400 })
+  const set = createWorksSet(renderer, { floorY: -3.9, haze: .018, columns: true, envIntensity: .65 })
   const { scene } = set
   const kit = createCableKit()
   const enamel = paint(), st = steel(), dk = darkSteel()
@@ -180,7 +180,6 @@ export function createInsulationShot(renderer: T.WebGLRenderer): Shot {
   water.position.set(X0 + L / 2, .02, 0); trough.add(water)
   const sprays = [6, 12, 18].map((x, i) => spray(scene, new T.Vector3(x, 1.6, -2.4), new T.Vector3(0, -.3, 1), { seed: 30 + i, speed: 2.6, life: .55, count: 160, size: .045 }))
   const steam = vapour(scene, { min: new T.Vector3(1.8, .1, -2.2), max: new T.Vector3(9, .3, 2.2) }, { count: 46, rise: .5, life: 3.4, size: 3.2, seed: 9, opacity: .09 })
-  const floor = new T.Mesh(new T.PlaneGeometry(300, 300).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0x0c1420, roughness: .5, metalness: .2 })); floor.position.y = -3.9; scene.add(floor)
   const lamps = [4, 14, 24].map(x => { const l = new T.PointLight(0xffd2a0, 40, 22, 1.6); l.position.set(x, 7, 0); scene.add(l); return l })
   void lamps
   scene.traverse(o => { if (o instanceof T.Mesh && o !== water) { o.castShadow = true; o.receiveShadow = true } })

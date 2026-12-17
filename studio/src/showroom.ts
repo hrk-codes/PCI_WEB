@@ -16,7 +16,8 @@ import { drift, ease, easeInOut, easeOut, lerp, span } from './util'
  *   camera travels from the conductors' cut ends out to the whole display.
  */
 type Model = ReturnType<typeof productModel>
-const HERO = 2.25
+const HERO = 3
+const Q = HERO / 2.25                  // the hand-over choreography was timed for 2.25 s heroes
 const SOLO: { slug: string, start: number }[] = [
   { slug: 'control-cable', start: 0 },
   { slug: 'aerial-bunched-cable', start: HERO },
@@ -134,38 +135,46 @@ export function createShowroomShot(renderer: T.WebGLRenderer, width: number, hei
     scene,
     frame(t, camera, look) {
       camera.fov = 32
-      const range = t >= RANGE_AT
+      // t < 0 is the empty gallery (proof chapter): no products, a slow low glide over the mirror floor, local time -t.
+      const ambient = t < 0
+      const range = !ambient && t >= RANGE_AT
       plinth.visible = !range
       display.visible = range
-      spot.intensity = range ? 80 : 115
+      spot.intensity = range ? 55 : 115
       solos.forEach(({ m, start }) => {
         const local = t - start
-        const visible = !range && local > -.55 && local < HERO + .55
+        const visible = !ambient && !range && local > -.55 && local < HERO + .55 * Q
         m.group.visible = visible
         if (!visible) return
-        const open = ease(span(local, .3, 1.25)) * (1 - ease(span(local, 1.5, 2.05)))
+        const open = ease(span(local, .3 * Q, 1.25 * Q)) * (1 - ease(span(local, 1.5 * Q, 2.05 * Q)))
         // productModel's fit() centres in world space, so a leftover position from the previous frame would be
         // subtracted into the model: reset it first, or a sequential render differs from a single still.
         m.group.position.set(0, 0, 0)
         m.separate(open * .85)
         const enter = 1 - easeOut(span(local, -.55, .3))
-        const exit = easeInOut(span(local, 1.95, 2.8))
+        const exit = easeInOut(span(local, 1.95 * Q, 2.8 * Q))
         place(m, enter * 16 - exit * 16 + 2.3, .3, 0, lerp(-.75, -.4, ease(span(local, 0, HERO))) + drift(t * .3, 7) * .02)
       })
-      if (range) {
+      if (ambient) {
+        const a = -t, u = easeInOut(span(a, 0, 12))
+        camera.fov = 36
+        camera.position.set(lerp(-4.5, 4.5, u), lerp(.5, 1.1, u), lerp(8.5, 7.2, u))
+        target.set(lerp(-1.5, 1.5, u), lerp(1.6, 1.3, u), -6)
+        look.setDepthOfField(camera.position.distanceTo(target), .0006, .006)
+      } else if (range) {
         const r = t - RANGE_AT
         slots.forEach((s, i) => {
           // A wave of layers opening along the rows, back tier first, closed again before the wide hold.
-          const at = .45 + (i < 13 ? i * .17 : 1.1 + (i - 13) * .22)
-          const open = ease(span(r, at, at + .45)) * (1 - ease(span(r, at + .9, at + 1.35)))
+          const at = (.45 + (i < 13 ? i * .17 : 1.1 + (i - 13) * .22)) * 1.35
+          const open = ease(span(r, at, at + .55)) * (1 - ease(span(r, at + 1.1, at + 1.65)))
           s.m!.group.position.set(0, 0, 0)
           s.m!.separate(open * .7)
           place(s.m!, s.x, s.y, s.z, s.yaw, S)
         })
         // From low along the conductors' cut ends, travelling right and pulling up and back to the whole display.
-        const u = easeInOut(span(r, 0, 4.6))
+        const u = easeInOut(span(r, 0, 6.4))
         camera.fov = lerp(32, 36, u)
-        camera.position.set(lerp(-7.6, .3, u) + drift(r * .3, 21) * .04, lerp(1.2, 3.0, u), lerp(1.4, 14.6, easeInOut(span(r, .3, 4.8))))
+        camera.position.set(lerp(-7.6, .3, u) + drift(r * .3, 21) * .04, lerp(1.2, 3.0, u), lerp(1.4, 14.6, easeInOut(span(r, .3, 6.6))))
         target.set(lerp(-3.8, .1, u), lerp(.55, -1.45, u), lerp(-3.2, -1.6, u))
         focus.copy(target)
         look.setDepthOfField(camera.position.distanceTo(focus), lerp(.0012, .0004, u), .008)

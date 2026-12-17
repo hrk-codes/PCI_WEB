@@ -2,21 +2,23 @@
 # requires-python = ">=3.10"
 # dependencies = ["librosa>=0.10", "numpy", "scipy", "soundfile"]
 # ///
-"""PCI Cables Industries, exhibition film: the score. 80 BPM, 4/4, 80 beats = 60.0 s, D minor.
+"""PCI Cables Industries, exhibition film: the score. 80 BPM, 4/4, 126.7 beats = 95.0 s, D minor.
 
     MOTION_REEL_SKILL=<skill> uv run pci-exhibition/audio/score.py
 
 Arc (beats):
-  0-16   orbit        a wide Dm drone opens from dark, high shimmer; heartbeat sub on each bar;
-                      the beacon bell at b12 (D6 A5 F5), a riser into b16
-  16-40  the making   the line starts: half-time kick, ticking 8ths, a bass ostinato and a
-                      plucked D-minor arpeggio; i-VI-III-VII (Dm Bb F C), one chord per bar
-  40-60  the range    fuller: claps on 2 and 4, brighter pads; every bar is one product, so
-                      each chord change lands on a hand-over
-  60-66  the grid     lift: Bb - C, rising arpeggio, open hats
-  66-72  reach        drums drop out; pad and plucks under the arcs
-  72-80  the mark     braam + sub on b72, Bb(add9) - F/A, resolving to F major for the end card;
-                      the last bar thins to the D drone the film opens on, so the loop is seamless
+  0-16    01 arrival   a wide Dm drone opens from dark, high shimmer; heartbeat sub on each bar;
+                       the beacon bell at b12 (D6 A5 F5), a riser into b16
+  16-56   02 making    the line starts: half-time kick, ticking 8ths, a bass ostinato and a
+                       plucked D-minor arpeggio, one chord per bar; the testing bars (b44-52)
+                       tighten to Gm - A (the dominant) for the pull to breaking, Bb ships
+  56-84   03 range     fuller: claps on 2 and 4, brighter pads; each hero product owns a bar
+  84-92   04 grid      lift: Bb - C, rising arpeggio, open hats
+  92-100  04 numbers   Dm - F, four-on-the-floor so each counter lands on a kick
+  100-108 04 trusted   Bb - C, the split-flap board over ticking 16ths
+  108-118 05 reach     drums drop out; pad and plucks under the arcs; a riser into the mark
+  118-127 the mark     braam + sub on b118, Bb(add9) - F/A, resolving to F major for the end card;
+                       the last beat thins to the D drone the film opens on, so the loop is seamless
 
 Writes <film>/audio/music.wav and <film>/beats.json (grid measured on the drum stem).
 """
@@ -47,7 +49,7 @@ HERE = Path(__file__).resolve().parent
 FILM = HERE.parent
 BPM = 80
 BEAT = 60 / BPM
-DUR = 60.0
+DUR = 95.0
 N = int(SR * DUR)
 seed(20261217)
 
@@ -59,14 +61,18 @@ CHORDS = {  # voicings: pad (mid), bass root, arpeggio tones
     "Gm": (["G2", "Bb2", "D3", "G3"], "G1", ["G3", "Bb3", "D4", "G4", "D4", "Bb3"]),
     "Bbadd9": (["Bb2", "F3", "C4", "D4"], "Bb1", ["Bb3", "F4", "C5", "D5", "C5", "F4"]),
     "F/A": (["A2", "F3", "C4", "A4"], "A1", ["A3", "C4", "F4", "A4", "F4", "C4"]),
+    "A": (["A2", "C#3", "E3", "A3"], "A1", ["A3", "C#4", "E4", "A4", "E4", "C#4"]),
 }
-# one chord per bar from b16 to b72
-PROG = (["Dm", "Bb", "F", "C", "Dm", "C"]    # b16-40, the making
-        + ["Dm", "Bb", "F", "C", "Gm"]        # b40-60, the range (one product per bar)
-        + ["Bb", "C"]                         # b60-68, the grid lift
-        + ["Dm"])                             # b68-72, reach settles
-assert len(PROG) * 4 == 72 - 16
+# one chord per bar from b16 to b116
+PROG = (["Dm", "Bb", "F", "C", "Dm", "C", "Dm", "Gm", "A", "Bb"]   # b16-56, the making (b44-52 testing, b52 ship)
+        + ["Dm", "Bb", "F", "C", "Dm", "Bb", "C"]                   # b56-84, the range (heroes b56-72, full range b72-84)
+        + ["Bb", "C"]                                               # b84-92, the grid lift
+        + ["Dm", "F"]                                               # b92-100, PCI in numbers
+        + ["Bb", "C"]                                               # b100-108, trusted by
+        + ["Dm", "Bb"])                                             # b108-116, reach settles
+assert len(PROG) * 4 == 116 - 16
 BAR0 = 16
+MARK = 118
 
 
 def bell(note, length=3.0):
@@ -123,64 +129,81 @@ def main():
         music.add(bell(nt, 3.2), b, .22, pan=(.25 if nt == "A5" else -.1))
     fx.add(riser(T(3)), 13, .28)                     # ends on b16
 
-    # ---- Acts 2-4: the line (b16-72)
+    # ---- Acts 2-5: the line (b16-116)
     for i, name in enumerate(PROG):
         b0 = BAR0 + 4 * i
         pad, root, arp = CHORDS[name]
-        making, rng_, grid = b0 < 40, 40 <= b0 < 60, 60 <= b0 < 68
-        reach = b0 >= 66
+        making, testing, rng_ = b0 < 56, 44 <= b0 < 52, 56 <= b0 < 84
+        grid, numbers, trusted, reach = 84 <= b0 < 92, 92 <= b0 < 100, 100 <= b0 < 108, b0 >= 108
+        lift = grid or numbers or trusted
         bright = 1500 if making else 2400 if rng_ else 3200
         music.add(pad_chord(pad, T(4.2), (bright * .6, bright), attack=.25, release=.6), b0, .34 if making else .4)
         # bass ostinato: root on 8ths, octave jumps on the off-beats of beat 2 and 4
         if not reach:
             for k in range(8):
                 nt = root if k not in (3, 7) else root[:-1] + str(int(root[-1]) + 1)
-                bass.add(bass_note(nt, BEAT * .45, 700 if making else 1000), b0 + k * .5, .5)
+                bass.add(bass_note(nt, BEAT * .45, 700 if making else 1000), b0 + k * .5, .5 if not testing else .58)
         else:
             bass.add(bass_note(root, T(4), 400), b0, .4)
-        # plucked arpeggio, 8ths; in the grid bars it climbs an octave in the second half
+        # plucked arpeggio, 8ths; in the lift bars it climbs an octave in the second half
         for k in range(8):
             nt = arp[k % len(arp)]
-            if grid and k >= 4:
+            if lift and k >= 4:
                 nt = nt[:-1] + str(int(nt[-1]) + 1)
             music.add(pluck([nt], .3, 2600 if making else 3600), b0 + k * .5, .2 if not reach else .13,
                       pan=(-.35 if k % 2 else .35))
         # drums
         if not reach:
             drums.add(kick(), b0, .75)
-            drums.add(kick(), b0 + 2.5 if rng_ or grid else b0 + 2, .55)
+            if numbers:
+                for o in (1, 2, 3):
+                    drums.add(kick(), b0 + o, .6)
+            else:
+                drums.add(kick(), b0 + 2.5 if rng_ or lift else b0 + 2, .55)
             for k in range(8):
                 drums.add(hat(open_=grid and k == 7), b0 + k * .5, .1 if k % 2 else .06, pan=.2)
-            if rng_ or grid:
+            if trusted:                                  # the split-flap: 16th ticks
+                for k in range(16):
+                    drums.add(hat(), b0 + k * .25, .045, pan=(-.3 if k % 2 else .3))
+            if testing:                                  # tension: 16th hats building through the pull
+                for k in range(16):
+                    drums.add(hat(), b0 + k * .25, .03 + .03 * k / 16 + (.02 if b0 >= 48 else 0), pan=-.2)
+            if rng_ or lift:
                 drums.add(clap(), b0 + 1, .32); drums.add(clap(tight=True), b0 + 3, .32)
             elif b0 >= 24:
                 drums.add(clap(tight=True), b0 + 3, .18)
-        if b0 in (40, 60):
+        if b0 in (56, 84, 92, 100):
             drums.add(crash(2.2), b0, .12)
-    # the grid lift: a riser into b66, a whoosh back to orbit
-    fx.add(riser(T(4)), 62, .22)
-    fx.add(whoosh(T(3), 200, 3000, .7), 64.5, .15)
-    air.add(shimmer(["D6", "F6", "A6"], T(8)), 66, .14)
+    # testing: a riser into the break at b50, then a dry gap before the ship bar
+    fx.add(riser(T(2)), 48, .22)
+    drums.add(sub_drop(1.2, 80, 34), 50, .5)
+    # the grid lift: a riser into b92, a whoosh back to orbit at b108
+    fx.add(riser(T(4)), 88, .2)
+    fx.add(whoosh(T(3), 200, 3000, .7), 106.5, .15)
+    air.add(shimmer(["D6", "F6", "A6"], T(10)), 108, .14)
+    # reach to the mark: hold D minor under a riser
+    music.add(pad_chord(CHORDS["Dm"][0], T(2.4), (900, 2000), attack=.2, release=.4), 116, .36)
+    fx.add(riser(T(3)), 115, .26)
 
-    # ---- the mark (b72-80)
-    fx.add(braam(T(5)), 72, .5)
-    drums.add(sub_drop(1.8, 70, 28), 72, .6)
-    drums.add(crash(3.0), 72, .12)
-    music.add(pad_chord(CHORDS["Bbadd9"][0], T(2.2), (900, 2600), attack=.05, release=.5), 72, .45)
-    music.add(pad_chord(CHORDS["F/A"][0], T(2.2), (900, 2600), attack=.3, release=.5), 74, .42)
+    # ---- the mark (b118-127)
+    fx.add(braam(T(5)), 118, .5)
+    drums.add(sub_drop(1.8, 70, 28), 118, .6)
+    drums.add(crash(3.0), 118, .12)
+    music.add(pad_chord(CHORDS["Bbadd9"][0], T(2.2), (900, 2600), attack=.05, release=.5), 118, .45)
+    music.add(pad_chord(CHORDS["F/A"][0], T(2.2), (900, 2600), attack=.3, release=.5), 120, .42)
     for k, nt in enumerate(["Bb4", "D5", "F5", "C6", "A5", "F5", "C5", "A4"]):  # glint plucks over the mark
-        music.add(pluck([nt], .5, 4200), 72.5 + k * .5, .14, pan=(-.4 if k % 2 else .4))
-    music.add(bell("A5", 3.5), 75, .18, pan=.2)
+        music.add(pluck([nt], .5, 4200), 118.5 + k * .5, .14, pan=(-.4 if k % 2 else .4))
+    music.add(bell("A5", 3.5), 121, .18, pan=.2)
     # end card: F major, the relative major, warm and resolved; then thin to the D drone
-    music.add(pad_chord(["F2", "C3", "F3", "A3", "C4"], T(4.5), (1800, 500), attack=.25, release=1.2), 76, .5)
-    bass.add(bass_note("F1", T(3), 300), 76, .45)
-    music.add(bell("F5", 4), 76, .16, pan=-.15)
-    # the loop: the opening drone fades back in under the last beat so 60.0 s meets 0.0 s
-    music.add(pad_chord(["D2", "A2", "D3", "F3"], T(2.6), (180, 300), attack=1.6, release=.01), 77.4, .45)
-    air.add(shimmer(["A5", "D6", "F6"], T(2.2)), 77.8, .1)
+    music.add(pad_chord(["F2", "C3", "F3", "A3", "C4"], T(4.5), (1800, 500), attack=.25, release=1.2), 122, .5)
+    bass.add(bass_note("F1", T(3), 300), 122, .45)
+    music.add(bell("F5", 4), 122, .16, pan=-.15)
+    # the loop: the opening drone fades back in under the last beat so 95.0 s meets 0.0 s
+    music.add(pad_chord(["D2", "A2", "D3", "F3"], T(2.6), (180, 300), attack=1.6, release=.01), 124.07, .45)
+    air.add(shimmer(["A5", "D6", "F6"], T(2.2)), 124.47, .1)
 
     # ---- mix
-    kick_t = [T(BAR0 + 4 * i + o) for i, nm in enumerate(PROG) for o in (0, 2) if BAR0 + 4 * i < 66]
+    kick_t = [T(BAR0 + 4 * i + o) for i, nm in enumerate(PROG) for o in (0, 2) if BAR0 + 4 * i < 108]
     pump = sidechain(kick_t, music.x.shape[1], .3, .14)
     ir = reverb_ir(2.6, .8)
     wet_src = music.x * .45 + air.x * .8 + fx.x * .3 + drums.x * .05
@@ -192,12 +215,14 @@ def main():
     sf.write(HERE / "music.wav", bed.T, SR, subtype="PCM_24")
 
     grid_src = drums.x[:, :N].mean(axis=0)
-    grid = measure_beats(grid_src, SR, BPM, n_beats=81)
+    grid = measure_beats(grid_src, SR, BPM, n_beats=127)
     grid.update({"designed_bpm": BPM, "downbeats": grid["beats"][::4],
-                 "sections": [{"name": "orbit", "beat": 0}, {"name": "making", "beat": 16},
-                              {"name": "range", "beat": 40}, {"name": "grid", "beat": 60},
-                              {"name": "reach", "beat": 66}, {"name": "mark", "beat": 72},
-                              {"name": "end", "beat": 76}],
+                 "sections": [{"name": "arrival", "beat": 0}, {"name": "making", "beat": 16},
+                              {"name": "testing", "beat": 44}, {"name": "ship", "beat": 52},
+                              {"name": "range", "beat": 56}, {"name": "grid", "beat": 84},
+                              {"name": "numbers", "beat": 92}, {"name": "trusted", "beat": 100},
+                              {"name": "reach", "beat": 108}, {"name": "mark", "beat": 118},
+                              {"name": "end", "beat": 122}],
                  "duration": DUR,
                  "source": "pci-exhibition/audio/score.py drum stem, librosa beat_track + onsets, linear fit"})
     (FILM / "beats.json").write_text(json.dumps(grid, indent=1))

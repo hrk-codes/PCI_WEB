@@ -380,7 +380,8 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
   }
 
   /** The reach: night side over India, arcs drawn from the works to every client location. `t` is local (0–4.5 s). */
-  function reach(t: number, camera: T.PerspectiveCamera, look: Look) {
+  function reach(t: number, camera: T.PerspectiveCamera, look: Look, dur = 4.5) {
+    const q = dur / 4.5
     hideAll()
     earth.rotation.set(0, 0, 0)
     sunDir.set(-.55, .15, -.82).normalize()               // the sun behind the planet: India at night
@@ -388,16 +389,16 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
     cloudMat.uniforms.cloudAlpha.value = .55
     const c = surfacePoint(DANKUNI.lat - 4, DANKUNI.lon - 10, tmp2)
     frameAt(DANKUNI.lat - 4, DANKUNI.lon - 10)
-    const d = lerp(9000, 13500, easeInOut(t / 4.5))
-    const orbit = lerp(-.25, .1, easeInOut(t / 4.5))
+    const d = lerp(9000, 13500, easeInOut(t / dur))
+    const orbit = lerp(-.25, .1, easeInOut(t / dur))
     camera.position.copy(c).addScaledVector(up, d * Math.cos(.35)).addScaledVector(east, d * Math.sin(orbit)).addScaledVector(north, -d * Math.sin(.35))
     camera.up.copy(north); camera.fov = 34; camera.near = 20; camera.far = 200000
     camera.lookAt(c)
     hubDot.visible = true
     arcs.forEach((a, i) => {
       // India first, then the world, one arc every half beat-ish.
-      const start = a.abroad ? 1.6 + (i - reachStates.length) * .18 : .1 + i * .07
-      const k = easeInOut(span(t, start, start + .9))
+      const start = (a.abroad ? 1.6 + (i - reachStates.length) * .18 : .1 + i * .07) * q
+      const k = easeInOut(span(t, start, start + .9 * q))
       a.mesh.visible = k > 0; a.dot.visible = k > .98
       a.mesh.geometry.setDrawRange(0, Math.floor(a.total * k / 3) * 3)
     })
