@@ -426,7 +426,7 @@ export function createEarthShot(renderer: T.WebGLRenderer, assets: EarthAssets) 
     // Sunrise: the sun climbs from just below the limb to just above it.
     const rise = easeInOut(span(t, .2, 3.6))
     const sunPitch = -dip + lerp(-2.6, 1.4, rise) * rad
-    const flat = new T.Vector3().copy(north).applyAxisAngle(up, 9 * rad)  // a little right of centre
+    const flat = new T.Vector3().copy(north).applyAxisAngle(up, -17 * rad)  // rises right of the mark, not behind the P
     sunDir.copy(flat).multiplyScalar(Math.cos(sunPitch)).addScaledVector(up, Math.sin(sunPitch)).normalize()
     surfaceMat.uniforms.nightGain.value = 3
     cloudMat.uniforms.cloudAlpha.value = .75

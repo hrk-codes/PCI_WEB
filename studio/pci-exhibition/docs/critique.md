@@ -39,3 +39,17 @@ Worst three, fixed:
    SINCE 2013 caption leaves before the dive (b14.7).
 2. End card: name 78 px, tagline 40 px, URL 32 px.
 3. Finale limb: atmosphere gain 1.3 → 0.7, a thin blue line matching the opening.
+
+## Round 3
+
+| | score | evidence |
+|---|---|---|
+| Hook | 8 | b0 large globe, b2 tagline, b8 cloud whiteout, b12 beacon: an event every 2–3 s through Act 1. |
+| Readability (phone) | 8 | Every caption and the end card's name/tagline/URL read on phone_p1–3. |
+| Motion quality | 8 | Dive lands on flat cut strands with no bloom; mark draws from the cut; the loop dims to space and the opening Earth comes up. |
+| Variety | 8 | Orbit, cloud, beacon, four macros, five showroom turns, grid, night Earth, mark. |
+| Brand accuracy | 8 | Site's mark and product models, PCI orange accent, real facts, the site's tagline bookending. |
+| Sound sync | 8 | 37/49 within 20 ms (median 5.3 ms; the rest are caption ticks under larger hits); -14.0 LUFS, -1.2 dBTP. |
+
+All checks pass. Last fix: the sunrise moved right of the mark so the flare no longer swamps the P (b76–78).
+Next if there were more time: real HTLS/AACSR models in the overhead bar, a longer held family shot, a GPU render at 4K.
