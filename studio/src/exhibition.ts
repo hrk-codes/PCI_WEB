@@ -6,12 +6,13 @@ import { addPulse } from '@/lib/hero-film/pulse'
 import type { Shot } from '@/lib/hero-film/studio-set'
 import { createEarthShot, loadEarthAssets, type EarthAssets } from './earth'
 import { createShowroomShot } from './showroom'
+import { createDrumHallShot } from './drumhall'
 
 /**
  * PCI Cables exhibition film "From Dankuni to the Grid": 95 s, 80 bpm (1 beat = 0.75 s), built on the site's own
  * film look (lib/hero-film/look.ts) and 3D models. Deterministic: every frame depends only on setTime(t).
  * The making chapter is all real machine footage (drawn by film.js over the `footage` slot, where nothing 3-D
- * renders); the Earth, the range, the proof and the reach are 3-D. The shot plan is docs/shotlist.md (v8).
+ * renders), after a 3-D drum hall; the Earth, the range, the proof and the reach are 3-D. The shot plan is docs/shotlist.md (v8).
  * (The 3-D making shots in making.ts, stranding.ts, testing.ts and hall.ts are no longer in the cut.)
  */
 export const FILM_SECONDS = 95
@@ -24,7 +25,7 @@ type Run = (t: number) => void
 type Entry = { start: number, end: number, run: Run, warmth: number, dip?: boolean, footage?: boolean }
 const BLUE_HOUR = { top: 0x0a1830, mid: 0x1f3a66, band: 0xc0714a, ground: 0x0b111a }
 
-export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, height: number, earthAssets: EarthAssets) {
+export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, height: number, earthAssets: EarthAssets, logo?: CanvasImageSource) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(1)
   renderer.setSize(width, height, false)
@@ -46,6 +47,7 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
 
   const earth = createEarthShot(renderer, earthAssets)
   const showroom = createShowroomShot(renderer, width, height)
+  const drumHall = createDrumHallShot(renderer, logo)
 
   /**
    * The natural look for the 3-D works and product shots, applied once per scene: satin, not lacquer (little
@@ -150,7 +152,8 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
 
   const shots: Entry[] = [
     { start: 0, end: 7.5, run: earthRun('descent', 1), warmth: .55 },                         // 01 arrival: orbit to Dankuni
-    FOOTAGE(7.5, 42),                                                                         // 02 the works and the making, all real
+    { start: 7.5, end: 9.75, run: closeUp(drumHall, .1, 300, .92), warmth: .5 },               //   into the works: the drum hall, 3-D
+    FOOTAGE(9.75, 42),                                                                        // 02 the making, all real
     { start: 42, end: 63, run: closeUp(showroom, .1, 900, .9), warmth: .45, dip: true },      // 03 the range
     { start: 63, end: 69, run: grid, warmth: .3, dip: true },                                 // 04 proof: 800 kV
     { start: 69, end: 81, run: gallery, warmth: .4, dip: true },                              //   numbers, trusted by

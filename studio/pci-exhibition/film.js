@@ -50,7 +50,6 @@ const TEST0 = TEST_START;                           // no breaking-load test sho
 // to 4K, graded and conformed to 60 fps by tools/footage.sh into assets/clips/<name>/0001.jpg... Each slot sits on
 // beats and fills exactly the film's footage windows (exhibition.ts). zoom: a slow push in (+) or pull out (-).
 const FOOTAGE = [
-  { name: 'hall', b: 10, n: 3, zoom: -.04 },       // into the works: the drum hall
   { name: 'machine', b: 13, n: 3, zoom: .04 },     // a winding line at work
   { name: 'rolling', b: 16, n: 2, zoom: .05 },     // hot rod through the rolling stands
   { name: 'drawing', b: 18, n: 4, zoom: -.04 },    // wet drawing: rod down to wire over the capstans
@@ -396,7 +395,9 @@ M.film({
   async init() {
     S.canvas = document.createElement('canvas');
     const earth = await loadEarthAssets('assets/earth');
-    S.film = createExhibitionFilm(S.canvas, W, H, earth);
+    // the PCI mark, printed on the drum wraps in the 3-D drum hall
+    const logo = await createImageBitmap(await (await fetch('assets/brand/pci-logo-512.png')).blob());
+    S.film = createExhibitionFilm(S.canvas, W, H, earth, logo);
     // The opening frame, kept for the loop: the last beat dissolves back into it, so the film runs all day.
     S.film.setTime(0);
     S.first = document.createElement('canvas'); S.first.width = W; S.first.height = H;
