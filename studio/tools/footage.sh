@@ -28,7 +28,7 @@ drawing ref3 0 0.93 3.0 2160:1215:360:405 al
 capstan prev 0 0.96 1.5 3840:2160:0:0 -
 strander prev 0 0.88 3.0 3840:2160:0:0 al
 cage prev 0 0.96 1.5 3840:2160:0:0 al
-extrusion ref3 0 0.75 1.5 2160:1215:720:405 -
+extrusion ref3 0 0.75 1.5 2160:1215:720:405 al
 extrude prev 0 0.96 1.5 3840:2160:0:0 -
 trough ref3 2 1.0 1.5 2160:1215:360:405 -
 haul prev 0 0.96 1.5 3840:2160:0:0 -
