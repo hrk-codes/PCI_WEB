@@ -49,14 +49,13 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
 
   /**
    * The natural look for the 3-D works and product shots, applied once per scene: satin, not lacquer (little
-   * clearcoat, rougher paint and plastic, metal with a working finish); paint colours and lights pulled toward
+   * clearcoat, rougher paint and plastic, metal a little less polished); paint colours and lights pulled toward
    * neutral, so the machines read as real enamel under daylight and lamps rather than blue neon.
    */
   const naturalised = new WeakSet<T.Scene>()
   function naturalise(s: T.Scene) {
     if (naturalised.has(s)) return
     naturalised.add(s)
-    s.environmentIntensity *= .8
     const hsl = { h: 0, s: 0, l: 0 }
     const desaturate = (c: T.Color, k: number) => { c.getHSL(hsl); c.setHSL(hsl.h, hsl.s * k, hsl.l) }
     // the haze and the backdrop lose most of their navy: a working hall's air is grey, not blue
@@ -76,9 +75,9 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
         if (m instanceof T.MeshPhysicalMaterial) {
           m.clearcoat *= .2; m.clearcoatRoughness = Math.max(m.clearcoatRoughness, .55); m.sheen *= .5; m.specularIntensity *= .75
         }
-        if (m.metalness > .5) m.roughness = Math.min(1, m.roughness * 1.1 + .12)
-        else { m.roughness = Math.min(1, m.roughness * 1.15 + .18); desaturate(m.color, .62) }
-        m.envMapIntensity *= .85
+        // metal reads by what it reflects: it keeps its reflections and only loses a little polish
+        if (m.metalness > .5) m.roughness = Math.min(1, m.roughness * 1.05 + .05)
+        else { m.roughness = Math.min(1, m.roughness * 1.15 + .18); desaturate(m.color, .62); m.envMapIntensity *= .85 }
         m.needsUpdate = true
       }
     })
