@@ -5,6 +5,7 @@
 # loads frame by frame. Copper wire is turned to aluminium (tools/copper_lut.py) where the line says al.
 #   tools/footage.sh <ref3 upscaled dir> <last-year upscaled dir> <out: pci-exhibition/assets/clips> [name...]
 # (names: only those clips)
+# haul: tools/plateblur.py then blanks the machine nameplate (tracked, so no maker's name shows).
 # Line: name  source(ref3|prev)  first-frame  speed  slot-seconds  crop  colour(al|-)
 #   ref3 frames are 24 fps 2880x1620 (a 2160x1215 window is used); prev frames are 25 fps 3840x2160.
 set -euo pipefail
@@ -32,10 +33,9 @@ extrusion ref3 0 0.75 1.5 2160:1215:720:405 al
 extrude prev 0 0.96 1.5 3840:2160:0:0 -
 trough ref3 2 1.0 1.5 2160:1215:360:405 -
 haul prev 0 0.96 1.5 3840:2160:0:0 -
-drum ref3 0 1.0 1.5 2160:1215:360:202 -
+drum ref3 0 0.89 2.25 2160:1215:360:202 -
 reddrum prev 0 0.96 1.5 3840:2160:0:0 -
-takeup prev 0 0.96 1.5 3840:2160:0:0 -
-condrum prev 0 1.0 1.5 3840:2160:0:0 -
+condrum prev 0 0.92 2.25 3840:2160:0:0 -
 warehouse prev 0 0.96 1.5 3840:2160:0:0 -
 hall prev 0 1.0 1.5 3840:2160:0:0 -
 LIST

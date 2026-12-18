@@ -61,10 +61,9 @@ const FOOTAGE = [
   { name: 'extrude', b: 44, n: 2, zoom: -.04 },    // a sheathed core leaves the extruder
   { name: 'trough', b: 46, n: 2, zoom: .05 },      // the cooling trough
   { name: 'haul', b: 54, n: 2, zoom: .04 },        // the haul-off capstan
-  { name: 'drum', b: 72, n: 2, zoom: .05 },        // take-up: the first turns on the drum
-  { name: 'reddrum', b: 74, n: 2, zoom: -.04 },
-  { name: 'takeup', b: 76, n: 2, zoom: .05 },      // a portal take-up fills a full drum
-  { name: 'condrum', b: 78, n: 2, zoom: .03 },     // stranded aluminium conductor on its drum
+  { name: 'drum', b: 72, n: 3, zoom: .05 },        // take-up: the first turns on the drum
+  { name: 'reddrum', b: 75, n: 2, zoom: -.04 },
+  { name: 'condrum', b: 77, n: 3, zoom: .03 },     // stranded aluminium conductor on its drum
   { name: 'warehouse', b: 80, n: 2, zoom: .05 },   // finished drums waiting to ship
   { name: 'hall', b: 82, n: 2, zoom: -.04 },       // the drum hall
 ].map((f) => ({ ...f, t0: B(f.b), t1: B(f.b + f.n) }));
@@ -114,7 +113,7 @@ const HITS = [
   [70, 'the sample parts', 'impact', { gain: .55 }],
   [70, 'strands ring', 'crash', { len: 1.6, gain: .1 }],
   [72, 'onto the drum', 'thud', { pitch: 70, to: 45, gain: .28 }],
-  ...[74, 76, 78, 82].map((b, i) => [b, 'drum cut', 'whoosh', { len: .9, from: 180, to: 1000, gain: .11, pan: (i % 2 ? .25 : -.25) }]),
+  ...[75, 77, 82].map((b, i) => [b, 'drum cut', 'whoosh', { len: .9, from: 180, to: 1000, gain: .11, pan: (i % 2 ? .25 : -.25) }]),
   [80, 'capacity', 'thud', { pitch: 66, to: 44, gain: .24 }],
   [80.6, '5000 rolls', 'type', { len: .7, gain: .1 }],
   [84, 'the drum, stencilled', 'thud', { pitch: 62, to: 42, gain: .28 }],
