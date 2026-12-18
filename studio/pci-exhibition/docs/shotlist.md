@@ -9,7 +9,7 @@ everything after it is unchanged, 24 s later. Each footage shot gets a slow ease
 
 | Chapter | Time (s) | Beats | Shot |
 |---|---|---|---|
-| 01 Arrival | 0–12 | 0–16 | Earth from space, descent onto Dankuni, the beacon (unchanged) |
+| 01 Arrival | 0–12 | 0–16 | Earth from space, descent through the clouds onto Dankuni (0–7.5 s); cut on b10, with a warm flash, a thud and the arrival bell, into the works hall (7.5–12 s, src/hall.ts): sun shafts through the roof lights, yellow walkway lines, a cable running out of the line on its rollers, take-up drums turning, wooden drums in rows, the overhead crane, the bay door open at the far end; a slow crane down the aisle. No people. "DANKUNI · WEST BENGAL" / "SINCE 2013" over the hall |
 | 02 The making | 12–18 | 16–24 | Footage: hot rod through the rolling stands; wet drawing over the capstans; drawn aluminium wire over a multi-groove capstan. "01 · ALUMINIUM: ROD TO WIRE" |
 | | 18–21 | 24–28 | 3D: the drawing die close-up |
 | | 21–25.5 | 28–34 | Footage: rigid strander laying wires on; wires through the cage plate. "02 STRANDING" |

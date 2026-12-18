@@ -9,6 +9,7 @@ import { createAssemblyShot, createDrawingShot, createInsulationShot } from './m
 import { BREAK_AT, createDispatchShot, createTestingShot } from './testing'
 import { createHeavyStrandingShot } from './stranding'
 import { createShowroomShot } from './showroom'
+import { createHallShot } from './hall'
 
 /**
  * PCI Cables exhibition film "From Dankuni to the Grid": 119 s, 80 bpm (1 beat = 0.75 s), built on the site's own
@@ -48,6 +49,7 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
   const insulation = createInsulationShot(renderer)
   const testing = createTestingShot(renderer)
   const dispatch = createDispatchShot(renderer)
+  const hall = createHallShot(renderer)
 
   function inScene(s: T.Scene, toneMapping: T.ToneMapping, exposure: number) {
     look.useScene(s)
@@ -111,7 +113,8 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
   }
 
   const shots: Entry[] = [
-    { start: 0, end: 12, run: earthRun('descent', 1), warmth: .55 },                          // 01 arrival
+    { start: 0, end: 7.5, run: earthRun('descent', 1), warmth: .55 },                         // 01 arrival: orbit to Dankuni
+    { start: 7.5, end: 12, run: closeUp(hall, .1, 400, .95), warmth: .58 },                  //   and into the works hall
     FOOTAGE(12, 18),                                                                          // 02 making: rod, drawing, capstan
     { start: 18, end: 21, run: from(closeUp(drawing, .1, 900, .95), 1.5), warmth: .6 },       //   the die, in 3-D
     FOOTAGE(21, 25.5),                                                                        //   rigid strander, cage

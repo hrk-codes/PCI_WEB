@@ -7,7 +7,8 @@ const site = path.resolve(here, '..')
 const threeDir = path.join(here, 'node_modules', 'three')
 await esbuild.build({
   entryPoints: [path.join(here, 'src', 'exhibition.ts')],
-  outfile: path.join(here, 'pci-exhibition', 'lib', 'exhibition.js'),
+  // EXHIBITION_OUT: build elsewhere (a test copy of the film) without touching the bundle a running render loads
+  outfile: process.env.EXHIBITION_OUT ?? path.join(here, 'pci-exhibition', 'lib', 'exhibition.js'),
   bundle: true, format: 'esm', target: 'es2022', minify: false, sourcemap: false, logLevel: 'warning',
   alias: { '@': site },
   // The site's files import 'three' from the site's node_modules; resolve them all to this folder's copy.
@@ -18,4 +19,4 @@ await esbuild.build({
     })
   } }],
 })
-console.log('built pci-exhibition/lib/exhibition.js')
+console.log('built ' + (process.env.EXHIBITION_OUT ?? 'pci-exhibition/lib/exhibition.js'))

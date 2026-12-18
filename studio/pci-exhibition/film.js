@@ -68,7 +68,7 @@ const FOOTAGE = [
   { name: 'hall', b: 82, n: 2, zoom: -.04 },       // the drum hall
 ].map((f) => ({ ...f, t0: B(f.b), t1: B(f.b + f.n) }));
 const footageAt = (t) => FOOTAGE.find((f) => t >= f.t0 && t < f.t1);
-const FLASH_IN = [B(16)];                           // the cut from orbit into the works gets a short warm flash
+const FLASH_IN = [B(10), B(16)];                           // the cut from orbit into the works gets a short warm flash
 // PCI in numbers (b124-132): counters land one per beat. Facts from the site's content/ files.
 const NUMBERS = { t0: B(124), t1: B(131.6), items: [
   { n: 2013, label: 'FOUNDED', sub: 'DANKUNI' },
@@ -90,7 +90,7 @@ const FLIPS = [B(132), B(135), B(137.5)];            // the board fills, then ea
 const HITS = [
   [4, 'atmosphere', 'whoosh', { len: 3.2, from: 180, to: 900, gain: .18, verb: .5 }],
   [8, 'through the clouds', 'whoosh', { len: 2.6, from: 300, to: 2400, gain: .22, verb: .4 }],
-  [12, 'the beacon', 'bell', { pitch: 'D6', gain: .22, verb: .6 }],
+  [10, 'into the works', 'thud', { pitch: 58, to: 38, gain: .3 }],
   [16, 'into the works', 'riser', { len: 2.2, gain: .22 }],
   [16, 'rod rolling', 'impact', { gain: .42 }],
   [18, 'drawing', 'whoosh', { len: 1.2, from: 200, to: 1400, gain: .16 }],

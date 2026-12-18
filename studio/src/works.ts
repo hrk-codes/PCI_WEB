@@ -77,7 +77,7 @@ function treadNormal() {
   return t
 }
 
-export function createWorksSet(renderer: T.WebGLRenderer, { floorY = -5, haze = .012, envIntensity = .55, lampColour = 0xffd9a8, hallLength = 160, columns = true } = {}) {
+export function createWorksSet(renderer: T.WebGLRenderer, { floorY = -5, haze = .012, envIntensity = .55, lampColour = 0xffd9a8, hallLength = 160, columns = true, machines = true, practicals = true } = {}) {
   const scene = new T.Scene()
   const env = createStudioEnvironment(renderer)
   scene.environment = env.texture
@@ -119,7 +119,7 @@ export function createWorksSet(renderer: T.WebGLRenderer, { floorY = -5, haze = 
   const dotGeo = keep(new T.SphereGeometry(.22, 12, 8))
   const dots = [own(new T.MeshBasicMaterial({ color: 0xffc27a, toneMapped: false })), own(new T.MeshBasicMaterial({ color: 0xd6e6ff, toneMapped: false })), own(new T.MeshBasicMaterial({ color: 0xff5a2a, toneMapped: false }))]
   const rd = mulberry(57)
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < (practicals ? 60 : 0); i++) {
     const a = rd() * Math.PI * 2, r = 22 + rd() * 50
     const d = new T.Mesh(dotGeo, dots[rd() < .12 ? 2 : rd() < .55 ? 0 : 1]); d.position.set(Math.cos(a) * r, floorY + 1 + rd() * 9, Math.sin(a) * r); scene.add(d)
   }
@@ -127,7 +127,7 @@ export function createWorksSet(renderer: T.WebGLRenderer, { floorY = -5, haze = 
   const blue = own(weathered(0x2c5f8c, { metalness: .3, roughness: .5 }))
   const steelM = own(weathered(0x8a9298, { metalness: .85, roughness: .4 }))
   const rnd = mulberry(91)
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < (machines ? 14 : 0); i++) {
     const side = i % 2 ? 1 : -1
     const x = side * (16 + rnd() * 14), z = -26 - i * 10 - rnd() * 6
     const w = 4 + rnd() * 6, h = 3 + rnd() * 5, d = 3 + rnd() * 4

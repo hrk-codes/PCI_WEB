@@ -8,7 +8,7 @@
 
 Arc (beats):
   0-16    01 arrival   a wide Dm drone opens from dark, high shimmer; heartbeat sub on each bar;
-                       the beacon bell at b12 (D6 A5 F5), a riser into b16
+                       the arrival bell at b10 (D6 A5 F5), on the cut into the works hall, a riser into b16
   16-88   02 making    the line starts: half-time kick, ticking 8ths, a bass ostinato and a
                        plucked D-minor arpeggio, one chord per bar, under real footage and 3-D;
                        the testing bars (b64-72) tighten to Gm - A (the dominant) for the pull to
@@ -128,7 +128,7 @@ def main():
     for b in (0, 4, 8, 12):                          # a heartbeat sub on each bar, soft
         drums.add(kick(soft=True), b, .42)
         drums.add(kick(soft=True), b + .5, .22)
-    for b, nt in ((12, "D6"), (12.5, "A5"), (13, "F5")):  # the beacon
+    for b, nt in ((10, "D6"), (10.5, "A5"), (11, "F5")):  # arrival in the works hall (the cut at b10)
         music.add(bell(nt, 3.2), b, .22, pan=(.25 if nt == "A5" else -.1))
     fx.add(riser(T(3)), 13, .28)                     # ends on b16
 
