@@ -1,4 +1,37 @@
-# PCI Cables: From Dankuni to the Grid (shot list v7)
+# PCI Cables: From Dankuni to the Grid (shot list v8)
+
+**v8: 95 s, the making all real footage, a natural 3D look** (after the client asked to drop the 3D works hall and
+the 3D making shots, to cut the making from their own footage so each step reads clearly, to keep v6's opening and
+ending, and to make the 3D less glossy: natural colours, less glow). The 3D works and product shots now run through
+a natural-look pass (src/exhibition.ts `naturalise`): little clearcoat, rougher paint and plastic, paint, lights,
+haze and backdrops pulled toward neutral, bloom at 40 % with a higher threshold, the anamorphic streak at 16 %.
+The Earth shots keep their v6 look.
+
+95 s · 80 bpm · 126.7 beats · 16:9, 4K master (3840 × 2160, 60 fps) and a 1080p copy · loops.
+
+| Chapter | Time (s) | Beats | Shot |
+|---|---|---|---|
+| 01 Arrival | 0–12 | 0–16 | Earth from space, descent through the clouds onto Dankuni (0–7.5 s); cut on b10, with a warm flash, a thud and the arrival bell, into the real works: the drum hall, then a winding line at work. "DANKUNI · WEST BENGAL" / "SINCE 2013" |
+| 02 The making | 12–18 | 16–24 | Footage: hot rod through the rolling stands; wet drawing over the capstans; drawn aluminium wire over a multi-groove capstan. "01 · ALUMINIUM: ROD TO WIRE" |
+| | 18–23.25 | 24–31 | Footage: rigid strander laying wires on (slowed); wires through the cage plate. "02 STRANDING" |
+| | 23.25–29.25 | 31–39 | Footage: extruder crosshead; a sheathed core leaving the extruder; the cooling trough; the haul-off capstan. "03 INSULATION & SHEATH" |
+| | 29.25–36 | 39–48 | Footage: a core winding onto its drum; take-up drums. "04 ON THE DRUM" |
+| | 36–42 | 48–56 | Footage: stranded aluminium winding on; the conductor drum; finished drums waiting to ship. "UP TO 5000 MT A MONTH" |
+| 03 The range | 42–63 | 56–84 | Four hero products, then all 21 (as v6, natural look) |
+| 04 Proof | 63–81 | 84–108 | 800 kV grid, PCI in numbers, trusted by (as v6) |
+| 05 Reach | 81–88.5 | 108–118 | Night Earth, 23 locations and 9 countries |
+| Finale | 88.5–95 | 118–126.7 | The PCI mark, end card, loop |
+
+Footage sources (supplied by the client; tools/footage.sh): previous-year film at 29.7 s (extrusion), 70.7 s
+(yellow core winding), 83.4 s (capstan), 103.3 s (cage), 117 s (warehouse), 121 s (drum hall), 199.6 s (haul-off,
+nameplate blanked), 205.1 s (strander), 208.6 s (red drum), 229.1 s (conductor drum), 231.3 s (winding line,
+cropped clear of a figure in the background), 233 s (aluminium winding, cropped clear of a caption); reference
+clip 3 (rolling, drawing, crosshead, trough, take-up). Every frame was checked for people, captions and logos;
+clip 2 is left out (maker's logo). The capacity figure is the client's own, from the previous-year film.
+
+---
+
+## Earlier: shot list v7
 
 **v7: 119 s, a real end-to-end aluminium cable making** (after the client asked for the making to be real
 footage cut from their previous-year film and the two clips they sent: machines only, no people, no logos, clear and

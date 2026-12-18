@@ -5,21 +5,18 @@ import { createMist } from '@/lib/hero-film/mist'
 import { addPulse } from '@/lib/hero-film/pulse'
 import type { Shot } from '@/lib/hero-film/studio-set'
 import { createEarthShot, loadEarthAssets, type EarthAssets } from './earth'
-import { createAssemblyShot, createDrawingShot, createInsulationShot } from './making'
-import { BREAK_AT, createDispatchShot, createTestingShot } from './testing'
-import { createHeavyStrandingShot } from './stranding'
 import { createShowroomShot } from './showroom'
-import { createHallShot } from './hall'
 
 /**
- * PCI Cables exhibition film "From Dankuni to the Grid": 119 s, 80 bpm (1 beat = 0.75 s), built on the site's own
+ * PCI Cables exhibition film "From Dankuni to the Grid": 95 s, 80 bpm (1 beat = 0.75 s), built on the site's own
  * film look (lib/hero-film/look.ts) and 3D models. Deterministic: every frame depends only on setTime(t).
- * The making chapter intercuts real machine footage (drawn by film.js over the `footage` slots, where nothing 3-D
- * renders) with the 3-D close-ups. The shot plan is docs/shotlist.md (v7).
+ * The making chapter is all real machine footage (drawn by film.js over the `footage` slot, where nothing 3-D
+ * renders); the Earth, the range, the proof and the reach are 3-D. The shot plan is docs/shotlist.md (v8).
+ * (The 3-D making shots in making.ts, stranding.ts, testing.ts and hall.ts are no longer in the cut.)
  */
-export const FILM_SECONDS = 119
-/** The breaking-load test shot's first second in the film (film.js times its readout from it). */
-export const TEST_START = 48
+export const FILM_SECONDS = 95
+/** v8 has no breaking-load test shot: film.js's readout never shows. */
+export const TEST_START = Infinity
 export { loadEarthAssets }
 export { loadAt, BREAK_AT, PEAK_KN } from './testing'
 
@@ -34,6 +31,12 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(38, width / height, .1, 25000)
   const look = createLook(renderer, scene, camera, width, height)
+  // The works and product shots run with far less glow than the shots were tuned for: highlights bleed only a
+  // little and the anamorphic streak is a hint, so metal reads as metal, not light. `glow` is 1 for the Earth.
+  let glow = 1
+  const setBloom = look.setBloom.bind(look), setFlare = look.setFlare.bind(look)
+  look.setBloom = (strength, threshold = 1.15, radius = .6) => setBloom(strength * glow, threshold * (glow < 1 ? 1.35 : 1), radius * (glow < 1 ? .8 : 1))
+  look.setFlare = (x, y, strength) => setFlare(x, y, strength * glow * glow)
 
   // The grid: the site's countryside and transmission line at blue hour, with a warm current pulse.
   const land = buildCountryside(scene)
@@ -42,14 +45,44 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
   let gridReady = false
 
   const earth = createEarthShot(renderer, earthAssets)
-  const stranding = createHeavyStrandingShot(renderer)
-  const assembly = createAssemblyShot(renderer)
   const showroom = createShowroomShot(renderer, width, height)
-  const drawing = createDrawingShot(renderer)
-  const insulation = createInsulationShot(renderer)
-  const testing = createTestingShot(renderer)
-  const dispatch = createDispatchShot(renderer)
-  const hall = createHallShot(renderer)
+
+  /**
+   * The natural look for the 3-D works and product shots, applied once per scene: satin, not lacquer (little
+   * clearcoat, rougher paint and plastic, metal with a working finish); paint colours and lights pulled toward
+   * neutral, so the machines read as real enamel under daylight and lamps rather than blue neon.
+   */
+  const naturalised = new WeakSet<T.Scene>()
+  function naturalise(s: T.Scene) {
+    if (naturalised.has(s)) return
+    naturalised.add(s)
+    s.environmentIntensity *= .8
+    const hsl = { h: 0, s: 0, l: 0 }
+    const desaturate = (c: T.Color, k: number) => { c.getHSL(hsl); c.setHSL(hsl.h, hsl.s * k, hsl.l) }
+    // the haze and the backdrop lose most of their navy: a working hall's air is grey, not blue
+    if (s.fog) desaturate(s.fog.color, .45)
+    if (s.background instanceof T.Color) desaturate(s.background, .45)
+    const seen = new Set<T.Material>()
+    s.traverse(o => {
+      if (o instanceof T.Light) {
+        desaturate(o.color, .35)
+        if (o instanceof T.HemisphereLight) desaturate(o.groundColor, .35)
+      }
+      const mats = (o as T.Mesh).material
+      if (!mats) return
+      for (const m of Array.isArray(mats) ? mats : [mats]) {
+        if (seen.has(m) || !(m instanceof T.MeshStandardMaterial)) continue
+        seen.add(m)
+        if (m instanceof T.MeshPhysicalMaterial) {
+          m.clearcoat *= .2; m.clearcoatRoughness = Math.max(m.clearcoatRoughness, .55); m.sheen *= .5; m.specularIntensity *= .75
+        }
+        if (m.metalness > .5) m.roughness = Math.min(1, m.roughness * 1.1 + .12)
+        else { m.roughness = Math.min(1, m.roughness * 1.15 + .18); desaturate(m.color, .62) }
+        m.envMapIntensity *= .85
+        m.needsUpdate = true
+      }
+    })
+  }
 
   function inScene(s: T.Scene, toneMapping: T.ToneMapping, exposure: number) {
     look.useScene(s)
@@ -58,6 +91,7 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
   }
   const closeUp = (shot: Shot, near: number, far: number, exposure: number, pace = 1): Run => t => {
     inScene(shot.scene, T.NeutralToneMapping, exposure)
+    naturalise(shot.scene); glow = .4
     camera.near = near; camera.far = far
     shot.frame(t * pace, camera, look)
   }
@@ -66,12 +100,14 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
   const from = (run: Run, offset: number): Run => t => run(t + offset)
   const earthRun = (fn: 'descent' | 'reach' | 'finale', exposure: number, dur?: number): Run => t => {
     inScene(earth.scene, T.ACESFilmicToneMapping, exposure)
+    glow = 1
     if (fn === 'reach') earth.reach(t, camera, look, dur)
     else earth[fn](t, camera, look)
   }
   /** The proof chapter's backdrop: the empty gallery, products away, a slow glide over the mirror floor. */
   const gallery: Run = t => {
     inScene(showroom.scene, T.NeutralToneMapping, .8)
+    naturalise(showroom.scene); glow = .4
     camera.near = .1; camera.far = 900
     showroom.frame(-Math.max(t, 1e-4), camera, look)
   }
@@ -79,6 +115,7 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
   /** 63–69 s: blue hour, a slow crane up beside a tower as the current runs the line, pitching up to the sky. */
   const grid: Run = t => {
     look.useScene(scene)
+    glow = .75
     renderer.toneMapping = T.ACESFilmicToneMapping
     camera.near = .5; camera.far = 25000
     if (!gridReady) {
@@ -114,23 +151,12 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
 
   const shots: Entry[] = [
     { start: 0, end: 7.5, run: earthRun('descent', 1), warmth: .55 },                         // 01 arrival: orbit to Dankuni
-    { start: 7.5, end: 12, run: closeUp(hall, .1, 400, .95), warmth: .58 },                  //   and into the works hall
-    FOOTAGE(12, 18),                                                                          // 02 making: rod, drawing, capstan
-    { start: 18, end: 21, run: from(closeUp(drawing, .1, 900, .95), 1.5), warmth: .6 },       //   the die, in 3-D
-    FOOTAGE(21, 25.5),                                                                        //   rigid strander, cage
-    { start: 25.5, end: 31.5, run: closeUp(stranding, .1, 900, .95, .75), warmth: .55 },      //   stranding, in 3-D
-    FOOTAGE(31.5, 36),                                                                        //   extrusion, cooling trough
-    { start: 36, end: 40.5, run: closeUp(insulation, .1, 900, .95), warmth: .5 },             //   insulation, in 3-D
-    FOOTAGE(40.5, 42),                                                                        //   haul-off capstan
-    { start: 42, end: 48, run: closeUp(assembly, .05, 900, .95, .75), warmth: .55 },          //   armour & sheath
-    { start: TEST_START, end: 54, run: closeUp(testing, .05, 900, .95), warmth: .5 },         //   tested to breaking
-    FOOTAGE(54, 63),                                                                          //   take-up drums, the drum hall
-    { start: 63, end: 66, run: closeUp(dispatch, .1, 900, .95), warmth: .6 },                 //   ready to ship
-    { start: 66, end: 87, run: closeUp(showroom, .1, 900, .9), warmth: .45, dip: true },      // 03 the range
-    { start: 87, end: 93, run: grid, warmth: .3, dip: true },                                 // 04 proof: 800 kV
-    { start: 93, end: 105, run: gallery, warmth: .4, dip: true },                             //   numbers, trusted by
-    { start: 105, end: 112.5, run: earthRun('reach', 1.1, 7.5), warmth: .4, dip: true },      // 05 reach
-    { start: 112.5, end: 119, run: earthRun('finale', 1), warmth: .55 },                      // the mark, end card
+    FOOTAGE(7.5, 42),                                                                         // 02 the works and the making, all real
+    { start: 42, end: 63, run: closeUp(showroom, .1, 900, .9), warmth: .45, dip: true },      // 03 the range
+    { start: 63, end: 69, run: grid, warmth: .3, dip: true },                                 // 04 proof: 800 kV
+    { start: 69, end: 81, run: gallery, warmth: .4, dip: true },                              //   numbers, trusted by
+    { start: 81, end: 88.5, run: earthRun('reach', 1.1, 7.5), warmth: .4, dip: true },        // 05 reach
+    { start: 88.5, end: 95, run: earthRun('finale', 1), warmth: .55 },                        // the mark, end card
   ]
 
   function resize(w: number, h: number) {
@@ -150,10 +176,7 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
     // Act changes marked `dip` ease briefly through the navy; every other cut is a straight cut on the beat.
     let fade = 0
     for (const s of shots) if (s.dip) fade = Math.max(fade, 1 - ease(Math.abs(t - s.start) / .3))
-    // A hard white flash as the test sample parts (film.js flashes the cuts into the footage).
-    const brk = TEST_START + BREAK_AT
-    const flash = t >= brk ? Math.pow(Math.max(0, 1 - (t - brk) / .2), 2) * .35 : 0
-    look.setGrade({ time: t, fade: fade * .85, warmth: shot.warmth, flash })
+    look.setGrade({ time: t, fade: fade * .85, warmth: shot.warmth, flash: 0 })
     look.render()
     return true
   }
