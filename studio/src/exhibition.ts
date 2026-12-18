@@ -11,16 +11,19 @@ import { createHeavyStrandingShot } from './stranding'
 import { createShowroomShot } from './showroom'
 
 /**
- * PCI Cables exhibition film "From Dankuni to the Grid": 95 s, 80 bpm (1 beat = 0.75 s), built on the site's own
+ * PCI Cables exhibition film "From Dankuni to the Grid": 119 s, 80 bpm (1 beat = 0.75 s), built on the site's own
  * film look (lib/hero-film/look.ts) and 3D models. Deterministic: every frame depends only on setTime(t).
- * The shot plan is docs/shotlist.md (v6).
+ * The making chapter intercuts real machine footage (drawn by film.js over the `footage` slots, where nothing 3-D
+ * renders) with the 3-D close-ups. The shot plan is docs/shotlist.md (v7).
  */
-export const FILM_SECONDS = 95
+export const FILM_SECONDS = 119
+/** The breaking-load test shot's first second in the film (film.js times its readout from it). */
+export const TEST_START = 48
 export { loadEarthAssets }
 export { loadAt, BREAK_AT, PEAK_KN } from './testing'
 
 type Run = (t: number) => void
-type Entry = { start: number, end: number, run: Run, warmth: number, dip?: boolean }
+type Entry = { start: number, end: number, run: Run, warmth: number, dip?: boolean, footage?: boolean }
 const BLUE_HOUR = { top: 0x0a1830, mid: 0x1f3a66, band: 0xc0714a, ground: 0x0b111a }
 
 export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, height: number, earthAssets: EarthAssets) {
@@ -56,6 +59,9 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
     camera.near = near; camera.far = far
     shot.frame(t * pace, camera, look)
   }
+  /** Real footage fills this slot (film.js); the 3-D renders nothing underneath it. */
+  const FOOTAGE = (start: number, end: number): Entry => ({ start, end, run: () => {}, warmth: .5, footage: true })
+  const from = (run: Run, offset: number): Run => t => run(t + offset)
   const earthRun = (fn: 'descent' | 'reach' | 'finale', exposure: number, dur?: number): Run => t => {
     inScene(earth.scene, T.ACESFilmicToneMapping, exposure)
     if (fn === 'reach') earth.reach(t, camera, look, dur)
@@ -106,17 +112,22 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
 
   const shots: Entry[] = [
     { start: 0, end: 12, run: earthRun('descent', 1), warmth: .55 },                          // 01 arrival
-    { start: 12, end: 16.5, run: closeUp(drawing, .1, 900, .95), warmth: .6 },                // 02 making: wire drawing
-    { start: 16.5, end: 22.5, run: closeUp(stranding, .1, 900, .95, .75), warmth: .55 },      //   stranding
-    { start: 22.5, end: 27, run: closeUp(insulation, .1, 900, .95), warmth: .5 },             //   insulation
-    { start: 27, end: 33, run: closeUp(assembly, .05, 900, .95, .75), warmth: .55 },          //   armour & sheath
-    { start: 33, end: 39, run: closeUp(testing, .05, 900, .95), warmth: .5 },                 //   tested to breaking
-    { start: 39, end: 42, run: closeUp(dispatch, .1, 900, .95), warmth: .6 },                 //   ready to ship
-    { start: 42, end: 63, run: closeUp(showroom, .1, 900, .9), warmth: .45, dip: true },      // 03 the range
-    { start: 63, end: 69, run: grid, warmth: .3, dip: true },                                 // 04 proof: 800 kV
-    { start: 69, end: 81, run: gallery, warmth: .4, dip: true },                              //   numbers, trusted by
-    { start: 81, end: 88.5, run: earthRun('reach', 1.1, 7.5), warmth: .4, dip: true },        // 05 reach
-    { start: 88.5, end: 95, run: earthRun('finale', 1), warmth: .55 },                        // the mark, end card
+    FOOTAGE(12, 18),                                                                          // 02 making: rod, drawing, capstan
+    { start: 18, end: 21, run: from(closeUp(drawing, .1, 900, .95), 1.5), warmth: .6 },       //   the die, in 3-D
+    FOOTAGE(21, 25.5),                                                                        //   rigid strander, cage
+    { start: 25.5, end: 31.5, run: closeUp(stranding, .1, 900, .95, .75), warmth: .55 },      //   stranding, in 3-D
+    FOOTAGE(31.5, 36),                                                                        //   extrusion, cooling trough
+    { start: 36, end: 40.5, run: closeUp(insulation, .1, 900, .95), warmth: .5 },             //   insulation, in 3-D
+    FOOTAGE(40.5, 42),                                                                        //   haul-off capstan
+    { start: 42, end: 48, run: closeUp(assembly, .05, 900, .95, .75), warmth: .55 },          //   armour & sheath
+    { start: TEST_START, end: 54, run: closeUp(testing, .05, 900, .95), warmth: .5 },         //   tested to breaking
+    FOOTAGE(54, 63),                                                                          //   take-up drums, the drum hall
+    { start: 63, end: 66, run: closeUp(dispatch, .1, 900, .95), warmth: .6 },                 //   ready to ship
+    { start: 66, end: 87, run: closeUp(showroom, .1, 900, .9), warmth: .45, dip: true },      // 03 the range
+    { start: 87, end: 93, run: grid, warmth: .3, dip: true },                                 // 04 proof: 800 kV
+    { start: 93, end: 105, run: gallery, warmth: .4, dip: true },                             //   numbers, trusted by
+    { start: 105, end: 112.5, run: earthRun('reach', 1.1, 7.5), warmth: .4, dip: true },      // 05 reach
+    { start: 112.5, end: 119, run: earthRun('finale', 1), warmth: .55 },                      // the mark, end card
   ]
 
   function resize(w: number, h: number) {
@@ -130,17 +141,19 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
   function setTime(seconds: number) {
     const t = Math.min(Math.max(seconds, 0), FILM_SECONDS - 1e-6)
     const shot = shots.find(s => t >= s.start && t < s.end) ?? shots[0]
+    if (shot.footage) return false
     shot.run(t - shot.start)
     camera.updateProjectionMatrix()
     // Act changes marked `dip` ease briefly through the navy; every other cut is a straight cut on the beat.
     let fade = 0
     for (const s of shots) if (s.dip) fade = Math.max(fade, 1 - ease(Math.abs(t - s.start) / .3))
-    // A short warm flash on the cut into the making, and a hard white one as the test sample parts.
-    const flash = Math.max(...[12].map(c => t >= c ? Math.pow(Math.max(0, 1 - (t - c) / .2), 2) * .4 : 0),
-      t >= 33 + BREAK_AT ? Math.pow(Math.max(0, 1 - (t - 33 - BREAK_AT) / .2), 2) * .35 : 0)
+    // A hard white flash as the test sample parts (film.js flashes the cuts into the footage).
+    const brk = TEST_START + BREAK_AT
+    const flash = t >= brk ? Math.pow(Math.max(0, 1 - (t - brk) / .2), 2) * .35 : 0
     look.setGrade({ time: t, fade: fade * .85, warmth: shot.warmth, flash })
     look.render()
     return true
   }
-  return { setTime, resize, duration: FILM_SECONDS }
+  const isFootage = (t: number) => !!shots.find(s => t >= s.start && t < s.end)?.footage
+  return { setTime, resize, isFootage, duration: FILM_SECONDS }
 }

@@ -1,4 +1,40 @@
-# PCI Cables: From Dankuni to the Grid (shot list v6)
+# PCI Cables: From Dankuni to the Grid (shot list v7)
+
+**v7: 119 s, a real end-to-end aluminium cable making** (after the client asked for the making to be real
+footage cut from their previous-year film and the two clips they sent: machines only, no people, no logos, clear and
+well framed). The making chapter grows from 30 s to 54 s and intercuts real footage with the best 3D close-ups;
+everything after it is unchanged, 24 s later. Each footage shot gets a slow eased push in or pull out.
+
+119 s · 80 bpm · 158.7 beats · 16:9, 4K master (3840 × 2160, 60 fps) and a 1080p copy · loops.
+
+| Chapter | Time (s) | Beats | Shot |
+|---|---|---|---|
+| 01 Arrival | 0–12 | 0–16 | Earth from space, descent onto Dankuni, the beacon (unchanged) |
+| 02 The making | 12–18 | 16–24 | Footage: hot rod through the rolling stands; wet drawing over the capstans; drawn aluminium wire over a multi-groove capstan. "01 · ALUMINIUM: ROD TO WIRE" |
+| | 18–21 | 24–28 | 3D: the drawing die close-up |
+| | 21–25.5 | 28–34 | Footage: rigid strander laying wires on; wires through the cage plate. "02 STRANDING" |
+| | 25.5–31.5 | 34–42 | 3D: the heavy strander, conductor at the lens |
+| | 31.5–36 | 42–48 | Footage: extruder crosshead; a sheathed core leaving the extruder; the cooling trough. "03 XLPE INSULATION" |
+| | 36–40.5 | 48–54 | 3D: four coloured cores down the trough |
+| | 40.5–42 | 54–56 | Footage: the haul-off capstan |
+| | 42–48 | 56–64 | 3D: armour & sheath. "04 ARMOUR & SHEATH" |
+| | 48–54 | 64–72 | 3D: PCI test bay, the sample parts on b70. "05 TESTED TO BREAKING" |
+| | 54–63 | 72–84 | Footage: take-up drums (three lines), stranded aluminium conductor on its drum, finished drums, the drum hall. "06 READY TO SHIP", "UP TO 5000 MT A MONTH" |
+| | 63–66 | 84–88 | 3D: the stencilled PCI drum |
+| 03 The range | 66–87 | 88–116 | Four hero products, then all 21 (as v6) |
+| 04 Proof | 87–105 | 116–140 | 800 kV grid, PCI in numbers, trusted by (as v6) |
+| 05 Reach | 105–112.5 | 140–150 | Night Earth, 23 locations and 9 countries |
+| Finale | 112.5–119 | 150–158.7 | The PCI mark, end card, loop |
+
+Footage sources (supplied by the client; tools/footage.sh): previous-year film at 29.7 s (extrusion), 83.4 s
+(capstan), 103.3 s (cage), 117 s (warehouse), 121 s (drum hall), 199.6 s (haul-off), 205.1 s (strander), 208.6 s
+(red drum), 224.8 s (portal take-up), 229.1 s (conductor drum); reference clip 3 (rolling, drawing, crosshead,
+trough, take-up). Every frame was checked for people, captions and logos; clip 2 is left out (maker's logo).
+The capacity figure is the client's own, from the previous-year film.
+
+---
+
+## Earlier: shot list v6
 
 **v6: 95 s in five chapters** (after the client asked for a longer, well-structured film, all polished 3D,
 no reference footage and no PCI photos). A thin numbered chapter bar runs along the top margin throughout;

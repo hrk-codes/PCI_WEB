@@ -1,9 +1,9 @@
-// PCI Cables Industries: exhibition film, 95 s, 16:9, five chapters (docs/shotlist.md v6).
+// PCI Cables Industries: exhibition film, 119 s, 16:9, five chapters (docs/shotlist.md v7).
 // The 3-D picture comes from lib/exhibition.js (built from studio/src by build.mjs); this file lays the
 // type over it: the chapter bar, captions, the test readout, PCI in numbers, the client board, the end card, and
 // the loop back to the opening frame.
 import * as M from './lib/motion.js';
-import { createExhibitionFilm, loadEarthAssets, loadAt, BREAK_AT, PEAK_KN } from './lib/exhibition.js';
+import { createExhibitionFilm, loadEarthAssets, loadAt, BREAK_AT, PEAK_KN, TEST_START } from './lib/exhibition.js';
 
 const { W, H, E, clamp, prog } = M;
 const S = {};
@@ -18,50 +18,74 @@ const B = (b) => b * BEAT;                          // beats -> seconds
 const CAPTIONS = [
   { t0: B(1.5), t1: B(6.2), label: 'PCI CABLES INDUSTRIES', word: 'BUILT IN BENGAL.' },   // the site's own tagline, opened
   { t0: B(10), t1: B(14.7), label: 'DANKUNI · WEST BENGAL', word: 'SINCE 2013' },
-  { t0: B(16.6), t1: B(21.6), label: 'THE MAKING  01', word: 'WIRE DRAWING' },
-  { t0: B(22.6), t1: B(29.6), label: 'THE MAKING  02', word: 'STRANDING' },
-  { t0: B(30.6), t1: B(35.6), label: 'THE MAKING  03', word: 'XLPE INSULATION' },
-  { t0: B(36.6), t1: B(43.6), label: 'THE MAKING  04', word: 'ARMOUR & SHEATH' },
-  { t0: B(44.6), t1: B(51.6), label: 'THE MAKING  05  ·  25 IN-HOUSE TESTS', word: 'TESTED TO BREAKING' },
-  { t0: B(52.4), t1: B(55.7), label: 'THE MAKING  06', word: 'READY TO SHIP' },
-  { t0: B(56.6), t1: B(59.7), label: 'THE RANGE', word: 'CONTROL CABLES' },
-  { t0: B(60.4), t1: B(63.7), label: 'THE RANGE  ·  UP TO 1.1 KV', word: 'AERIAL BUNCHED CABLES' },
-  { t0: B(64.4), t1: B(67.7), label: 'AAC · AAAC · ACSR · AACSR · HTLS', word: 'OVERHEAD CONDUCTORS' },
-  { t0: B(68.4), t1: B(71.7), label: 'GALVANISED STEEL', word: 'EARTH WIRE' },
-  { t0: B(77.6), t1: B(83.6), label: 'THE FULL RANGE  ·  ONE WORKS', num: 21, word: 'PRODUCTS' },
-  { t0: B(84.6), t1: B(91.4), label: 'BUILT FOR LINES UP TO', num: 800, word: 'kV' },
-  { t0: B(108.6), t1: B(116.6), label: 'OUR REACH', num: 23, word: 'LOCATIONS IN INDIA', sub: 'AND 9 COUNTRIES ABROAD' },
+  { t0: B(16.6), t1: B(23.6), label: 'THE MAKING  01  ·  ALUMINIUM', word: 'ROD TO WIRE' },
+  { t0: B(28.4), t1: B(35.6), label: 'THE MAKING  02', word: 'STRANDING' },
+  { t0: B(42.4), t1: B(49.6), label: 'THE MAKING  03', word: 'XLPE INSULATION' },
+  { t0: B(56.6), t1: B(63.6), label: 'THE MAKING  04', word: 'ARMOUR & SHEATH' },
+  { t0: B(64.6), t1: B(71.6), label: 'THE MAKING  05  ·  25 IN-HOUSE TESTS', word: 'TESTED TO BREAKING' },
+  { t0: B(72.4), t1: B(79.6), label: 'THE MAKING  06', word: 'READY TO SHIP' },
+  { t0: B(80.4), t1: B(87.6), label: 'PRODUCTION CAPACITY  ·  UP TO', num: 5000, word: 'MT A MONTH' },
+  { t0: B(88.6), t1: B(91.7), label: 'THE RANGE', word: 'CONTROL CABLES' },
+  { t0: B(92.4), t1: B(95.7), label: 'THE RANGE  ·  UP TO 1.1 KV', word: 'AERIAL BUNCHED CABLES' },
+  { t0: B(96.4), t1: B(99.7), label: 'AAC · AAAC · ACSR · AACSR · HTLS', word: 'OVERHEAD CONDUCTORS' },
+  { t0: B(100.4), t1: B(103.7), label: 'GALVANISED STEEL', word: 'EARTH WIRE' },
+  { t0: B(109.6), t1: B(115.6), label: 'THE FULL RANGE  ·  ONE WORKS', num: 21, word: 'PRODUCTS' },
+  { t0: B(116.6), t1: B(123.4), label: 'BUILT FOR LINES UP TO', num: 800, word: 'kV' },
+  { t0: B(140.6), t1: B(148.6), label: 'OUR REACH', num: 23, word: 'LOCATIONS IN INDIA', sub: 'AND 9 COUNTRIES ABROAD' },
 ];
-const FIN = 88.5;                                   // the mark: the finale's first frame (b118)
-const END = { name: B(122), tag: B(122.6), url: B(123.2), out: B(124.97) };
-const LOOP = B(125.67);                             // the last beat dissolves into frame 0 (95.0 s)
-const DUR = 95;
+const FIN = 112.5;                                  // the mark: the finale's first frame (b150)
+const END = { name: B(154), tag: B(154.6), url: B(155.2), out: B(156.97) };
+const LOOP = B(157.67);                             // the last beat dissolves into frame 0 (119.0 s)
+const DUR = 119;
 
 // The chapter bar across the top: five numbered chapters, the live one filling in orange.
 const CHAPTERS = [
   { n: '01', name: 'ARRIVAL', t0: 0, t1: 12 },
-  { n: '02', name: 'THE MAKING', t0: 12, t1: 42 },
-  { n: '03', name: 'THE RANGE', t0: 42, t1: 63 },
-  { n: '04', name: 'PROOF', t0: 63, t1: 81 },
-  { n: '05', name: 'REACH', t0: 81, t1: FIN },
+  { n: '02', name: 'THE MAKING', t0: 12, t1: 66 },
+  { n: '03', name: 'THE RANGE', t0: 66, t1: 87 },
+  { n: '04', name: 'PROOF', t0: 87, t1: 105 },
+  { n: '05', name: 'REACH', t0: 105, t1: FIN },
 ];
-const TEST0 = 33;                                   // the breaking-load test shot starts (b44)
-// PCI in numbers (b92-100): counters land one per beat. Facts from the site's content/ files.
-const NUMBERS = { t0: B(92), t1: B(99.6), items: [
+const TEST0 = TEST_START;                           // the breaking-load test shot starts (b64)
+
+// Real machine footage in the making chapter: the client's own clips (machines only: no people, no marks), upscaled
+// to 4K, graded and conformed to 60 fps by tools/footage.sh into assets/clips/<name>/0001.jpg... Each slot sits on
+// beats and fills exactly the film's footage windows (exhibition.ts). zoom: a slow push in (+) or pull out (-).
+const FOOTAGE = [
+  { name: 'rolling', b: 16, n: 2, zoom: .05 },     // hot rod through the rolling stands
+  { name: 'drawing', b: 18, n: 4, zoom: -.04 },    // wet drawing: rod down to wire over the capstans
+  { name: 'capstan', b: 22, n: 2, zoom: .05 },     // drawn aluminium wire over a multi-groove capstan
+  { name: 'strander', b: 28, n: 4, zoom: .04 },    // rigid strander: the cage lays the wires on
+  { name: 'cage', b: 32, n: 2, zoom: -.05 },       // wires racing through the cage's guide plate
+  { name: 'extrusion', b: 42, n: 2, zoom: .05 },   // the crosshead: insulation flows on
+  { name: 'extrude', b: 44, n: 2, zoom: -.04 },    // a sheathed core leaves the extruder
+  { name: 'trough', b: 46, n: 2, zoom: .05 },      // the cooling trough
+  { name: 'haul', b: 54, n: 2, zoom: .04 },        // the haul-off capstan
+  { name: 'drum', b: 72, n: 2, zoom: .05 },        // take-up: the first turns on the drum
+  { name: 'reddrum', b: 74, n: 2, zoom: -.04 },
+  { name: 'takeup', b: 76, n: 2, zoom: .05 },      // a portal take-up fills a full drum
+  { name: 'condrum', b: 78, n: 2, zoom: .03 },     // stranded aluminium conductor on its drum
+  { name: 'warehouse', b: 80, n: 2, zoom: .05 },   // finished drums waiting to ship
+  { name: 'hall', b: 82, n: 2, zoom: -.04 },       // the drum hall
+].map((f) => ({ ...f, t0: B(f.b), t1: B(f.b + f.n) }));
+const footageAt = (t) => FOOTAGE.find((f) => t >= f.t0 && t < f.t1);
+const FLASH_IN = [B(16)];                           // the cut from orbit into the works gets a short warm flash
+// PCI in numbers (b124-132): counters land one per beat. Facts from the site's content/ files.
+const NUMBERS = { t0: B(124), t1: B(131.6), items: [
   { n: 2013, label: 'FOUNDED', sub: 'DANKUNI' },
   { n: 21, label: 'PRODUCTS', sub: 'CABLES · CONDUCTORS' },
   { n: 25, label: 'IN-HOUSE TESTS', sub: 'ON EVERY LINE' },
   { n: 3, label: 'ISO SYSTEMS', sub: '9001 · 14001 · 45001' },
   { n: 8, label: 'BIS LICENCES', sub: 'IS 398 · 1554 · 7098 …' },
 ] };
-// Trusted by (b100-108): a split-flap board, client names only (content/clients.json), each row turning over.
-const BOARD = { t0: B(100), t1: B(107.7), rows: [
+// Trusted by (b132-140): a split-flap board, client names only (content/clients.json), each row turning over.
+const BOARD = { t0: B(132), t1: B(139.7), rows: [
   { tag: 'UTILITIES', names: ['WBSEDCL', 'MSETCL', 'TPNODL'] },
   { tag: 'RAIL & PSU', names: ['RAIL VIKAS NIGAM', 'KONKAN RAILWAY', 'NCRTC'] },
   { tag: 'RENEWABLES', names: ['ACME SOLAR', 'RENEW', 'SPRNG ENERGY'] },
   { tag: 'INTERNATIONAL', names: ['NEA NEPAL', 'UETCL UGANDA', 'TCN NIGERIA'] },
 ] };
-const FLIPS = [B(100), B(103), B(105.5)];            // the board fills, then each row turns over to its next name
+const FLIPS = [B(132), B(135), B(137.5)];            // the board fills, then each row turns over to its next name
 
 // Every accent, voiced by sfx.mjs on its own frame (beats).
 const HITS = [
@@ -69,40 +93,52 @@ const HITS = [
   [8, 'through the clouds', 'whoosh', { len: 2.6, from: 300, to: 2400, gain: .22, verb: .4 }],
   [12, 'the beacon', 'bell', { pitch: 'D6', gain: .22, verb: .6 }],
   [16, 'into the works', 'riser', { len: 2.2, gain: .22 }],
-  [16, 'wire drawing', 'impact', { gain: .42 }],
-  [22, 'stranding', 'whoosh', { len: 1.4, from: 120, to: 600, gain: .2 }],
-  [22, 'cage spins up', 'thud', { pitch: 70, to: 45, gain: .22 }],
-  [30, 'extruder', 'impact', { gain: .32 }],
-  [31, 'cooling trough', 'whoosh', { len: 1.6, from: 400, to: 3000, gain: .14 }],
-  [36, 'laying up', 'whoosh', { len: 1.2, from: 150, to: 700, gain: .18 }],
-  [36.5, 'armour tick', 'tick', { gain: .14 }], [37, 'armour tick', 'tick', { gain: .14 }], [37.5, 'armour tick', 'tick', { gain: .14 }],
-  [42.1, 'print lands', 'blip', { pitch: 'A5', gain: .12, verb: .5 }],
-  [44, 'test bay', 'thud', { pitch: 64, to: 42, gain: .3 }],
-  ...[45, 46, 47, 48, 48.5, 49, 49.5].map((b, i) => [b, 'load climbs', 'tick', { gain: .06 + i * .015 }]),
-  [50, 'the sample parts', 'impact', { gain: .55 }],
-  [50, 'strands ring', 'crash', { len: 1.6, gain: .1 }],
-  [52, 'onto the drum', 'thud', { pitch: 70, to: 45, gain: .28 }],
-  [56, 'showroom', 'sub', { len: 1.6, gain: .4 }],
-  [56, 'control cable glides in', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17 }],
-  [60, 'aerial bunched', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17, pan: .2 }],
-  [64, 'overhead conductors', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17, pan: -.2 }],
-  [68, 'earth wire', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17 }],
-  [72, 'the full range', 'thud', { pitch: 62, to: 40, gain: .36 }],
-  [72, 'range travel', 'whoosh', { len: 3.5, from: 120, to: 700, gain: .14 }],
-  [77.8, '21 rolls', 'type', { len: .7, gain: .1 }],
-  [84, 'to the grid', 'swell', { len: 2.4, gain: .2 }],
-  [84, 'blue hour', 'sub', { len: 2, gain: .36 }],
-  [84.8, '800 rolls', 'type', { len: .7, gain: .1 }],
-  [92, 'in numbers', 'thud', { pitch: 66, to: 44, gain: .3 }],
-  ...NUMBERS.items.map((_, i) => [92 + i, `counter ${i}`, 'type', { len: .6, gain: .09, pan: (i - 2) * .2 }]),
+  [16, 'rod rolling', 'impact', { gain: .42 }],
+  [18, 'drawing', 'whoosh', { len: 1.2, from: 200, to: 1400, gain: .16 }],
+  [22, 'capstan', 'whoosh', { len: 1, from: 300, to: 1600, gain: .13, pan: .2 }],
+  [24, 'the die', 'thud', { pitch: 72, to: 46, gain: .26 }],
+  [28, 'strander', 'whoosh', { len: 1.4, from: 120, to: 600, gain: .2 }],
+  [28, 'cage turns', 'thud', { pitch: 70, to: 45, gain: .22 }],
+  [32, 'cage plate', 'whoosh', { len: .9, from: 400, to: 2200, gain: .13, pan: -.2 }],
+  [34, 'stranding close-up', 'thud', { pitch: 66, to: 44, gain: .24 }],
+  [42, 'extruder', 'impact', { gain: .32 }],
+  [44, 'sheath', 'whoosh', { len: 1, from: 200, to: 1200, gain: .14 }],
+  [46, 'cooling trough', 'whoosh', { len: 1.6, from: 400, to: 3000, gain: .14 }],
+  [48, 'insulation close-up', 'thud', { pitch: 68, to: 44, gain: .22 }],
+  [54, 'haul-off', 'whoosh', { len: 1, from: 250, to: 1400, gain: .13, pan: .2 }],
+  [56, 'laying up', 'whoosh', { len: 1.2, from: 150, to: 700, gain: .18 }],
+  [56.5, 'armour tick', 'tick', { gain: .14 }], [57, 'armour tick', 'tick', { gain: .14 }], [57.5, 'armour tick', 'tick', { gain: .14 }],
+  [62.1, 'print lands', 'blip', { pitch: 'A5', gain: .12, verb: .5 }],
+  [64, 'test bay', 'thud', { pitch: 64, to: 42, gain: .3 }],
+  ...[65, 66, 67, 68, 68.5, 69, 69.5].map((b, i) => [b, 'load climbs', 'tick', { gain: .06 + i * .015 }]),
+  [70, 'the sample parts', 'impact', { gain: .55 }],
+  [70, 'strands ring', 'crash', { len: 1.6, gain: .1 }],
+  [72, 'onto the drum', 'thud', { pitch: 70, to: 45, gain: .28 }],
+  ...[74, 76, 78, 82].map((b, i) => [b, 'drum cut', 'whoosh', { len: .9, from: 180, to: 1000, gain: .11, pan: (i % 2 ? .25 : -.25) }]),
+  [80, 'capacity', 'thud', { pitch: 66, to: 44, gain: .24 }],
+  [80.6, '5000 rolls', 'type', { len: .7, gain: .1 }],
+  [84, 'the drum, stencilled', 'thud', { pitch: 62, to: 42, gain: .28 }],
+  [88, 'showroom', 'sub', { len: 1.6, gain: .4 }],
+  [88, 'control cable glides in', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17 }],
+  [92, 'aerial bunched', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17, pan: .2 }],
+  [96, 'overhead conductors', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17, pan: -.2 }],
+  [100, 'earth wire', 'whoosh', { len: 1.1, from: 200, to: 1100, gain: .17 }],
+  [104, 'the full range', 'thud', { pitch: 62, to: 40, gain: .36 }],
+  [104, 'range travel', 'whoosh', { len: 3.5, from: 120, to: 700, gain: .14 }],
+  [109.8, '21 rolls', 'type', { len: .7, gain: .1 }],
+  [116, 'to the grid', 'swell', { len: 2.4, gain: .2 }],
+  [116, 'blue hour', 'sub', { len: 2, gain: .36 }],
+  [116.8, '800 rolls', 'type', { len: .7, gain: .1 }],
+  [124, 'in numbers', 'thud', { pitch: 66, to: 44, gain: .3 }],
+  ...NUMBERS.items.map((_, i) => [124 + i, `counter ${i}`, 'type', { len: .6, gain: .09, pan: (i - 2) * .2 }]),
   ...FLIPS.flatMap((f) => [0, 1, 2, 3, 4, 5].map((k) => [f / BEAT + k * .22, 'split-flap', 'tick', { gain: .07, pan: (k % 2 ? .35 : -.35) }])),
-  [106.5, 'back to orbit', 'whoosh', { len: 2, from: 120, to: 800, gain: .2, verb: .5 }],
-  [108.8, '23 rolls', 'type', { len: .7, gain: .1 }],
-  ...[0, 1, 2, 3, 4, 5, 6].map((i) => [110.5 + i * .83, 'arc', 'blip', { pitch: ['D5', 'F5', 'A5', 'C6', 'D6', 'F6', 'A6'][i], gain: .07, verb: .6, pan: (i % 2 ? .3 : -.3) }]),
-  [118, 'the mark', 'impact', { gain: .5 }],
-  [121, 'sunrise glint', 'bell', { pitch: 'A6', gain: .18, verb: .7 }],
-  [122, 'end card', 'crash', { len: 3, gain: .12 }],
-  [125.67, 'loop', 'swell', { len: 1.4, gain: .1 }],
+  [138.5, 'back to orbit', 'whoosh', { len: 2, from: 120, to: 800, gain: .2, verb: .5 }],
+  [140.8, '23 rolls', 'type', { len: .7, gain: .1 }],
+  ...[0, 1, 2, 3, 4, 5, 6].map((i) => [142.5 + i * .83, 'arc', 'blip', { pitch: ['D5', 'F5', 'A5', 'C6', 'D6', 'F6', 'A6'][i], gain: .07, verb: .6, pan: (i % 2 ? .3 : -.3) }]),
+  [150, 'the mark', 'impact', { gain: .5 }],
+  [153, 'sunrise glint', 'bell', { pitch: 'A6', gain: .18, verb: .7 }],
+  [154, 'end card', 'crash', { len: 3, gain: .12 }],
+  [157.67, 'loop', 'swell', { len: 1.4, gain: .1 }],
   // caption entrances: soft ticks, so the type has a touch of its own
   ...CAPTIONS.map((c) => [c.t0 / BEAT, `caption ${c.word}`, 'tick', { gain: .08 }]),
 ];
@@ -353,6 +389,17 @@ M.film({
   samples: 1,
   fonts: [M.font(100, 700, 'Display'), M.font(40, 500, 'UI')],
   hits: HITS,
+  // Load the footage frame this time needs before draw() (motion.js awaits it).
+  async prepare(t) {
+    const f = footageAt(t);
+    if (!f) { S.clip = null; return; }
+    const i = Math.min(Math.floor((t - f.t0) * 60 + 1e-6), Math.round((f.t1 - f.t0) * 60) - 1) + 1;
+    const src = `assets/clips/${f.name}/${String(i).padStart(4, '0')}.jpg`;
+    if (S.clipSrc === src) return;
+    const im = new Image(); im.src = src;
+    await im.decode();
+    S.clip = im; S.clipSrc = src;
+  },
   async init() {
     S.canvas = document.createElement('canvas');
     const earth = await loadEarthAssets('assets/earth');
@@ -363,8 +410,20 @@ M.film({
     S.first.getContext('2d').drawImage(S.canvas, 0, 0);
   },
   draw(ctx, u, t) {
-    S.film.setTime(Math.min(t, DUR - .01));
-    ctx.drawImage(S.canvas, 0, 0);
+    const f = footageAt(t);
+    if (f && S.clip) {
+      // a slow, eased push in or pull out across the slot, centred: the camera never sits still
+      const u = E.inOutSine(prog(t, f.t0, f.t1)), z = 1 + (f.zoom > 0 ? f.zoom * u : -f.zoom * (1 - u));
+      const sw = S.clip.width / z, sh = S.clip.height / z;
+      ctx.drawImage(S.clip, (S.clip.width - sw) / 2, (S.clip.height - sh) / 2, sw, sh, 0, 0, W, H);
+    } else {
+      S.film.setTime(Math.min(t, DUR - .01));
+      ctx.drawImage(S.canvas, 0, 0);
+    }
+    for (const c of FLASH_IN) {
+      const a = t >= c ? Math.pow(Math.max(0, 1 - (t - c) / .22), 2) * .4 : 0;
+      if (a > 0) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(255,232,206,${a})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+    }
     chapterBar(ctx, t);
     testHud(ctx, t);
     numbers(ctx, t);
