@@ -6,6 +6,7 @@
 #   tools/footage.sh <ref3 upscaled dir> <last-year upscaled dir> <out: pci-exhibition/assets/clips> [name...]
 # (names: only those clips)
 # haul: tools/plateblur.py then blanks the machine nameplate (tracked, so no maker's name shows).
+# warehouse: cropped to 90 % so the edge of a burned-in caption never rises in at the bottom.
 # Line: name  source(ref3|prev)  first-frame  speed  slot-seconds  crop  colour(al|-)
 #   ref3 frames are 24 fps 2880x1620 (a 2160x1215 window is used); prev frames are 25 fps 3840x2160.
 set -euo pipefail
@@ -36,10 +37,10 @@ haul prev 0 0.96 1.5 3840:2160:0:0 -
 drum ref3 0 0.89 2.25 2160:1215:360:202 -
 reddrum prev 0 0.63 2.25 3840:2160:0:0 -
 condrum prev 0 0.92 2.25 3840:2160:0:0 -
-warehouse prev 0 0.63 2.25 3840:2160:0:0 -
+warehouse prev 0 0.63 2.25 3456:1944:0:0 -
 hall prev 0 0.8 2.25 3840:2160:0:0 -
-machine prev 0 0.73 2.25 3840:2160:0:0 -
+machine prev 21 0.37 2.25 3840:2160:0:0 -
 yellow prev 0 0.54 2.25 3840:2160:0:0 -
-aluwind prev 0 0.81 1.5 3840:2160:0:0 -
+aluwind prev 0 0.73 1.5 3840:2160:0:0 -
 LIST
 rm -f "$LUT"
