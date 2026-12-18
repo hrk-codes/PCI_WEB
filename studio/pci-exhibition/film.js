@@ -391,13 +391,15 @@ M.film({
   // Load the footage frame this time needs before draw() (motion.js awaits it).
   async prepare(t) {
     const f = footageAt(t);
-    if (!f) { S.clip = null; return; }
+    if (!f) { if (S.clip) S.clip.close(); S.clip = null; S.clipSrc = null; return; }
     const i = Math.min(Math.floor((t - f.t0) * 60 + 1e-6), Math.round((f.t1 - f.t0) * 60) - 1) + 1;
     const src = `assets/clips/${f.name}/${String(i).padStart(4, '0')}.jpg`;
     if (S.clipSrc === src) return;
-    const im = new Image(); im.src = src;
-    await im.decode();
-    S.clip = im; S.clipSrc = src;
+    // an ImageBitmap, closed as soon as the next frame replaces it: 4K frames held by the browser's image cache
+    // otherwise pile up across a footage run until the page runs out of memory
+    const bm = await createImageBitmap(await (await fetch(src)).blob());
+    if (S.clip) S.clip.close();
+    S.clip = bm; S.clipSrc = src;
   },
   async init() {
     S.canvas = document.createElement('canvas');
