@@ -157,6 +157,7 @@ async function streamFrames(pages, f0, f1, ff, keepDir) {
   await Promise.all(pages.map(async (page) => {
     while (nextJob < n) {
       while (nextJob - nextWrite > LEAD) await new Promise((r) => waiters.push(r));
+      if (nextJob >= n) break;   // another worker took the last job while this one waited: never render frame n
       const i = nextJob++;
       ready.set(i, await shoot(page, (f0 + i) / FPS));
       writing = writing.then(flush);
