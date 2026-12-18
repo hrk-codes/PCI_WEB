@@ -11,7 +11,7 @@ The Earth shots keep their v6 look.
 
 | Chapter | Time (s) | Beats | Shot |
 |---|---|---|---|
-| 01 Arrival | 0–12 | 0–16 | Earth from space, descent through the clouds onto Dankuni (0–7.5 s); cut on b10, with a warm flash, a thud and the arrival bell, into the real works: the drum hall, then a winding line at work. "DANKUNI · WEST BENGAL" / "SINCE 2013" |
+| 01 Arrival | 0–12 | 0–16 | Earth from space, descent through the clouds onto Dankuni (0–7.5 s); cut on b10, with a warm flash, a thud and the arrival bell, into the drum hall, rebuilt in 3D after the client's footage (7.5–9.75 s, src/drumhall.ts): a steel portal shed with blue lattice columns, cream cladding over a blue dado, roof lights, and dense rows of finished drums with black flanges and white wraps printed with the PCI mark; then real footage of a winding line at work. "DANKUNI · WEST BENGAL" / "SINCE 2013" |
 | 02 The making | 12–18 | 16–24 | Footage: hot rod through the rolling stands; wet drawing over the capstans; drawn aluminium wire over a multi-groove capstan. "01 · ALUMINIUM: ROD TO WIRE" |
 | | 18–23.25 | 24–31 | Footage: rigid strander laying wires on (slowed); wires through the cage plate. "02 STRANDING" |
 | | 23.25–29.25 | 31–39 | Footage: extruder crosshead; a sheathed core leaving the extruder; the cooling trough; the haul-off capstan. "03 INSULATION & SHEATH" |
@@ -23,7 +23,7 @@ The Earth shots keep their v6 look.
 | Finale | 88.5–95 | 118–126.7 | The PCI mark, end card, loop |
 
 Footage sources (supplied by the client; tools/footage.sh): previous-year film at 29.7 s (extrusion), 70.7 s
-(yellow core winding), 83.4 s (capstan), 103.3 s (cage), 117 s (warehouse), 121 s (drum hall), 199.6 s (haul-off,
+(yellow core winding), 83.4 s (capstan), 103.3 s (cage), 117 s (warehouse), 121 s (drum hall, now rebuilt in 3D), 199.6 s (haul-off,
 nameplate blanked), 205.1 s (strander), 208.6 s (red drum), 229.1 s (conductor drum), 231.3 s (winding line,
 cropped clear of a figure in the background), 233 s (aluminium winding, cropped clear of a caption); reference
 clip 3 (rolling, drawing, crosshead, trough, take-up). Every frame was checked for people, captions and logos;
