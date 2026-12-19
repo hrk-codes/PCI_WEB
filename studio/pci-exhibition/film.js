@@ -51,12 +51,12 @@ const TEST0 = TEST_START;                           // no breaking-load test sho
 // beats and fills exactly the film's footage windows (exhibition.ts). zoom: a slow push in (+) or pull out (-).
 const FOOTAGE = [
   { name: 'machine', b: 13, n: 3, zoom: .04 },     // a winding line at work
-  { name: 'rolling', b: 16, n: 2, zoom: .05 },     // hot rod through the rolling stands
-  { name: 'drawing', b: 18, n: 4, zoom: -.04 },    // wet drawing: rod down to wire over the capstans
+  { name: 'rolling', b: 16, n: 2, zoom: .05 },     // drawn wire filling its spool
+  { name: 'drawing', b: 18, n: 4, zoom: -.04 },    // the drawing and spooling lines
   { name: 'capstan', b: 22, n: 2, zoom: .05 },     // drawn aluminium wire over a multi-groove capstan
   { name: 'strander', b: 24, n: 5, zoom: .04 },    // rigid strander: the cage lays the wires on
   { name: 'cage', b: 29, n: 2, zoom: -.05 },       // wires racing through the cage's guide plate
-  { name: 'extrusion', b: 31, n: 2, zoom: .05 },   // the crosshead: insulation flows on
+  { name: 'extrusion', b: 31, n: 2, zoom: .05 },   // the freshly insulated core leaves the crosshead
   { name: 'extrude', b: 33, n: 2, zoom: -.04 },    // a sheathed core leaves the extruder
   { name: 'trough', b: 35, n: 2, zoom: .05 },      // the cooling trough
   { name: 'haul', b: 37, n: 2, zoom: .04 },        // the haul-off capstan

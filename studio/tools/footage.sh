@@ -7,17 +7,18 @@
 # (names: only those clips)
 # haul: tools/plateblur.py then blanks the machine nameplate (tracked, so no maker's name shows).
 # warehouse: cropped to 90 % so the edge of a burned-in caption never rises in at the bottom.
-# Line: name  source(ref3|prev)  first-frame  speed  slot-seconds  crop  colour(al|-)
+# Line: name  source(ref3|prev)  first-frame  speed  slot-seconds  crop  colour(al|-)  [frames dir, if not the name]
+#   prev frames are upscaled from the full-resolution crop of the 1080p source (not a half-size copy).
 #   ref3 frames are 24 fps 2880x1620 (a 2160x1215 window is used); prev frames are 25 fps 3840x2160.
 set -euo pipefail
 R3=$1; PREV=$2; OUT=$3; shift 3; ONLY=" $* "
 LUT=$(mktemp --suffix .cube); python3 "$(dirname "$0")/copper_lut.py" "$LUT"
 GRADE="eq=contrast=1.06:saturation=0.92:gamma=0.97,colorbalance=rs=-0.03:bs=0.04:rh=0.03:bh=-0.02,vignette=angle=PI/4.6,noise=alls=4:allf=t"
-while read -r name src first speed slot crop al; do
+while read -r name src first speed slot crop al from; do
   [ -z "$name" ] && continue
   [ "$ONLY" != "  " ] && [[ "$ONLY" != *" $name "* ]] && continue
   n=$(python3 -c "print(round($slot*60))")
-  if [ "$src" = ref3 ]; then dir=$R3/$name; fps=24; else dir=$PREV/$name; fps=25; fi
+  if [ "$src" = ref3 ]; then dir=$R3/$name; fps=24; else dir=$PREV/${from:-$name}; fps=25; fi
   col=$([ "$al" = al ] && echo "lut3d=file=$LUT," || echo "")
   mkdir -p "$OUT/$name"; rm -f "$OUT/$name"/*.jpg
   ffmpeg -nostdin -hide_banner -loglevel error -y -framerate $fps -start_number "$first" -i "$dir/%04d.png" \
@@ -25,12 +26,12 @@ while read -r name src first speed slot crop al; do
     -frames:v "$n" -q:v 2 -start_number 1 "$OUT/$name/%04d.jpg"
   echo "$name: $(ls "$OUT/$name" | wc -l)/$n frames"
 done <<'LIST'
-rolling ref3 0 0.94 1.5 2160:1215:0:405 al
-drawing ref3 0 0.93 3.0 2160:1215:360:405 al
+rolling prev 0 0.5 1.5 3840:2160:0:0 al spool
+drawing prev 0 0.69 3.0 3840:2160:0:0 al whitemc
 capstan prev 0 0.96 1.5 3840:2160:0:0 -
 strander prev 0 0.69 3.75 3840:2160:0:0 al
 cage prev 0 0.96 1.5 3840:2160:0:0 al
-extrusion ref3 0 0.75 1.5 2160:1215:720:405 al
+extrusion prev 0 1.0 1.5 3840:2160:0:0 - teal
 extrude prev 0 0.96 1.5 3840:2160:0:0 -
 trough ref3 2 1.0 1.5 2160:1215:360:405 -
 haul prev 0 0.96 1.5 3840:2160:0:0 -
