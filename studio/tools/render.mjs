@@ -169,9 +169,7 @@ async function streamFrames(pages, f0, f1, ff, keepDir) {
 
 const ENC = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
   '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
-  '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
-  // RENDER_MAXRATE (e.g. 36M) caps the peak rate, so a 4K delivery stays under an upload limit without a re-encode.
-  ...(process.env.RENDER_MAXRATE ? ['-maxrate', process.env.RENDER_MAXRATE, '-bufsize', String(parseInt(process.env.RENDER_MAXRATE) * 2) + 'M'] : [])];
+  '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
 function encoder(out, audio = null) {
   const argv = ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-'];
   if (audio) argv.push(...audio.input);
