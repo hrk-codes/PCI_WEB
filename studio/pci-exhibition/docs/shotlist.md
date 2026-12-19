@@ -12,9 +12,9 @@ The Earth shots keep their v6 look.
 | Chapter | Time (s) | Beats | Shot |
 |---|---|---|---|
 | 01 Arrival | 0–12 | 0–16 | Earth from space, descent through the clouds onto Dankuni (0–7.5 s); cut on b10, with a warm flash, a thud and the arrival bell, into the drum hall, rebuilt in 3D after the client's footage (7.5–9.75 s, src/drumhall.ts): a steel portal shed with blue lattice columns, cream cladding over a blue dado, roof lights, and dense rows of finished drums with black flanges and white wraps printed with the PCI mark; then real footage of a winding line at work. "DANKUNI · WEST BENGAL" / "SINCE 2013" |
-| 02 The making | 12–18 | 16–24 | Footage: hot rod through the rolling stands; wet drawing over the capstans; drawn aluminium wire over a multi-groove capstan. "01 · ALUMINIUM: ROD TO WIRE" |
+| 02 The making | 12–18 | 16–24 | Footage: drawn aluminium wire filling its spool; the drawing and spooling lines; drawn wire over a multi-groove capstan. "01 · ALUMINIUM: ROD TO WIRE" |
 | | 18–23.25 | 24–31 | Footage: rigid strander laying wires on (slowed); wires through the cage plate. "02 STRANDING" |
-| | 23.25–29.25 | 31–39 | Footage: extruder crosshead; a sheathed core leaving the extruder; the cooling trough; the haul-off capstan. "03 INSULATION & SHEATH" |
+| | 23.25–29.25 | 31–39 | Footage: the freshly insulated core leaving the crosshead; a sheathed core leaving the extruder; the cooling trough; the haul-off capstan. "03 INSULATION & SHEATH" |
 | | 29.25–36 | 39–48 | Footage: a core winding onto its drum; take-up drums. "04 ON THE DRUM" |
 | | 36–42 | 48–56 | Footage: stranded aluminium winding on; the conductor drum; finished drums waiting to ship. "UP TO 5000 MT A MONTH" |
 | 03 The range | 42–63 | 56–84 | Four hero products, then all 21 (as v6, natural look) |
@@ -22,11 +22,12 @@ The Earth shots keep their v6 look.
 | 05 Reach | 81–88.5 | 108–118 | Night Earth, 23 locations and 9 countries |
 | Finale | 88.5–95 | 118–126.7 | The PCI mark, end card, loop |
 
-Footage sources (supplied by the client; tools/footage.sh): previous-year film at 29.7 s (extrusion), 70.7 s
-(yellow core winding), 83.4 s (capstan), 103.3 s (cage), 117 s (warehouse), 121 s (drum hall, now rebuilt in 3D), 199.6 s (haul-off,
+Footage sources (supplied by the client; tools/footage.sh): previous-year film at 29.7 s (extrusion), 62.4 s
+(wire spool), 70.7 s (yellow core winding), 114.6 s (drawing and spooling lines), 83.4 s (capstan), 103.3 s (cage), 117 s (warehouse), 121 s (drum hall, now rebuilt in 3D), 199.6 s (haul-off,
 nameplate blanked), 205.1 s (strander), 208.6 s (red drum), 229.1 s (conductor drum), 231.3 s (winding line,
 cropped clear of a figure in the background), 233 s (aluminium winding, cropped clear of a caption); reference
-clip 3 (rolling, drawing, crosshead, trough, take-up). Every frame was checked for people, captions and logos;
+clip 3 (trough, take-up). Clips from the film are upscaled ×4 from native 1080p crops (tools/sr/srnative.py,
+Real-ESRGAN general-x4v3 blended with its denoise weights); clip 3 is a 720-px phone video and stays the softest. Every frame was checked for people, captions and logos;
 clip 2 is left out (maker's logo). The capacity figure is the client's own, from the previous-year film.
 
 ---
