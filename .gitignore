@@ -20,3 +20,5 @@ test-results/
 /studio/bench/
 /studio/pci-exhibition/lib/exhibition.js
 /studio/pci-exhibition/assets/clips/
+/studio/pci-clients/audio/*.wav
+/studio/pci-clients/assets/logos/
