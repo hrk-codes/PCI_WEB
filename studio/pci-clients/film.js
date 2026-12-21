@@ -112,8 +112,10 @@ function bakeCard(img, w, h, { shadow = 1, rule = true } = {}) {
     const s = Math.min(bw / iw, bh / ih, Math.sqrt(bw * bh) * .86 / Math.sqrt(iw * ih));
     const dw = iw * s, dh = ih * s;
     c.imageSmoothingQuality = 'high';
+    c.globalCompositeOperation = 'multiply';         // the logo's white ground takes the card's own shade: no box
     c.drawImage(img, pad + (cw - dw) / 2, pad + (ch - dh) / 2 - (rule ? ch * .02 : 0), dw, dh);
   }
+  c.globalCompositeOperation = 'source-over';
   if (rule) { c.fillStyle = ORANGE; c.fillRect(pad + cw / 2 - 22 * k, pad + ch - 16 * k, 44 * k, 3.5 * k); }
   return { cv, pad, cw, ch };
 }
