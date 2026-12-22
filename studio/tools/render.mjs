@@ -202,7 +202,8 @@ const gpuArgs = process.platform === 'darwin'
   : ['--enable-gpu', '--ignore-gpu-blocklist'];
 const server = await serve();
 const url = `http://127.0.0.1:${server.address().port}/${FILM}/index.html` +
-  `?render=1&blur=${BLUR ? 1 : 0}&fps=${FPS}&format=${FORMAT}&scale=${SCALE}&w=${W}&h=${H}`;
+  `?render=1&blur=${BLUR ? 1 : 0}&fps=${FPS}&format=${FORMAT}&scale=${SCALE}&w=${W}&h=${H}` +
+  (process.env.RENDER_QUERY ? `&${process.env.RENDER_QUERY}` : '');   // extra flags for a film, e.g. bg=1
 const browser = await chromium.launch(LAUNCH());
 const rel = (p) => path.relative(ROOT, p);
 async function reportGL(page) {

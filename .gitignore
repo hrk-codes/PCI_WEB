@@ -22,3 +22,4 @@ test-results/
 /studio/pci-exhibition/assets/clips/
 /studio/pci-clients/audio/*.wav
 /studio/pci-clients/assets/logos/
+/studio/pci-clients/lib/studio.js

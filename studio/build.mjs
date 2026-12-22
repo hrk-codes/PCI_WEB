@@ -6,7 +6,8 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const site = path.resolve(here, '..')
 const threeDir = path.join(here, 'node_modules', 'three')
 await esbuild.build({
-  entryPoints: [path.join(here, 'src', 'exhibition.ts')],
+  // EXHIBITION_ENTRY: another film's 3-D bundle (src/clients.ts for pci-clients)
+  entryPoints: [path.join(here, 'src', process.env.EXHIBITION_ENTRY ?? 'exhibition.ts')],
   // EXHIBITION_OUT: build elsewhere (a test copy of the film) without touching the bundle a running render loads
   outfile: process.env.EXHIBITION_OUT ?? path.join(here, 'pci-exhibition', 'lib', 'exhibition.js'),
   bundle: true, format: 'esm', target: 'es2022', minify: false, sourcemap: false, logLevel: 'warning',

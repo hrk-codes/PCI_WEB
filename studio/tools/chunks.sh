@@ -14,7 +14,7 @@ for ((a = 0; a < DUR; a += 12)); do
   want=$(( (b - a) * FPS ))
   dst="$OUT/chunks/c${SUF}_$(printf %03d $a).mp4"
   for try in 1 2 3; do
-    w=$(( 5 - try ))   # 4 workers, then 3, then 2: a retry after a crash uses less memory
+    w=$(( ${CHUNK_WORKERS:-4} + 1 - try )); [ $w -lt 1 ] && w=1   # 4 workers (or CHUNK_WORKERS), then one fewer per retry after a crash
     have=$( [ -f "$dst" ] && ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 "$dst" || echo 0)
     [ "$have" = "$want" ] && break
     echo "$(date +%T) chunk $a-$b ($want frames), try $try"
