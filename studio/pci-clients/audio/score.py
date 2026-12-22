@@ -10,7 +10,7 @@ on, and ends on it again, so main -> clients -> main plays as one piece.
 
 Arc (beats):
   0-8     open      the D drone, a high shimmer, heartbeat sub; a bell on the title (b2), a riser into b8
-  8-44    screens   four screens of logos, 9 beats each (b8, 17, 26, 35): kick, hats, bass ostinato, plucked
+  8-44    screens   one screen per sector (b8, 19, 28, 36): kick, hats, bass ostinato, plucked
                     arpeggio, a chord a bar; each screen a little fuller; a crash and a soft whoosh on each change
   44-50   the wall  braam + sub on b44, Bb(add9) - F/A, glint plucks as the logos land
   50-60   the mark  F major for the end card, then back to the D drone for the main film's opening
@@ -63,7 +63,7 @@ WALL = 44
 # one chord a bar, b8-44
 PROG = ["Dm", "Bb", "F", "C", "Dm", "Bb", "Gm", "C", "C"]
 assert len(PROG) * 4 == WALL - BAR0
-SCREENS = [8, 17, 26, 35]
+SCREENS = [8, 19, 28, 36]
 SECTIONS = [("open", 0), ("screen1", 8), ("screen2", 17), ("screen3", 26), ("screen4", 35), ("wall", 44), ("mark", 50)]
 
 
@@ -133,7 +133,7 @@ def main():
     for i, name in enumerate(PROG):
         b0 = BAR0 + 4 * i
         pad, root, arp = CHORDS[name]
-        lvl = min(3, (b0 + 2 - 8) // 9)                 # which screen the bar mostly belongs to: 0..3
+        lvl = sum(b0 + 2 >= s for s in SCREENS) - 1     # which screen the bar mostly belongs to: 0..3
         bright = (1500, 2100, 2800, 3400)[lvl]
         music.add(pad_chord(pad, T(4.2), (bright * .6, bright), attack=.25, release=.6), b0, .34 + .02 * lvl)
         for k in range(8):

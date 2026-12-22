@@ -19,49 +19,54 @@ const BG_ONLY = new URLSearchParams(location.search).has('bg');   // preview the
 // ------------------------------------------------------------------ the clients
 // name: the line under the card; sub: where they are or what they do (only what is certain).
 const SECTORS = [
-  { name: 'POWER UTILITIES', tag: 'POWER UTILITY', clients: [
+  { name: 'POWER UTILITIES', tag: 'POWER UTILITY', line: 'DISTRIBUTION AND TRANSMISSION ACROSS INDIA', clients: [
     ['wbsedcl', 'WBSEDCL', 'WEST BENGAL'], ['apdcl', 'APDCL', 'ASSAM'], ['aegcl', 'AEGCL', 'ASSAM'],
     ['avvnl', 'AVVNL', 'RAJASTHAN'], ['bsptcl', 'BSPTCL', 'BIHAR'], ['jvvnl', 'JVVNL', 'RAJASTHAN'],
     ['cspdcl', 'CSPDCL', 'CHHATTISGARH'], ['dvvnl', 'DVVNL', 'UTTAR PRADESH'], ['msetcl', 'MSETCL', 'MAHARASHTRA'],
     ['mvvnl', 'MVVNL', 'UTTAR PRADESH'], ['uhbvn', 'UHBVN', 'HARYANA'], ['tpnodl', 'TPNODL', 'ODISHA'],
   ] },
-  { name: 'RAIL & PUBLIC SECTOR', tag: 'RAIL & PUBLIC SECTOR', clients: [
+  { name: 'RAIL & PUBLIC SECTOR', tag: 'RAIL & PUBLIC SECTOR', line: 'RAILWAYS, RAPID TRANSIT AND PUBLIC UNDERTAKINGS', clients: [
     ['core', 'CORE', 'INDIAN RAILWAYS'], ['ircon', 'IRCON', 'RAIL INFRASTRUCTURE'], ['ncrtc', 'NCRTC', 'REGIONAL RAPID TRANSIT'],
     ['rvnl', 'RAIL VIKAS NIGAM', 'RAIL INFRASTRUCTURE'], ['dfcc', 'DFCC', 'DEDICATED FREIGHT CORRIDOR'], ['konkan-railway', 'KONKAN RAILWAY', 'RAIL CORPORATION'],
     ['northern-railway', 'NORTHERN RAILWAY', 'INDIAN RAILWAYS'], ['east-central-railway', 'EAST CENTRAL RAILWAY', 'INDIAN RAILWAYS'], ['coalindia', 'COAL INDIA', 'MINING'],
   ] },
-  { name: 'INTERNATIONAL', tag: 'INTERNATIONAL', clients: [
+  { name: 'INTERNATIONAL', tag: 'INTERNATIONAL', line: 'SEVEN COUNTRIES ACROSS ASIA AND AFRICA', clients: [
     ['nea-nepal', 'NEA', 'NEPAL'], ['uetcl-uganda', 'UETCL', 'UGANDA'], ['tcn-nigeria', 'TCN', 'NIGERIA'], ['bpc-bhutan', 'BPC', 'BHUTAN'],
     ['edcl-rwanda', 'EDCL', 'RWANDA'], ['edm-mozambique', 'EDM', 'MOZAMBIQUE'], ['linxon-philippines', 'LINXON', 'PHILIPPINES'],
   ] },
-  { name: 'RENEWABLES', tag: 'RENEWABLES', clients: [
+  { name: 'RENEWABLES', tag: 'CLEAN ENERGY', line: 'CLEAN-ENERGY DEVELOPERS', clients: [
     ['acme', 'ACME SOLAR', ''], ['renew', 'RENEW', ''], ['sprng', 'SPRNG ENERGY', ''],
     ['solarcraft', 'SOLARCRAFT', ''], ['oriano', 'ORIANO SOLAR', ''], ['sitac', 'SITAC', ''],
   ] },
 ];
 const TOTAL = SECTORS.reduce((n, s) => n + s.clients.length, 0);   // 34
-// beats: four screens of 9 beats from b8, the wall at b44, the end card at b50, back to the Earth by b60
-const SCREENS = [{ b0: 8, n: 8 }, { b0: 17, n: 8 }, { b0: 26, n: 9 }, { b0: 35, n: 9 }];
+// beats: one screen per sector from b8 (the utilities, the most clients, hold longest), the wall at b44, the end card
+// at b50, back to the Earth by b60. A screen shows its own sector's clients and no other.
+const SCREENS = [{ b0: 8, si: 0 }, { b0: 19, si: 1 }, { b0: 28, si: 2 }, { b0: 36, si: 3 }];
+SCREENS.forEach((sc) => { sc.n = SECTORS[sc.si].clients.length; });
 const WALL = 44, END0 = 49.2, ENDCARD = 50.6, RETURN = 57.4, NB = 60;
 const MARK_W = () => 640 * k, MARK = () => ({ x: (W - MARK_W()) / 2, y: H * .4 - MARK_W() * 100 / 165 / 2, w: MARK_W(), h: MARK_W() * 100 / 165 });
 
 // ------------------------------------------------------------------ layout
-// 8 cards: 4 x 2; 9 cards: 5 over 4. Cards are laid on the 1080 frame.
+// Each sector's grid, sized to its count so every card is as large as the screen allows: 12 utilities 6 x 2,
+// 9 rail 5 over 4, 7 international 4 over 3, 6 renewables 3 x 2. Cards are laid on the 1080 frame.
 const GRID = {
-  8: { cols: [4, 4], w: 372, h: 252, gx: 40, gy: 104, y0: 268 },
-  9: { cols: [5, 4], w: 306, h: 214, gx: 32, gy: 108, y0: 262 },
+  12: { cols: [6, 6], w: 262, h: 190, gx: 22, gy: 116, y0: 360, name: 24 },
+  9: { cols: [5, 4], w: 306, h: 214, gx: 32, gy: 108, y0: 290, name: 25 },
+  7: { cols: [4, 3], w: 372, h: 252, gx: 40, gy: 104, y0: 272, name: 28 },
+  6: { cols: [3, 3], w: 420, h: 280, gx: 48, gy: 100, y0: 266, name: 30 },
 };
 const ALL = [];
 {
-  const flat = SECTORS.flatMap((s, si) => s.clients.map(([file, name, sub]) => ({ file, name, sub, si })));
   let i = 0;
   SCREENS.forEach((sc, scr) => {
     const G = GRID[sc.n];
+    const flat = SECTORS[sc.si].clients.map(([file, name, sub]) => ({ file, name, sub, si: sc.si }));
     for (let j = 0; j < sc.n; j++, i++) {
       const row = j < G.cols[0] ? 0 : 1, col = row ? j - G.cols[0] : j, cols = G.cols[row];
       const x = (1920 - (cols * G.w + (cols - 1) * G.gx)) / 2 + col * (G.w + G.gx);
       const y = G.y0 + row * (G.h + G.gy);
-      ALL.push({ ...flat[i], scr, j, row, col, x, y, w: G.w, h: G.h, idx: i, size: sc.n });
+      ALL.push({ ...flat[j], scr, j, row, col, x, y, w: G.w, h: G.h, idx: i, size: sc.n });
     }
   });
 }
@@ -69,8 +74,6 @@ const ALL = [];
 const LEAD = .35;
 const inAt = (c) => SCREENS[c.scr].b0 - LEAD + (c.col * .11 + c.row * .2);
 const outAt = (c) => (c.scr + 1 < SCREENS.length ? SCREENS[c.scr + 1].b0 : WALL) - .92 + (c.col * .04 + c.row * .06);
-// the sectors a screen shows, in order
-const screenSectors = (scr) => [...new Set(ALL.filter((c) => c.scr === scr).map((c) => c.si))];
 
 // the wall: 7 x 5, the PCI card in the middle cell
 const WC = { cols: 7, rows: 5, w: 200, h: 138, gap: 14 };
@@ -116,9 +119,10 @@ function bakeCard(img, w, h, { shadow = 1, tag = '' } = {}) {
     M.rrect(c, pad, pad, cw, ch, r); c.clip();
     c.fillStyle = '#0c1a29'; c.fillRect(pad, pad + ch - band, cw, band);
     c.fillStyle = ORANGE; c.fillRect(pad, pad + ch - band, cw, 2.5 * k);
-    const f = M.font(Math.round(band * .36), 600, 'UI');
+    const fs = Math.min(band * .36, M.fitSize(c, tag, 600, 'UI', cw - 48 * k, 400) * .85);   // long places shrink to fit
+    const f = M.font(Math.round(fs), 600, 'UI');
     c.fillStyle = ORANGE; c.beginPath(); c.arc(pad + 20 * k, pad + ch - band / 2, 3.6 * k, 0, Math.PI * 2); c.fill();
-    M.text(c, tag, pad + 32 * k, pad + ch - band / 2 + band * .13, f, '#e4eaf0', 'left', band * .36 * .16);
+    M.text(c, tag, pad + 32 * k, pad + ch - band / 2 + fs * .36, f, '#e4eaf0', 'left', fs * .16);
     c.restore();
   }
   return { cv, pad, cw, ch };
@@ -262,9 +266,12 @@ function header(ctx, u) {
       const end = scr + 1 < SCREENS.length ? SCREENS[scr + 1].b0 : WALL + 1;
       if (u < sc.b0 - .6 || u > end) return;
       const outQ = scr + 1 < SCREENS.length ? E.inCubic(prog(u, end - .9, end - .45)) : 0;
-      const names = screenSectors(scr).map((si) => SECTORS[si].name).join('  ·  ');
+      const sec = SECTORS[sc.si];
       ctx.save(); ctx.globalAlpha = a * (1 - outQ);
-      riseText(ctx, names, MX + 22 * k, y + 12 * k - outQ * 20 * k, M.font(54 * k, 700, 'Display'), WHITE, sc.b0 - .45, u, { stagger: .012, dur: .5 });
+      riseText(ctx, sec.name, MX + 22 * k, y + 12 * k - outQ * 20 * k, M.font(54 * k, 700, 'Display'), WHITE, sc.b0 - .45, u, { stagger: .02, dur: .5 });
+      const la = E.outCubic(prog(u, sc.b0, sc.b0 + .6));
+      ctx.globalAlpha = a * (1 - outQ) * la;
+      M.text(ctx, sec.line, MX + 26 * k, y + 58 * k + (1 - la) * 10 * k - outQ * 20 * k, M.font(21 * k, 500, 'UI'), SOFT, 'left', 21 * k * .14);
       ctx.restore();
     });
   });
@@ -278,8 +285,8 @@ function header(ctx, u) {
     ctx.fillStyle = 'rgba(244,246,248,.18)'; ctx.fillRect(bx + i * (bw + bg), y, bw, 4 * k);
     ctx.fillStyle = f >= 1 ? 'rgba(244,246,248,.75)' : ORANGE; ctx.fillRect(bx + i * (bw + bg), y, bw * f, 4 * k);
   });
-  const shown = ALL.filter((c) => u >= inAt(c) + .4).length;
-  M.text(ctx, `${String(shown).padStart(2, '0')} / ${TOTAL} CLIENTS`, W - MX, y + 40 * k, M.font(20 * k, 600, 'UI'), SOFT, 'right', 20 * k * .2);
+  const shown = ALL.filter((c) => c.scr === cur && u >= inAt(c) + .4).length;
+  M.text(ctx, `${String(shown).padStart(2, '0')} / ${String(SCREENS[cur].n).padStart(2, '0')} CLIENTS`, W - MX, y + 40 * k, M.font(20 * k, 600, 'UI'), SOFT, 'right', 20 * k * .2);
   ctx.restore();
 }
 
@@ -311,13 +318,9 @@ function clientCard(ctx, c, u) {
     ctx.save(); ctx.globalAlpha = la;
     shadowed(ctx, () => {
       const ly = c.y + c.h + 44 + (1 - la) * 10 + breath;
-      const nf = (c.size === 9 ? 25 : 28) * k;
+      const nf = GRID[c.size].name * k;
       const fit = Math.min(nf, M.fitSize(ctx, c.name, 700, 'Display', (c.w + 20) * k, 400));
       M.text(ctx, c.name, cx * k, ly * k, M.font(fit, 700, 'Display'), WHITE, 'center', 0);
-      if (c.sub) {
-        const sf = Math.min(17 * k, M.fitSize(ctx, c.sub, 600, 'UI', c.w * 1.04 * k, 400) * .84);   // tracking widens it
-        M.text(ctx, c.sub, cx * k, (ly + 32) * k, M.font(sf, 600, 'UI'), LABEL, 'center', sf * .18);
-      }
     });
     ctx.restore();
   }
@@ -449,7 +452,7 @@ M.film({
     S.earth = await loadImg('assets/bg/main-last.jpg');
     await Promise.all(ALL.map(async (c) => { S.logo[c.file] = await loadImg(`assets/logos/client-${c.file}.png`); }));
     ALL.forEach((c) => {
-      S.card[c.file + '@' + c.size] = bakeCard(S.logo[c.file], c.w, c.h, { tag: SECTORS[c.si].tag });
+      S.card[c.file + '@' + c.size] = bakeCard(S.logo[c.file], c.w, c.h, { tag: c.sub || SECTORS[c.si].tag });
       S.wall[c.file] = bakeCard(S.logo[c.file], WC.w, WC.h, { shadow: .45 });
     });
     const svg = async (src, w, h) => {

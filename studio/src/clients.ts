@@ -19,7 +19,7 @@ import { drift, easeInOut, lerp, span } from './util'
  */
 export const CLIENTS_SECONDS = 50
 /** screen changes (s): the camera leans in a touch on each */
-export const SCREEN_AT = [6.667, 14.167, 21.667, 29.167, 36.667]
+export const SCREEN_AT = [6.667, 15.833, 23.333, 30, 36.667]   // b8, 19, 28, 36, 44
 
 export function createClientStudio(canvas: HTMLCanvasElement, width: number, height: number) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' })
