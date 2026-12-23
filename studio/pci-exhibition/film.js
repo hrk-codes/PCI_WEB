@@ -1,9 +1,10 @@
-// PCI Cables Industries: exhibition film, 95 s, 16:9, five chapters (docs/shotlist.md v8).
+// PCI Cables Industries: exhibition film, 125 s, 16:9, six chapters (docs/shotlist.md v9).
 // The 3-D picture comes from lib/exhibition.js (built from studio/src by build.mjs); this file lays the
-// type over it: the chapter bar, captions, the test readout, PCI in numbers, the client board, the end card, and
+// type over it: the chapter bar, captions, the test readout, PCI in numbers, the client chapter (clients.js), the end card, and
 // the loop back to the opening frame.
 import * as M from './lib/motion.js';
 import { createExhibitionFilm, loadEarthAssets, loadAt, BREAK_AT, PEAK_KN, TEST_START } from './lib/exhibition.js';
+import { initClients, drawClients, CLIENT_HITS } from './clients.js';
 
 const { W, H, E, clamp, prog } = M;
 const S = {};
@@ -29,20 +30,21 @@ const CAPTIONS = [
   { t0: B(68.4), t1: B(71.7), label: 'GALVANISED STEEL', word: 'EARTH WIRE' },
   { t0: B(77.6), t1: B(83.6), label: 'THE FULL RANGE  ·  ONE WORKS', num: 21, word: 'PRODUCTS' },
   { t0: B(84.6), t1: B(91.4), label: 'BUILT FOR LINES UP TO', num: 800, word: 'kV' },
-  { t0: B(108.6), t1: B(116.6), label: 'OUR REACH', num: 23, word: 'LOCATIONS IN INDIA', sub: 'AND 9 COUNTRIES ABROAD' },
+  { t0: B(148.6), t1: B(156.6), label: 'OUR REACH', num: 23, word: 'LOCATIONS IN INDIA', sub: 'AND 9 COUNTRIES ABROAD' },
 ];
-const FIN = 88.5;                                   // the mark: the finale's first frame (b118)
-const END = { name: B(122), tag: B(122.6), url: B(123.2), out: B(124.97) };
-const LOOP = B(125.67);                             // the last beat dissolves into frame 0 (95.0 s)
-const DUR = 95;
+const FIN = 118.5;                                  // the mark: the finale's first frame (b158)
+const END = { name: B(162), tag: B(162.6), url: B(163.2), out: B(164.97) };
+const LOOP = B(165.67);                             // the last beat dissolves into frame 0 (125.0 s)
+const DUR = 125;
 
-// The chapter bar across the top: five numbered chapters, the live one filling in orange.
+// The chapter bar across the top: six numbered chapters, the live one filling in orange.
 const CHAPTERS = [
   { n: '01', name: 'ARRIVAL', t0: 0, t1: 12 },
   { n: '02', name: 'THE MAKING', t0: 12, t1: 42 },
   { n: '03', name: 'THE RANGE', t0: 42, t1: 63 },
-  { n: '04', name: 'PROOF', t0: 63, t1: 81 },
-  { n: '05', name: 'REACH', t0: 81, t1: FIN },
+  { n: '04', name: 'PROOF', t0: 63, t1: 75 },
+  { n: '05', name: 'TRUSTED BY', t0: 75, t1: 111 },
+  { n: '06', name: 'REACH', t0: 111, t1: FIN },
 ];
 const TEST0 = TEST_START;                           // no breaking-load test shot in v8 (Infinity): the readout never shows
 
@@ -77,14 +79,7 @@ const NUMBERS = { t0: B(92), t1: B(99.6), items: [
   { n: 3, label: 'ISO SYSTEMS', sub: '9001 · 14001 · 45001' },
   { n: 8, label: 'BIS LICENCES', sub: 'IS 398 · 1554 · 7098 …' },
 ] };
-// Trusted by (b100-108): a split-flap board, client names only (content/clients.json), each row turning over.
-const BOARD = { t0: B(100), t1: B(107.7), rows: [
-  { tag: 'UTILITIES', names: ['WBSEDCL', 'MSETCL', 'TPNODL'] },
-  { tag: 'RAIL & PSU', names: ['RAIL VIKAS NIGAM', 'KONKAN RAILWAY', 'NCRTC'] },
-  { tag: 'RENEWABLES', names: ['ACME SOLAR', 'RENEW', 'SPRNG ENERGY'] },
-  { tag: 'INTERNATIONAL', names: ['NEA NEPAL', 'UETCL UGANDA', 'TCN NIGERIA'] },
-] };
-const FLIPS = [B(100), B(103), B(105.5)];            // the board fills, then each row turns over to its next name
+// Trusted by (b100-148): the client chapter, clients.js.
 
 // Every accent, voiced by sfx.mjs on its own frame (beats).
 const HITS = [
@@ -121,14 +116,14 @@ const HITS = [
   [84.8, '800 rolls', 'type', { len: .7, gain: .1 }],
   [92, 'in numbers', 'thud', { pitch: 66, to: 44, gain: .3 }],
   ...NUMBERS.items.map((_, i) => [92 + i, `counter ${i}`, 'type', { len: .6, gain: .09, pan: (i - 2) * .2 }]),
-  ...FLIPS.flatMap((f) => [0, 1, 2, 3, 4, 5].map((k) => [f / BEAT + k * .22, 'split-flap', 'tick', { gain: .07, pan: (k % 2 ? .35 : -.35) }])),
-  [106.5, 'back to orbit', 'whoosh', { len: 2, from: 120, to: 800, gain: .2, verb: .5 }],
-  [108.8, '23 rolls', 'type', { len: .7, gain: .1 }],
-  ...[0, 1, 2, 3, 4, 5, 6].map((i) => [110.5 + i * .83, 'arc', 'blip', { pitch: ['D5', 'F5', 'A5', 'C6', 'D6', 'F6', 'A6'][i], gain: .07, verb: .6, pan: (i % 2 ? .3 : -.3) }]),
-  [118, 'the mark', 'impact', { gain: .5 }],
-  [121, 'sunrise glint', 'bell', { pitch: 'A6', gain: .18, verb: .7 }],
-  [122, 'end card', 'crash', { len: 3, gain: .12 }],
-  [125.67, 'loop', 'swell', { len: 1.4, gain: .1 }],
+  ...CLIENT_HITS,
+  [146.3, 'the wall releases', 'whoosh', { len: 2, from: 120, to: 800, gain: .2, verb: .5 }],
+  [148.8, '23 rolls', 'type', { len: .7, gain: .1 }],
+  ...[0, 1, 2, 3, 4, 5, 6].map((i) => [150.5 + i * .83, 'arc', 'blip', { pitch: ['D5', 'F5', 'A5', 'C6', 'D6', 'F6', 'A6'][i], gain: .07, verb: .6, pan: (i % 2 ? .3 : -.3) }]),
+  [158, 'the mark', 'impact', { gain: .5 }],
+  [161, 'sunrise glint', 'bell', { pitch: 'A6', gain: .18, verb: .7 }],
+  [162, 'end card', 'crash', { len: 3, gain: .12 }],
+  [165.67, 'loop', 'swell', { len: 1.4, gain: .1 }],
   // caption entrances: soft ticks, so the type has a touch of its own
   ...CAPTIONS.map((c) => [c.t0 / BEAT, `caption ${c.word}`, 'tick', { gain: .08 }]),
 ];
@@ -312,67 +307,6 @@ function numbers(ctx, t) {
   });
 }
 
-// Trusted by: a split-flap departures board. Each character flips through the drum (seeded, so every frame
-// renders the same) before landing; rows turn over to their next client on the FLIPS beats, staggered by row.
-const DRUM = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ&·0123456789';
-const hash = (a, b) => { let h = Math.imul(a * 374761393 + b * 668265263, 1274126177); h ^= h >>> 13; return ((h >>> 0) % 1000) / 1000; };
-function board(ctx, t) {
-  const { t0, t1, rows } = BOARD;
-  if (t < t0 - .1 || t > t1 + .1) return;
-  const inn = E.outCubic(prog(t, t0, t0 + .45)), out = E.inCubic(prog(t, t1 - .4, t1));
-  const vis = inn * (1 - out);
-  if (vis <= 0) return;
-  ctx.save();
-  ctx.globalAlpha = .8 * vis; ctx.fillStyle = 'rgba(2,8,16,.6)'; ctx.fillRect(0, 0, W, H);
-  ctx.globalAlpha = vis;
-  ctx.translate(0, (1 - inn) * 24 * k);
-  const CELLS = 16, cw = 50 * k, ch = 74 * k, cg = 6 * k, rowGap = 26 * k, tagW = 300 * k;
-  const bw = tagW + CELLS * (cw + cg), bx = (W - bw) / 2, by = H * .36;
-  shadowed(ctx, () => {
-    M.text(ctx, '04  ·  PROOF', bx, by - 118 * k, M.font(28 * k, 500, 'UI'), LABEL, 'left', 28 * k * .2);
-    M.text(ctx, 'TRUSTED BY', bx, by - 50 * k, M.font(64 * k, 700, 'Display'), WHITE, 'left', 0);
-    M.text(ctx, 'A SELECTION OF PCI\u2019S 34 CLIENTS', bx + bw, by - 50 * k, M.font(24 * k, 500, 'UI'), SOFT, 'right', 24 * k * .14);
-  });
-  // the board's housing
-  const hh = rows.length * (ch + rowGap) + 30 * k;
-  const hg = ctx.createLinearGradient(0, by - 20 * k, 0, by - 20 * k + hh);
-  hg.addColorStop(0, '#11171e'); hg.addColorStop(1, '#0a0e13');
-  ctx.fillStyle = hg; ctx.fillRect(bx - 24 * k, by - 20 * k, bw + 48 * k, hh);
-  ctx.strokeStyle = 'rgba(253,139,1,.5)'; ctx.lineWidth = 2 * k; ctx.strokeRect(bx - 24 * k, by - 20 * k, bw + 48 * k, hh);
-  const flapFont = M.font(54 * k, 700, 'Display');
-  rows.forEach((r, ri) => {
-    const y = by + ri * (ch + rowGap);
-    M.text(ctx, r.tag, bx, y + ch * .62, M.font(26 * k, 600, 'UI'), LABEL, 'left', 26 * k * .14);
-    // which name is showing, and how far through its flip each cell is
-    let idx = -1, flipAt = 0;
-    FLIPS.forEach((f, fi) => { const s0 = f + ri * .12; if (t >= s0) { idx = fi; flipAt = s0; } });
-    const word = idx >= 0 ? r.names[idx].padEnd(CELLS, ' ') : ''.padEnd(CELLS, ' ');
-    const prev = idx > 0 ? r.names[idx - 1].padEnd(CELLS, ' ') : ''.padEnd(CELLS, ' ');
-    for (let c = 0; c < CELLS; c++) {
-      const x = bx + tagW + c * (cw + cg);
-      const cg2 = ctx.createLinearGradient(0, y, 0, y + ch);
-      cg2.addColorStop(0, '#1c232b'); cg2.addColorStop(.5, '#141a20'); cg2.addColorStop(.5, '#0f1418'); cg2.addColorStop(1, '#171d23');
-      ctx.fillStyle = cg2; ctx.fillRect(x, y, cw, ch);
-      // each cell rolls through the drum for a moment, staggered left to right
-      const st = flipAt + c * .035, dur = .22 + hash(ri * 31 + c, idx + 7) * .3;
-      let chr = idx >= 0 ? word[c] : ' ', flipping = false;
-      if (idx >= 0 && t >= st && t < st + dur && (word[c] !== prev[c] || idx === 0)) {
-        const step = Math.floor((t - st) / .045);
-        chr = DRUM[Math.floor(hash(ri * 97 + c * 13, step + idx * 50) * DRUM.length)];
-        flipping = true;
-      } else if (idx >= 0 && t < st) chr = prev[c];
-      if (chr !== ' ') M.text(ctx, chr, x + cw / 2, y + ch * .73, flapFont, flipping ? 'rgba(244,246,248,.8)' : WHITE, 'center', 0);
-      // the top flap falling: a darker band sweeping down over the upper half while flipping
-      if (flipping) {
-        const ph = ((t - st) / .045) % 1;
-        ctx.fillStyle = `rgba(0,0,0,${.45 * (1 - ph)})`; ctx.fillRect(x, y, cw, ch / 2 * (1 - ph));
-      }
-      ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(x, y + ch / 2 - 1.2 * k, cw, 2.4 * k);   // the hinge
-    }
-  });
-  ctx.restore();
-}
-
 // ------------------------------------------------------------------ film
 
 M.film({
@@ -398,6 +332,7 @@ M.film({
     // the PCI mark, printed on the drum wraps in the 3-D drum hall
     const logo = await createImageBitmap(await (await fetch('assets/brand/pci-logo-512.png')).blob());
     S.film = createExhibitionFilm(S.canvas, W, H, earth, logo);
+    await initClients();
     // The opening frame, kept for the loop: the last beat dissolves back into it, so the film runs all day.
     S.film.setTime(0);
     S.first = document.createElement('canvas'); S.first.width = W; S.first.height = H;
@@ -421,7 +356,7 @@ M.film({
     chapterBar(ctx, t);
     testHud(ctx, t);
     numbers(ctx, t);
-    board(ctx, t);
+    drawClients(ctx, t);
     for (const c of CAPTIONS) caption(ctx, c, t);
     endCard(ctx, t);
     // The loop: the end card dims almost to space, and the opening Earth comes up out of it.

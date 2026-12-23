@@ -21,10 +21,22 @@ export const CLIENTS_SECONDS = 50
 /** screen changes (s): the camera leans in a touch on each */
 export const SCREEN_AT = [6.667, 15.833, 23.333, 30, 36.667]   // b8, 19, 28, 36, 44
 
+/** The client film on its own canvas. */
 export function createClientStudio(canvas: HTMLCanvasElement, width: number, height: number) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(1)
   renderer.setSize(width, height, false)
+  renderer.shadowMap.enabled = false
+  const set = createClientSet(renderer, width, height, { duration: CLIENTS_SECONDS, screens: SCREEN_AT })
+  const resize = (w: number, h: number) => { renderer.setSize(w, h, false); set.resize(w, h) }
+  return { setTime: set.setTime, resize, duration: CLIENTS_SECONDS, dispose: set.dispose }
+}
+
+/**
+ * The set on a renderer it shares (the exhibition film's): its own camera and finish, rendered to the renderer's
+ * canvas. `duration` is the length of the camera's glide; `screens` the times (s) it leans in a little further.
+ */
+export function createClientSet(renderer: T.WebGLRenderer, width: number, height: number, { duration, screens }: { duration: number, screens: number[] }) {
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(34, width / height, .1, 900)
   // A lean finish (the exhibition look without its ambient occlusion and depth of field, which this sharp set does
@@ -136,7 +148,6 @@ export function createClientStudio(canvas: HTMLCanvasElement, width: number, hei
 
   const target = new T.Vector3()
   function resize(w: number, h: number) {
-    renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
     composer.setSize(w, h)
@@ -144,19 +155,18 @@ export function createClientStudio(canvas: HTMLCanvasElement, width: number, hei
     grade.uniforms.aspect.value = w / h
   }
   resize(width, height)
-  renderer.toneMapping = T.NeutralToneMapping
-  renderer.shadowMap.enabled = false
 
   function setTime(seconds: number) {
-    const t = Math.min(Math.max(seconds, 0), CLIENTS_SECONDS)
+    const t = Math.min(Math.max(seconds, 0), duration)
+    renderer.toneMapping = T.NeutralToneMapping
     renderer.toneMappingExposure = .82
     conductors.forEach(c => { c.spinner.rotation.z = c.phase + c.spin * t })
     pulseUniforms.time.value = t
     // One slow glide forward down the lanes, drifting a little sideways; on each screen change the camera eases a
     // little further in, so every screen arrives with a small move.
-    const u = span(t, 0, CLIENTS_SECONDS)
+    const u = span(t, 0, duration)
     let lean = 0
-    SCREEN_AT.forEach(s => { lean += easeInOut(span(t, s - .7, s + 1.6)) })
+    screens.forEach(s => { lean += easeInOut(span(t, s - .7, s + 1.6)) })
     camera.fov = 40
     camera.position.set(Math.sin(u * Math.PI) * -1.6 + lerp(-.8, .8, u) + drift(t * .2, 3) * .05, lerp(5.6, 4.6, easeInOut(u)), lerp(17, 11, u) - lean * .9)
     target.set(lerp(-.4, .4, u), 0, camera.position.z - 26)
@@ -165,5 +175,5 @@ export function createClientStudio(canvas: HTMLCanvasElement, width: number, hei
     grade.uniforms.time.value = t
     composer.render()
   }
-  return { setTime, resize, duration: CLIENTS_SECONDS, dispose() { env.dispose(); conductors.forEach(c => c.dispose()); lines.forEach(l => l.geometry.dispose()); lineMat.dispose() } }
+  return { setTime, resize, dispose() { env.dispose(); conductors.forEach(c => c.dispose()); lines.forEach(l => l.geometry.dispose()); lineMat.dispose() } }
 }

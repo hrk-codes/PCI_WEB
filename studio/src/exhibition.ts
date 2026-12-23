@@ -7,22 +7,25 @@ import type { Shot } from '@/lib/hero-film/studio-set'
 import { createEarthShot, loadEarthAssets, type EarthAssets } from './earth'
 import { createShowroomShot } from './showroom'
 import { createDrumHallShot } from './drumhall'
+import { createClientSet } from './clients'
 
 /**
- * PCI Cables exhibition film "From Dankuni to the Grid": 95 s, 80 bpm (1 beat = 0.75 s), built on the site's own
+ * PCI Cables exhibition film "From Dankuni to the Grid": 125 s, 80 bpm (1 beat = 0.75 s), built on the site's own
  * film look (lib/hero-film/look.ts) and 3D models. Deterministic: every frame depends only on setTime(t).
  * The making chapter is all real machine footage (drawn by film.js over the `footage` slot, where nothing 3-D
  * renders), after a 3-D drum hall; the Earth, the range, the proof and the reach are 3-D. The shot plan is docs/shotlist.md (v8).
  * (The 3-D making shots in making.ts, stranding.ts, testing.ts and hall.ts are no longer in the cut.)
  */
-export const FILM_SECONDS = 95
+export const FILM_SECONDS = 125
+/** The client chapter (b100-148): the 3-D cable studio from src/clients.ts under film.js's logo cards. */
+export const CLIENTS_AT = 75, CLIENTS_END = 111
 /** v8 has no breaking-load test shot: film.js's readout never shows. */
 export const TEST_START = Infinity
 export { loadEarthAssets }
 export { loadAt, BREAK_AT, PEAK_KN } from './testing'
 
 type Run = (t: number) => void
-type Entry = { start: number, end: number, run: Run, warmth: number, dip?: boolean, footage?: boolean }
+type Entry = { start: number, end: number, run: Run, warmth: number, dip?: boolean, footage?: boolean, own?: boolean }
 const BLUE_HOUR = { top: 0x0a1830, mid: 0x1f3a66, band: 0xc0714a, ground: 0x0b111a }
 
 export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, height: number, earthAssets: EarthAssets, logo?: CanvasImageSource) {
@@ -48,6 +51,8 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
   const earth = createEarthShot(renderer, earthAssets)
   const showroom = createShowroomShot(renderer, width, height)
   const drumHall = createDrumHallShot(renderer, logo)
+  // the client chapter's set: its own camera and finish; screens change on b104, 116, 124, 132 and the wall on b140
+  const clientSet = createClientSet(renderer, width, height, { duration: CLIENTS_END - CLIENTS_AT, screens: [104, 116, 124, 132, 140].map(b => (b - 100) * .75) })
 
   /**
    * The natural look for the 3-D works and product shots, applied once per scene: satin, not lacquer (little
@@ -156,9 +161,10 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
     FOOTAGE(9.75, 42),                                                                        // 02 the making, all real
     { start: 42, end: 63, run: closeUp(showroom, .1, 900, .9), warmth: .45, dip: true },      // 03 the range
     { start: 63, end: 69, run: grid, warmth: .3, dip: true },                                 // 04 proof: 800 kV
-    { start: 69, end: 81, run: gallery, warmth: .4, dip: true },                              //   numbers, trusted by
-    { start: 81, end: 88.5, run: earthRun('reach', 1.1, 7.5), warmth: .4, dip: true },        // 05 reach
-    { start: 88.5, end: 95, run: earthRun('finale', 1), warmth: .55 },                        // the mark, end card
+    { start: 69, end: 75, run: gallery, warmth: .4, dip: true },                              //   PCI in numbers
+    { start: CLIENTS_AT, end: CLIENTS_END, run: t => clientSet.setTime(t), warmth: .4, dip: true, own: true }, // 05 trusted by
+    { start: 111, end: 118.5, run: earthRun('reach', 1.1, 7.5), warmth: .4, dip: true },      // 06 reach
+    { start: 118.5, end: 125, run: earthRun('finale', 1), warmth: .55 },                      // the mark, end card
   ]
 
   function resize(w: number, h: number) {
@@ -166,6 +172,7 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
     camera.aspect = w / h
     camera.updateProjectionMatrix()
     look.resize(w, h)
+    clientSet.resize(w, h)
   }
   resize(width, height)
 
@@ -173,6 +180,8 @@ export function createExhibitionFilm(canvas: HTMLCanvasElement, width: number, h
     const t = Math.min(Math.max(seconds, 0), FILM_SECONDS - 1e-6)
     const shot = shots.find(s => t >= s.start && t < s.end) ?? shots[0]
     if (shot.footage) return false
+    // the client set renders through its own finish; film.js draws its dips
+    if (shot.own) { shot.run(t - shot.start); return true }
     shot.run(t - shot.start)
     camera.updateProjectionMatrix()
     // Act changes marked `dip` ease briefly through the navy; every other cut is a straight cut on the beat.

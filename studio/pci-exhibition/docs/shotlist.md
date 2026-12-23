@@ -1,4 +1,36 @@
-# PCI Cables: From Dankuni to the Grid (shot list v8)
+# PCI Cables: From Dankuni to the Grid (shot list v9)
+
+**v9: 125 s, six chapters, the clients inside the film.** The client logo section (built first as the separate
+pci-clients film) now runs inside the main film as its own chapter, 05 TRUSTED BY, where the split-flap board of
+client names was: after the proof (800 kV, PCI in numbers) and before the reach, so the international clients
+hand over to the night Earth. It replaces the board rather than repeating it, and the client film's own Earth
+opening and end card are left out (the main film has both). Chapters 01-04 are unchanged; Reach and the finale run
+30 s later.
+
+125 s · 80 bpm · 166.7 beats · 16:9, 4K master (3840 × 2160, 60 fps) · loops.
+
+| Chapter | Time (s) | Beats | Shot |
+|---|---|---|---|
+| 01 Arrival | 0–12 | 0–16 | as v8 |
+| 02 The making | 12–42 | 16–56 | as v8 |
+| 03 The range | 42–63 | 56–84 | as v8 |
+| 04 Proof | 63–75 | 84–100 | 800 kV grid; PCI in numbers |
+| 05 Trusted by | 75–78 | 100–104 | Dip into the 3D cable studio (src/clients.ts): PCI's conductors turning in lanes on a black mirror floor, orange current lines. "05 · TRUSTED BY" / OUR CLIENTS / the four sectors and their counts |
+| | 78–87 | 104–116 | Power utilities only: 12 cards, 6 × 2 |
+| | 87–93 | 116–124 | Rail & public sector only: 9 cards, 5 over 4 |
+| | 93–99 | 124–132 | International only: 7 cards, 4 over 3 |
+| | 99–105 | 132–140 | Renewables only: 6 cards, 3 × 2 |
+| | 105–111 | 140–148 | The wall: all 34 around the PCI card, pulling back; a wave; it releases from the centre outward |
+| 06 Reach | 111–118.5 | 148–158 | Night Earth, 23 locations and 9 countries |
+| Finale | 118.5–125 | 158–166.7 | The PCI mark, end card, loop |
+
+The client chapter's 2D layer is pci-exhibition/clients.js; logos come from pci-clients/assets/logos (upscaled,
+unaltered). Each screen shows one sector, never mixed; the card band carries the client's place. Render:
+`CHUNK_WORKERS=3 tools/chunks.sh pci-exhibition 2 60`.
+
+---
+
+## Earlier: shot list v8
 
 **v8: 95 s, the making all real footage, a natural 3D look** (after the client asked to drop the 3D works hall and
 the 3D making shots, to cut the making from their own footage so each step reads clearly, to keep v6's opening and
