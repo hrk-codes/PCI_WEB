@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["librosa>=0.10", "numpy", "scipy", "soundfile"]
 # ///
-"""PCI Cables, "Where our conductors work": the score. 90 BPM, 4/4, 58 beats = 38.67 s, D minor.
+"""PCI Cables, "Where our conductors work": the score. 90 BPM, 4/4, 60 beats = 40.0 s, D minor.
 The PCI exhibition film's palette (pads, plucked arpeggio, bass ostinato, bells, braam), so the two sit together.
 
     MOTION_REEL_SKILL=<skill> uv run pci-applications/audio/score.py
@@ -13,9 +13,9 @@ Arc (beats):
   22-38  substation,   claps join; the arpeggio climbs; crash on each chapter's downbeat
          renewables,
          railways
-  38-46  underground   drums thin to a muffled kick and sub, Gm - Bb, as the ground opens; a riser into b46
-  46-50  distribution  everything back, open hats, over the city at night
-  50-58  the mark      braam + sub on b50, Bb(add9) - F/A, F major for the end card, a bell, fade
+  38-46  underground   drums thin to a muffled kick and sub, Gm - Bb, under the X-ray of the streets; a riser into b46
+  46-52  distribution  everything back, open hats, along the street; a two-beat lift (b50-52) into the mark
+  52-60  the mark      braam + sub on b52, Bb(add9) - F/A, F major for the end card, a bell, fade
 
 Writes <film>/audio/music.wav and <film>/beats.json (grid measured on the drum stem).
 """
@@ -46,7 +46,7 @@ HERE = Path(__file__).resolve().parent
 FILM = HERE.parent
 BPM = 90
 BEAT = 60 / BPM
-NB = 58
+NB = 60
 DUR = round(NB * BEAT, 3)
 N = int(SR * DUR)
 seed(20261224)
@@ -66,8 +66,8 @@ PROG = ["Dm", "Bb", "F", "C",        # b6-22   transmission, the 800 kV spin, HT
         "Gm", "Bb",                  # b38-46  underground
         "C"]                         # b46-50  distribution
 assert BAR0 + 4 * len(PROG) == 50
-MARK = 50
-CRASH = (6, 22, 28, 32, 46)          # chapter downbeats that open on a crash
+MARK = 52
+CRASH = (6, 17, 21, 27, 31, 38, 46)  # chapter starts that open on a crash
 
 
 def bell(note, length=3.0):
@@ -147,7 +147,14 @@ def main():
     for b in CRASH:
         drums.add(crash(2.2), b, .12)
     drums.add(sub_drop(1.4, 66, 30), 38, .45)          # the ground opens
-    fx.add(riser(T(4)), 42, .24)                       # back up into the city
+    fx.add(riser(T(4)), 42, .24)                       # back up into the street
+    # the lift into the mark (b50-52): C held, 16th hats, a riser
+    music.add(pad_chord(CHORDS["C"][0], T(2.2), (2400, 3600), attack=.1, release=.3), 50, .36)
+    bass.add(bass_note("C2", T(2), 700), 50, .45)
+    for k in range(8):
+        drums.add(hat(), 50 + k * .25, .05 + .03 * k / 8, pan=(-.3 if k % 2 else .3))
+    drums.add(kick(), 50, .7); drums.add(clap(), 51, .3)
+    fx.add(riser(T(2.5)), 49.5, .26)
 
     # ---- the mark (b50-58)
     fx.add(braam(T(5)), MARK, .5)
@@ -183,9 +190,9 @@ def main():
             "measured": {"bpm": meas["bpm"], "offset": meas["offset"]}}
     grid.update({"designed_bpm": BPM, "downbeats": [b for i, b in enumerate(grid["beats"]) if i >= BAR0 and (i - BAR0) % 4 == 0],
                  "sections": [{"name": "open", "beat": 0}, {"name": "transmission", "beat": 6},
-                              {"name": "substations", "beat": 22}, {"name": "renewables", "beat": 28},
-                              {"name": "railways", "beat": 32}, {"name": "underground", "beat": 38},
-                              {"name": "distribution", "beat": 46}, {"name": "mark", "beat": 50}],
+                              {"name": "substations", "beat": 21}, {"name": "renewables", "beat": 27},
+                              {"name": "railways", "beat": 31}, {"name": "underground", "beat": 38},
+                              {"name": "distribution", "beat": 46}, {"name": "mark", "beat": 52}],
                  "duration": DUR, "source": "pci-applications/audio/score.py drum stem"})
     (FILM / "beats.json").write_text(json.dumps(grid, indent=1))
     print(f"beats: {grid['bpm']} bpm, offset {grid['offset'] * 1000:.1f} ms, dur {DUR}")

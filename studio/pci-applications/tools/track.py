@@ -11,7 +11,7 @@ import cv2, numpy as np
 from anchors import ANCHORS
 out = {}
 for name, pts in ANCHORS.items():
-    files = sorted(glob.glob(f'assets/clips/{name}/*.jpg'))
+    files = sorted(glob.glob(f'assets/clips/{name}/[0-9]*.jpg'))
     g0 = cv2.cvtColor(cv2.imread(files[0]), cv2.COLOR_BGR2GRAY)
     s = g0.shape[1] / 1920
     p = np.array(pts, np.float32).reshape(-1, 1, 2) * s

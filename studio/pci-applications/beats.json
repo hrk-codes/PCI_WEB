@@ -60,11 +60,13 @@
   36.0,
   36.66667,
   37.33333,
-  38.0
+  38.0,
+  38.66667,
+  39.33333
  ],
  "measured": {
-  "bpm": 61.047,
-  "offset": 0.86701
+  "bpm": 90.01,
+  "offset": 0.00746
  },
  "designed_bpm": 90,
  "downbeats": [
@@ -80,7 +82,8 @@
   28.0,
   30.66667,
   33.33333,
-  36.0
+  36.0,
+  38.66667
  ],
  "sections": [
   {
@@ -93,15 +96,15 @@
   },
   {
    "name": "substations",
-   "beat": 22
+   "beat": 21
   },
   {
    "name": "renewables",
-   "beat": 28
+   "beat": 27
   },
   {
    "name": "railways",
-   "beat": 32
+   "beat": 31
   },
   {
    "name": "underground",
@@ -113,9 +116,9 @@
   },
   {
    "name": "mark",
-   "beat": 50
+   "beat": 52
   }
  ],
- "duration": 38.667,
+ "duration": 40.0,
  "source": "pci-applications/audio/score.py drum stem"
 }
