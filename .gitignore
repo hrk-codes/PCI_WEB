@@ -23,3 +23,7 @@ test-results/
 /studio/pci-clients/audio/*.wav
 /studio/pci-clients/assets/logos/
 /studio/pci-clients/lib/studio.js
+/studio/pci-applications/assets/raw/
+/studio/pci-applications/assets/clips/
+/studio/pci-applications/audio/*.wav
+/studio/pci-applications/tools/__pycache__/
