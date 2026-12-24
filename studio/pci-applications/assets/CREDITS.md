@@ -2,7 +2,7 @@
 
 Stock footage in the film. Pexels clips are under the Pexels licence and Mixkit clips under the Mixkit free licence: both free for commercial use with no attribution required. The end card credits "Pexels and Mixkit contributors" anyway. No other company's logo or watermark appears, and no people are shown.
 
-The raw files (`assets/raw/`) and the cut frames (`assets/clips/`) are kept out of git. `tools/clips.sh` re-cuts them, `tools/track.py` re-tracks the anchors and `tools/wires.py` rebuilds the wire masks. The street shot is cropped to its upper part so no people are in frame; the catenary shot ends before the train comes close.
+The raw files (`assets/raw/`) and the cut frames (`assets/clips/`) are kept out of git. `tools/clips.sh` re-cuts them, `tools/track.py` re-tracks the anchors and `tools/wires.py` rebuilds the wire masks. `tools/cleanup.py` then takes the breaker maker's name off the plates (bay), blurs the train operator's logo and name and tints the cab windows so the driver is not seen (rail), and paints out tiny figures in the switchyard aerial (yard). The street shot is cropped to its upper part so no people are in frame; the catenary shot ends before the train comes close.
 
 | Slot | Source | Page | File |
 |---|---|---|---|
