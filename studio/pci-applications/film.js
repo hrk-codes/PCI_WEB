@@ -31,6 +31,11 @@ const SLOTS = [
   { name: 'dusk', b: 52, n: 8, zoom: .04 },      // a line at sunset: the end card
 ].map((s) => ({ ...s, t0: B(s.b), t1: B(s.b + s.n) }));
 const DUR = B(60);
+// Embedded in the exhibition film (RENDER_QUERY=embed=1, rendered 0 to b52): it runs between that film's 05 TRUSTED
+// BY and 06 REACH, so its own chapters go unnumbered, there is no end card and no fade, and the exhibition film's
+// chapter bar hands over at both ends.
+const EMBED = new URLSearchParams(location.search).has('embed');
+const EMBED_END = B(52);
 const slotAt = (t) => SLOTS.find((s) => t >= s.t0 && t < s.t1) || SLOTS[SLOTS.length - 1];
 const SLOT = Object.fromEntries(SLOTS.map((s) => [s.name, s]));
 
@@ -232,8 +237,8 @@ function chapterBlock(ctx, u) {
     ctx.translate(0, -out * 14 * k);
     ctx.fillStyle = ORANGE; ctx.fillRect(x, y - 64 * k, 5 * k, 150 * k * E.outExpo(prog(u, s0, s0 + .5)));
     shadowed(ctx, () => {
-      M.text(ctx, c.n, x + 24 * k, y - 34 * k, M.font(24 * k, 700, 'Display'), ORANGE, 'left', 0);
-      M.text(ctx, 'WHERE PCI WORKS', x + 64 * k, y - 34 * k, M.font(18 * k, 600, 'UI'), 'rgba(244,246,248,.75)', 'left', 18 * k * .3);
+      if (!EMBED) M.text(ctx, c.n, x + 24 * k, y - 34 * k, M.font(24 * k, 700, 'Display'), ORANGE, 'left', 0);
+      M.text(ctx, 'WHERE PCI WORKS', x + (EMBED ? 24 : 64) * k, y - 34 * k, M.font(18 * k, 600, 'UI'), 'rgba(244,246,248,.75)', 'left', 18 * k * .3);
       riseText(ctx, c.name, x + 20 * k, y + 26 * k, M.font(62 * k, 700, 'Display'), WHITE, s0 + .1, u, { stagger: .025, dur: .45 });
       wipeText(ctx, c.product, x + 24 * k, y + 64 * k, M.font(22 * k, 700, 'UI'), LABEL, s0 + .45, u, 22 * k * .1);
       wipeText(ctx, c.fact, x + 24 * k, y + 94 * k, M.font(18 * k, 500, 'UI'), SOFT, s0 + .65, u, 18 * k * .12);
@@ -244,7 +249,7 @@ function chapterBlock(ctx, u) {
 
 // The chapter bar across the top (as in the exhibition film): seven segments, the live one filling in orange.
 function chapterBar(ctx, u) {
-  const vis = E.inOutCubic(prog(u, 5.4, 6.2)) * (1 - E.inOutCubic(prog(u, 51.4, 52)));
+  const vis = E.inOutCubic(prog(u, 5.4, 6.2)) * (1 - E.inOutCubic(EMBED ? prog(u, 50.6, 51.2) : prog(u, 51.4, 52)));
   if (vis <= 0) return;
   const y = MX * .62, x0 = MX, w = W - 2 * MX, gap = 14 * k;
   const total = 52 - 6;
@@ -258,11 +263,36 @@ function chapterBar(ctx, u) {
     if (f > 0) { ctx.fillStyle = live ? ORANGE : 'rgba(253,139,1,.55)'; ctx.fillRect(x, y, sw * f, 2 * k); }
     const a = live ? 1 : .42;
     shadowed(ctx, () => {
-      M.text(ctx, c.n, x, y - 12 * k, M.font(19 * k, 700, 'Display'), live ? ORANGE : `rgba(255,169,74,${a})`, 'left', 0);
-      const name = c.name === 'HTLS CORRIDORS' ? 'HTLS' : c.name;
-      const f2 = Math.min(17 * k, M.fitSize(ctx, name, 500, 'UI', sw - 34 * k, 400, .14));
-      M.text(ctx, name, x + 30 * k, y - 12 * k, M.font(f2, 500, 'UI'), `rgba(244,246,248,${a})`, 'left', f2 * .14);
+      if (!EMBED) M.text(ctx, c.n, x, y - 12 * k, M.font(19 * k, 700, 'Display'), live ? ORANGE : `rgba(255,169,74,${a})`, 'left', 0);
+      const name = c.name === 'HTLS CORRIDORS' ? 'HTLS' : c.name, nx = EMBED ? 0 : 30 * k;
+      const f2 = Math.min(17 * k, M.fitSize(ctx, name, 500, 'UI', sw - 4 * k - nx, 400, .14));
+      M.text(ctx, name, x + nx, y - 12 * k, M.font(f2, 500, 'UI'), `rgba(244,246,248,${a})`, 'left', f2 * .14);
     });
+    x += sw + gap;
+  }
+  ctx.restore();
+}
+
+// The exhibition film's own chapter bar, drawn exactly as that film draws it (film.js chapterBar there), at that
+// film's time tm: it leaves at the start of the embed (tm 111, just before REACH) and returns at the end (tm 111).
+const HOST = [['01', 'ARRIVAL', 0, 12], ['02', 'THE MAKING', 12, 42], ['03', 'THE RANGE', 42, 63], ['04', 'PROOF', 63, 75],
+  ['05', 'TRUSTED BY', 75, 111], ['06', 'REACH', 111, 118.5]];
+function hostBar(ctx, tm, vis) {
+  if (vis <= 0) return;
+  const y = MX * .62, x0 = MX, w = W - 2 * MX, gap = 18 * k, total = 118.5;
+  ctx.save(); ctx.globalAlpha = vis;
+  let x = x0;
+  for (const [n, name, t0, t1] of HOST) {
+    const sw = (w - gap * (HOST.length - 1)) * (t1 - t0) / total;
+    const live = tm >= t0 && tm < t1, done = tm >= t1;
+    ctx.fillStyle = 'rgba(232,238,244,.22)'; ctx.fillRect(x, y, sw, 2 * k);
+    const f = done ? 1 : live ? prog(tm, t0, t1) : 0;
+    if (f > 0) { ctx.fillStyle = live ? ORANGE : 'rgba(253,139,1,.55)'; ctx.fillRect(x, y, sw * f, 2 * k); }
+    const a = live ? 1 : .38;
+    ctx.save(); ctx.shadowColor = 'rgba(0,6,14,.55)'; ctx.shadowBlur = 22 * k; ctx.shadowOffsetY = 2 * k;
+    M.text(ctx, n, x, y - 14 * k, M.font(23 * k, 700, 'Display'), live ? ORANGE : `rgba(255,169,74,${a})`, 'left', 0);
+    M.text(ctx, name, x + 38 * k, y - 14 * k, M.font(22 * k, 500, 'UI'), `rgba(244,246,248,${a})`, 'left', 19 * k * .16);
+    ctx.restore();
     x += sw + gap;
   }
   ctx.restore();
@@ -797,6 +827,11 @@ M.film({
     chapterBlock(ctx, u);
     chapterBar(ctx, u);
     scan(ctx, u);
+    if (EMBED) {                                       // the host's bar: 05 complete as it leaves, 06 at its start as it returns
+      hostBar(ctx, 110.99, 1 - E.inOutCubic(prog(u, .6, 1.6)));
+      hostBar(ctx, 111, E.inOutCubic(prog(u, 51.1, 51.8)));
+      return;
+    }
     endCard(ctx, u);
     const fade = Math.max(1 - E.outCubic(prog(t, 0, .5)), E.inCubic(prog(t, DUR - .5, DUR)));
     if (fade > 0) { ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, W, H); }

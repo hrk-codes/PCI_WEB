@@ -1,4 +1,26 @@
-# PCI Cables: From Dankuni to the Grid (shot list v9)
+# PCI Cables: From Dankuni to the Grid (shot list v10)
+
+**v10: 159.67 s, the applications film inside the film.** The applications film ("Where our conductors work",
+pci-applications, real footage with the current lit on the real cables) now runs between 05 TRUSTED BY and 06
+REACH: who trusts PCI, where its conductors work, how far it reaches. It is rendered in embed mode
+(`RENDER_QUERY=embed=1`, 0 to its b52 = 34.67 s): no end card or fades, and its seven application chapters are
+unnumbered, so they read as a feature inside the film's six numbered chapters. The film's own chapter bar hands over
+at both ends: it is drawn exactly as here, 05 complete as it leaves and 06 at its start as it returns, so the cut back
+to the night Earth matches frame for frame. Everything else is v9; Reach and the finale run 34.67 s later.
+Built by `tools/merge_applications.sh` (v9's 4K chunks stream-copied, the 108-120 s chunk split at 111 s).
+
+| Chapter | Time (s) | Shot |
+|---|---|---|
+| 01-05 | 0–111 | as v9 |
+| Where our conductors work | 111–145.67 | Transmission, 800 kV conductors, HTLS, substations, renewables, railways (catenary and buried earth conductor), underground (X-ray of a city's LT cable network, stepped XLPE cable), distribution (an Indian street, ABC section, substation-to-home chain) |
+| 06 Reach | 145.67–153.17 | as v9 |
+| Finale | 153.17–159.67 | as v9 (loops) |
+
+Sound: the v9 mix to 111 s, the applications mix to its b52 (its lift lands on Reach), then the v9 mix from 111 s.
+
+---
+
+## Earlier: shot list v9
 
 **v9: 125 s, six chapters, the clients inside the film.** The client logo section (built first as the separate
 pci-clients film) now runs inside the main film as its own chapter, 05 TRUSTED BY, where the split-flap board of
