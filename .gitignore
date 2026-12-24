@@ -27,3 +27,4 @@ test-results/
 /studio/pci-applications/assets/clips/
 /studio/pci-applications/audio/*.wav
 /studio/pci-applications/tools/__pycache__/
+/studio/pci-applications/assets/sr/

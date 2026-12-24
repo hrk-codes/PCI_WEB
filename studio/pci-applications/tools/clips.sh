@@ -13,11 +13,21 @@ while read -r name src at speed beats pre extra; do
   [ -z "$name" ] && continue
   [ "$ONLY" != "  " ] && [[ "$ONLY" != *" $name "* ]] && continue
   n=$(python3 -c "print(round($beats*40))")          # 90 bpm: a beat is 2/3 s = 40 frames at 60 fps
-  mkdir -p "assets/clips/$name"; rm -f "assets/clips/$name"/*.jpg
+  mkdir -p "assets/clips/$name"; rm -f "assets/clips/$name"/[0-9]*.jpg   # frames only: the w*.jpg wire masks stay
+  if [ -n "${SR:-}" ] && [[ " $SR " == *" $name "* ]]; then
+    # a low-resolution source for the master: conform natively, Real-ESRGAN x4 (tools/sr4k.py), then grade
+    T="assets/sr/$name"; mkdir -p "$T/src"
+    [ "$(ls "$T/src" | wc -l)" -ge "$n" ] || ffmpeg -nostdin -hide_banner -loglevel error -y -ss "$at" -i "assets/raw/$src.mp4" \
+      -vf "setpts=PTS/$speed,fps=60${pre:+,$pre}" -frames:v "$n" -start_number 1 "$T/src/%04d.png"
+    uv run -q tools/sr4k.py "$SR_W/x4v3.pth" "$SR_W/w2/wdn.pth" "$T/src" "$T/up" >&2
+    ffmpeg -nostdin -hide_banner -loglevel error -y -framerate 60 -start_number 1 -i "$T/up/%04d.png" \
+      -vf "scale=${WID}:${HEI}:flags=lanczos,${extra:+$extra,}$GRADE" -q:v 2 -start_number 1 "assets/clips/$name/%04d.jpg"
+    echo "$name: $(ls "assets/clips/$name"/[0-9]*.jpg | wc -l)/$n (sr)"; continue
+  fi
   ffmpeg -nostdin -hide_banner -loglevel error -y -ss "$at" -i "assets/raw/$src.mp4" \
     -vf "setpts=PTS/$speed,fps=60,${pre:+$pre,}scale=${WID}:${HEI}:force_original_aspect_ratio=increase:flags=lanczos,crop=${WID}:${HEI},${extra:+$extra,}$GRADE" \
     -frames:v "$n" -q:v 3 -start_number 1 "assets/clips/$name/%04d.jpg"
-  echo "$name: $(ls "assets/clips/$name" | wc -l)/$n"
+  echo "$name: $(ls "assets/clips/$name"/[0-9]*.jpg | wc -l)/$n"
 done <<'LIST'
 open x_mixkit_poles30219 2 1 6 -
 line t_aerialtowers35168479 0.6 1 7 -
