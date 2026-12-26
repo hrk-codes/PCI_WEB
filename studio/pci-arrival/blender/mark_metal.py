@@ -16,21 +16,22 @@ def cable(name, pts, r, mat, turns):
     tips = []
     for k in range(7):
         me = bpy.data.meshes.new('end'); me.materials.append(alu); me.materials.append(cut); o = bpy.data.objects.new(f'{name}e{k}', me); s.collection.objects.link(o); tips.append(o)
-    return dict(W=[pts_of(x) for x in wires], w=w, P=P, sheath=sheath, caps=caps, wires=wires, tips=tips, n=len(P))
+    return dict(W=[pts_of(x) for x in wires], w=w, r=r * S, P=P, sheath=sheath, caps=caps, wires=wires, tips=tips, n=len(P))
 p = cable('P', P_PTS, 6, orange, 7); cc = cable('C', C_PTS, 6.7, blue, 5); ii = cable('I', I_PTS, 6.8, blue, 2.2)
 def along(P, q): x = clamp(q) * (len(P) - 1); i = min(int(x), len(P) - 2); return P[i].lerp(P[i + 1], x - i)
 def at(cb, q): return along(cb['P'], q)
 def show(o, v): o.hide_render = not v
-def grow(cb, q, lead):
-    """q: how far the sheath has closed; the bare wires run `lead` ahead of it."""
+def grow(cb, q, lead, dome=1):
+    """q: how far the sheath has closed; the bare wires run `lead` ahead of it; dome: how far the closed end has rounded out."""
     live = q + lead > .002; w = clamp(q + lead)
     cb['sheath'].data.bevel_factor_end = max(.0005, clamp(q)); show(cb['sheath'], q > .002)
-    n = len(cb['P']) - 1; x1 = max(.02 * n, w * n); x0 = max(0, x1 - 4 * cb['w'] / .05); on = live and q < 1
+    n = len(cb['P']) - 1; x1 = min(max(.02 * n, w * n), n - 1);       # the path's last step is a short leftover: the lay goes wild in it
+    x0 = max(0, x1 - 4 * cb['w'] / .05); on = live and q < 1
     p0 = at(cb, x1 / n); face = (at(cb, x1 / n) - at(cb, (x1 - 1) / n)).normalized()
     for k, (x, e) in enumerate(zip(cb['wires'], cb['tips'])):               # the saw cut is square to the cable
         x.data.bevel_factor_end = max(.0005, x0 / n); show(x, on); show(e, on)
         if on: saw_end(e, cb['W'][k], x1, x0, p0, face, cb['w'], k)
-    cb['caps'][0].location = cb['P'][0]; cb['caps'][1].location = at(cb, q); show(cb['caps'][0], q > .002); show(cb['caps'][1], q >= 1)
+    cb['caps'][0].location = cb['P'][0]; cb['caps'][1].location = at(cb, q) - (at(cb, 1) - at(cb, .98)).normalized() * cb['r'] * (1 - dome); show(cb['caps'][0], q > .002); show(cb['caps'][1], q >= 1)
 # the cut cable end that branches off the stem
 a, b = L(BR_A), L(BR_B); d = (b - a).normalized(); st = metal('st', (.84, .86, .89, 1), .15, bump=.08)
 branch = tube('br', [a.lerp(b, i / 20) for i in range(21)], 4.95 * S, orange, 16); ins = tube('ins', [b - d * .02, b + d * 1.9 * S], 3.55 * S, sl, 14)
@@ -59,12 +60,12 @@ ends = L(P_PTS[-1]); stem = L(P_PTS[0])
 
 def state(t):
     qp = (smooth(prog(t, -1.6, 3.0)) - smooth(1.6 / 4.6)) / (1 - smooth(1.6 / 4.6)); qp = clamp(qp) * .985 + .015
-    grow(p, qp, .10 * (1 - prog(t, 2.5, 3.0)))
+    grow(p, qp, .10 * (1 - prog(t, 2.5, 3.0)), out3(prog(t, 2.97, 3.2)))
     qb = out5(prog(t, 2.55, 3.15)); show(branch, qb > .01); branch.data.bevel_factor_end = max(.001, qb); show(ins, qb > .97)
     qs = out5(prog(t, 2.95, 3.4))
     for x, b_ in zip(bw, bt): show(x, qs > .01); x.data.bevel_factor_end = max(.001, qs); b_.location = along(pts_of(x), max(.001, qs)); show(b_, qs > .01)
-    grow(cc, smooth(prog(t, 2.55, 3.75)), .12 * prog(t, 2.5, 2.7) * (1 - prog(t, 3.4, 3.75)) - (.01 if t < 2.55 else 0))
-    grow(ii, smooth(prog(t, 3.45, 4.35)), .2 * prog(t, 3.4, 3.6) * (1 - prog(t, 4.1, 4.35)) - (.01 if t < 3.45 else 0))
+    grow(cc, smooth(prog(t, 2.55, 3.75)), .12 * prog(t, 2.5, 2.7) * (1 - prog(t, 3.4, 3.75)) - (.01 if t < 2.55 else 0), out3(prog(t, 3.72, 3.95)))
+    grow(ii, smooth(prog(t, 3.45, 4.35)), .2 * prog(t, 3.4, 3.6) * (1 - prog(t, 4.1, 4.35)) - (.01 if t < 3.45 else 0), out3(prog(t, 4.32, 4.55)))
     for i, o, caps in letters:
         q = out3(prog(t, 4.0 + i * .09, 4.5 + i * .09)); show(o, q > .01); o.data.bevel_factor_end = max(.001, q); show(caps[0], q > .01); show(caps[1], q >= 1)
     front.data.energy = 2600 * smooth(prog(t, 2.6, 5.0))

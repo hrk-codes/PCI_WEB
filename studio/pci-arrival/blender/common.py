@@ -109,7 +109,7 @@ def saw_end(o, W, x, x0, p0, n, r, seed=0, sides=32, rows=12):
     end = at_(x); tg = (at_(x) - at_(max(0, x - .5))).normalized(); ref = Vector((.31, .77, .55)); a0 = tg.cross(ref).normalized(); b0 = tg.cross(a0)
     ca = [(math.cos(2 * math.pi * j / sides), math.sin(2 * math.pi * j / sides)) for j in range(sides)]
     for i in range(rows + 1):
-        u = x0 + (x - x0) * i / rows; q = at_(u); t = (at_(min(u + .5, len(W) - 1)) - at_(max(0, u - .5))).normalized(); a = (a0 - t * a0.dot(t)).normalized(); b = t.cross(a); rr = r * (.99 if i == 0 else 1)
+        u = x0 + (x - x0) * i / rows; q = at_(u); t = (at_(min(u + .5, len(W) - 2)) - at_(max(0, u - .5))).normalized(); a = (a0 - t * a0.dot(t)).normalized(); b = t.cross(a); rr = r * (.99 if i == 0 else 1)
         for (cs, sn) in ca:
             v = q + (a * cs + b * sn) * rr; d = (rim - v).dot(n)
             if i == rows or d < 0: v = v + tg * (d / tg.dot(n))
