@@ -105,7 +105,7 @@ def mark(orange, blue, strand, sleeve, extra_z=0):
         r = 0 if k == 0 else 2.2 * S; ph = k * math.pi / 3; pts = []
         for i in range(40):
             t = i / 39; th = ph + t * 1.5; pts.append(b + d * (1.5 * S + t * (7.6 if k else 9) * S) + (n1 * math.cos(th) + n2 * math.sin(th)) * r)
-        br.append(tube(f's{k}', pts, 1.02 * S, strand, 8))
+        br.append(tube(f's{k}', pts, 1.02 * S, strand, 8)); br.append(cap_ball(pts[-1], 1.02 * S, strand))
     parts['cable'] = br
     return parts
 
