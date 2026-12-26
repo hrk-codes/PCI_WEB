@@ -64,13 +64,19 @@ const markFrame = (s) => clamp(Math.floor((s - SWEEP_AT) * 30), 0, 47);
 
 // ------------------------------------------------------------------ type
 function shadowed(ctx, fn) { ctx.save(); ctx.shadowColor = 'rgba(0,4,10,.6)'; ctx.shadowBlur = 26 * k; ctx.shadowOffsetY = 2 * k; fn(); ctx.restore(); }
+// darkens the way less exposure would: multiplied, eased, towards the scene's own shadow colour
+const NIGHT = SCENE === 5 ? [34, 11, 3] : [4, 8, 18];
+function shade(ctx, g, amount, [x, y, w, h] = [0, 0, W, H]) {
+  for (let i = 0; i <= 12; i++) { const q = i / 12, e = q * q * q * (q * (q * 6 - 15) + 10) * amount; g.addColorStop(q, `rgb(${NIGHT.map((v) => Math.round(lerp(255, v, e ** (v < 8 ? .9 : 1)))).join(',')})`); }
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.restore();
+}
 // the exhibition film's caption: a small orange label over one big line, lower left
 function caption(ctx, s, c) {
   if (!c || s < c.t0 || s > c.t1) return;
   const a = E.outCubic(prog(s, c.t0, c.t0 + .55)) * (1 - E.inCubic(prog(s, c.t1 - .4, c.t1)));
   const x = MX, y = H - MX * 1.0, dy = (1 - E.outCubic(prog(s, c.t0, c.t0 + .7))) * 26 * k;
-  const g = ctx.createLinearGradient(0, H * .62, 0, H); g.addColorStop(0, 'rgba(2,5,10,0)'); g.addColorStop(1, `rgba(2,5,10,${.62 * a})`);
-  ctx.fillStyle = g; ctx.fillRect(0, H * .62, W, H * .38);
+  shade(ctx, ctx.createLinearGradient(0, H * .46, 0, H * .98), a * .8);
+  ctx.save(); ctx.translate(W * .17, H * .92); ctx.scale(1, .42); shade(ctx, ctx.createRadialGradient(0, 0, W * .62, 0, 0, 0), a * .7, [-W, -H * 3, W * 3, H * 5]); ctx.restore();
   ctx.save(); ctx.globalAlpha = a;
   shadowed(ctx, () => {
     M.text(ctx, c.label, x + 3 * k, y - 104 * k + dy * .6, M.font(30 * k, 500, 'UI'), LABEL, 'left', 30 * k * .16);
@@ -111,6 +117,9 @@ function plate(ctx, c, s) {
   const n = c.n / 60, q = clamp((s - c.t) / (c.t1 - c.t)); let z = c.zoom ? lerp(c.zoom[0], c.zoom[1], q) : 1;
   if (c.hold && s - c.t > n) z += (s - c.t - n) * c.hold;                 // past the last 3D frame: a barely moving push
   ctx.save(); M.zoomAbout(ctx, z, W * (c.fx ?? .5), H * (c.fy ?? .5)); ctx.drawImage(S.imgs.main.bm, 0, 0, W, H); ctx.restore();
+  if (!c.zoom) return;                                                    // footage only: edges fall away, the chapter bar keeps its ground
+  shade(ctx, ctx.createRadialGradient(W * .5, H * .5, H * .5, W * .5, H * .5, H * 1.12), .7);
+  shade(ctx, ctx.createLinearGradient(0, H * .24, 0, H * .02), .92);
 }
 function markImg(ctx, cx, base, w, alpha = 1, edge = null) {
   // landmark frames are 1400x940; the mark's foot sits at 82% of the height
