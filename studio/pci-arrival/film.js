@@ -68,11 +68,12 @@ async function prepare(t) {
   if (t < LEAD) { await grab('main', `assets/clips/lead/${pad(clamp(Math.floor(t * 60 + 1e-4), 0, 89))}.jpg`); return; }
   const s = t - LEAD, c = cutAt(s);
   await grab('main', `assets/clips/${c.clip}/${pad(frameOf(c, s))}.jpg`);
-  if (SCENE === 2 || SCENE === 4) await grab('mark', `assets/clips/landmark/${pad(markFrame(s))}.png`);
+  if (SCENE === 2) await grab('mark', `assets/clips/landmark/${pad(markFrame(s))}.png`);
+  if (SCENE === 4 && s >= 5) await grab('mark', `assets/clips/hot/${pad(Math.round(135 + 163 * (1 - (1 - prog(s, 5, END)) ** 1.9)))}.jpg`);
   if (SCENE === 5 && s >= 4.4) await grab('sparks', `assets/clips/sparks/${pad(clamp(Math.floor((s - 4.4) * 60), 0, 298))}.jpg`);
 }
 // the light sweep across the finished mark (landmark frames 3-45)
-const SWEEP_AT = { 2: 4.6, 4: 6.0 }[SCENE] ?? 0;
+const SWEEP_AT = 4.6;
 const markFrame = (s) => clamp(Math.floor((s - SWEEP_AT) * 30), 0, 47);
 
 // ------------------------------------------------------------------ type
@@ -182,8 +183,14 @@ function draw(ctx, u, t) {
   if (SCENE === 5 && s >= 4.4) {                                          // real sparks fall across the hot metal and die with it
     ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .9 * (1 - E.inOutSine(prog(s, 6.2, 8.6))); if (S.imgs.sparks) ctx.drawImage(S.imgs.sparks.bm, 0, 0, W, H); ctx.restore();
   }
-  if (SCENE === 4) {                                                     // the mark beside the conductor it was inside
-    const a = E.outCubic(prog(s, 5.0, 5.9)); if (a > 0) markImg(ctx, W * .735 + (1 - a) * 40 * k, H * .665, 860 * k, a);
+  if (SCENE === 4 && s >= 5) {                                           // the mark beside the conductor it was inside, last of its heat fading
+    const a = E.outCubic(prog(s, 5.0, 6.0)), z = .585 * k, o = (S.buf ??= new OffscreenCanvas(W, H)), c = o.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
+    const X = 190, Y = 0, CW = 1570, CH = 920, g0 = lerp(.965, .905, prog(s, 5, 6.2)), soft = (g, q0, q1, w0, w1) => { for (let i = 0; i <= 8; i++) { const e = E.inOutSine(i / 8); g.addColorStop(q0 + (q1 - q0) * i / 8, `rgba(0,0,0,${lerp(w0, w1, e)})`); } };
+    c.filter = 'contrast(1.07) brightness(1.22)'; c.drawImage(S.imgs.mark.bm, X, Y, CW, CH, 0, 0, CW * z, CH * z); c.filter = 'none';   // its studio's faint air clips to black, so no plate shows on a bright screen
+    c.globalCompositeOperation = 'destination-in';
+    let m = c.createLinearGradient(0, 0, 0, CH * z); soft(m, 0, .13, 0, 1); soft(m, g0, g0 + .035, 1, 0); c.fillStyle = m; c.fillRect(0, 0, W, H);
+    m = c.createLinearGradient(0, 0, CW * z, 0); soft(m, 0, .115, 0, 1); soft(m, .90, 1, 1, 0); c.fillStyle = m; c.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = a; ctx.drawImage(o, 0, 0, CW * z, CH * z, W * .735 - (972 - X) * z + (1 - a) * 40 * k, H * .665 - (830 - Y) * z, CW * z, CH * z); ctx.restore();
   }
   if (SCENE === 1) jump(ctx, s);
   for (const [at, amp, col] of FLASH) { const q = prog(s, at, at + .42); if (s >= at && q < 1) { ctx.fillStyle = `rgba(${col},${amp * (1 - E.outCubic(q))})`; ctx.fillRect(0, 0, W, H); } }
