@@ -18,10 +18,15 @@ scene. `?scene=1..5` picks one; nothing here is in the exhibition film yet.
     v/bin/python blender/mark_metal.py out=/tmp/arr/mark          # 3
     v/bin/python blender/strike.py out=/tmp/arr/strike                   # 1
     v/bin/python blender/hero.py kind=storm|hot|landmark out=/tmp/arr/…  # 1, 5, 2 and 4
-    v/bin/python blender/inside.py out=/tmp/arr/inside_a scale=.6 b=3.4  # 4, inside (all motion, no fine detail)
-    v/bin/python blender/inside.py out=/tmp/arr/inside_b a=3.4 b=7       # 4, outside
+    v/bin/python blender/inside.py out=/tmp/arr/inside_a scale=.6 b=3.1  # 4, inside (all motion, no fine detail)
+    v/bin/python blender/inside.py out=/tmp/arr/inside_b a=3.1 b=7       # 4, outside
+    # the fast moments get true 60 fps frames: mid=1 renders only the frames between the 30 fps ones, into <name>_60
+    … strike.py out=/tmp/arr/strike_60 mid=1 a=.4 b=2.4;  … mark_metal.py out=/tmp/arr/mark_60 mid=1 b=3.75
+    … inside.py out=/tmp/arr/inside_a_60 mid=1 scale=.6 b=3.1;  … inside.py out=/tmp/arr/inside_b_60 mid=1 a=3.1 b=4.7
     tools/clips.sh storm_a storm_b fire_a fire_b fire_c sparks city mark strike storm hot landmark inside
     MOTION_REEL_SKILL=<skill> uv run audio/score.py
     RENDER_QUERY=scene=2 node ../tools/render.mjs --film pci-arrival --video-only
+    tools/mux.sh 2 out/pci-arrival/video_16x9.mp4 sunrise-over-bengal
 
-3D is rendered at 30 fps and interpolated to 60. `scale=2` on the Blender scripts gives the 4K frames once one is picked.
+3D is rendered at 30 fps; `tools/flow60.py` makes the other frames from optical flow wherever none was rendered. Wire ends are
+real cuts (`saw`, `saw_end` in blender/common.py), so they hold up in close-up. `scale=2` on the Blender scripts gives the 4K frames once one is picked.
