@@ -166,8 +166,8 @@ def run(s, name, state, seconds, fps=30):
     """Render every frame state(t) -> sets the scene. args: out=dir scale=.25 spp=12 a=0 b=999 step=1. Skips frames that exist."""
     import time
     A = args(); sc = float(A.get('scale', 1)); out = A.get('out', '/tmp/arr/' + name); os.makedirs(out, exist_ok=True)
-    s.render.resolution_percentage = int(100 * sc); c = s.cycles; c.samples = int(A.get('spp', 12)); c.use_adaptive_sampling = False
-    c.denoising_quality = A.get('dq', 'FAST'); c.denoising_prefilter = 'FAST'
+    s.render.resolution_percentage = int(100 * sc); c = s.cycles; c.samples = int(A.get('spp', 6)); c.use_adaptive_sampling = False
+    c.denoising_quality = A.get('dq', 'FAST'); c.denoising_prefilter = 'ACCURATE'         # keeps the drawn-wire grain at very few samples
     a = float(A.get('a', 0)); b = min(float(A.get('b', 999)), seconds); n0, n1 = round(a * fps), round(b * fps); t0 = time.time(); k = 0
     for f in range(n0, n1, int(A.get('step', 1))):
         p = f'{out}/{f:04d}.png'
