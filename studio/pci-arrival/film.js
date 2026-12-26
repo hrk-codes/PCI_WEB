@@ -145,7 +145,7 @@ function landmark(ctx, s) {
   // the mark climbs out of the haze behind the city
   const mw = 1010 * k * z / 1.06, rise = (1 - up) * 640 * k;
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, YH + 26 * k); ctx.clip();
-  if (up > 0) markImg(ctx, cx, YH + 10 * k + rise, mw, 1, 'rgba(74,34,4,.62)');
+  if (up > 0) markImg(ctx, cx, YH + 10 * k + rise, mw, .94, 'rgba(74,34,4,.34)');
   // air between us and it: warm at the foot, clear at the top
   const air = ctx.createLinearGradient(0, YH - 420 * k, 0, YH + 20 * k); air.addColorStop(0, 'rgba(236,178,104,0)'); air.addColorStop(.72, 'rgba(236,176,100,.07)'); air.addColorStop(1, 'rgba(232,168,92,.46)');
   ctx.fillStyle = air; ctx.fillRect(0, 0, W, YH + 26 * k); ctx.restore();

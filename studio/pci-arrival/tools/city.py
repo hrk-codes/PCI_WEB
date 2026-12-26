@@ -7,7 +7,8 @@ import cv2, json, numpy as np, subprocess, os, shutil
 w, h = 1920, 1080; T = json.load(open('assets/track_city.json')); N = 256
 os.makedirs('assets/clips/city', exist_ok=True)
 rd = subprocess.Popen(['ffmpeg','-v','error','-ss','2','-i','assets/raw/34456655.mp4','-frames:v',str(N),'-vf',f'scale={w}:{h}:flags=lanczos','-f','rawvideo','-pix_fmt','bgr24','-'], stdout=subprocess.PIPE)
-wr = subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{w}x620','-r','24','-i','-','-vf','minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:vsbmc=1','-q:v','2','-start_number','0','assets/clips/city/%04d.jpg'], stdin=subprocess.PIPE)
+import sys; sys.path.insert(0, 'tools'); from flow60 import Retime
+wr = Retime('assets/clips/city', 24)
 yy = np.arange(620, dtype=np.float32)[:, None]
 far = np.clip(1 - (yy - 60) / 300, 0, 1) ** 1.6                      # distance haze: 1 at the horizon, 0 near the camera
 HAZE = np.float32([84, 146, 226]) / 255                              # dawn light in the haze (BGR)
@@ -22,5 +23,5 @@ for i in range(N):
     x *= 1 + (np.float32([1.10, .92, .86]) - 1) * (1 - np.clip(l * 1.6, 0, 1))        # cool shadows
     x *= 1 + (np.float32([.72, .96, 1.20]) - 1) * np.clip(l * 1.5 - .4, 0, 1)         # warm lights
     x = x * (1 - .62 * far[..., None]) + HAZE * .62 * far[..., None] * (.55 + .45 * l) * 1.0
-    wr.stdin.write((np.clip(x, 0, 1) * 255 + .5).astype(np.uint8).tobytes())
-wr.stdin.close(); wr.wait(); print('city', len(os.listdir('assets/clips/city')))
+    wr.add((np.clip(x, 0, 1) * 255 + .5).astype(np.uint8))
+print('city', wr.end())
