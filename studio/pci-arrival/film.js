@@ -176,7 +176,7 @@ function draw(ctx, u, t) {
   caption(ctx, s, LINES);
   if (SCENE === 4) title(ctx, s, { x: W * .735, y: H * .80, size: 27 });
   else if (SCENE === 2) title(ctx, s, { x: W / 2, y: H - 74 * k, size: 40 });
-  else title(ctx, s, { x: W / 2, y: H - 58 * k, size: 34 });
+  else { shade(ctx, ctx.createLinearGradient(0, H * .84, 0, H * .97), .88 * E.outCubic(prog(s, TITLE_AT - .2, TITLE_AT + .6))); title(ctx, s, { x: W / 2, y: H - 58 * k, size: 34 }); }
   hostBar(ctx, lerp(.625, 1, s / END));
   // out: the last half second dips, only because this is a stand-alone sample
   const f = E.inCubic(prog(t, DUR - .35, DUR)); if (f > 0) { ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
