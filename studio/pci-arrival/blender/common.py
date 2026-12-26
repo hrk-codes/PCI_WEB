@@ -75,6 +75,60 @@ def sawn(p, r, mat, axis='X', depth=.56):
     bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=r, depth=depth, location=Vector(p) - Vector(e), rotation=rot); o = bpy.context.object
     m = o.modifiers.new('b', 'BEVEL'); m.width = .09 * r; m.segments = 3; m.limit_method = 'ANGLE'; bpy.ops.object.shade_smooth_by_angle(angle=.6); o.data.materials.append(mat); return o
 
+def saw(o, normal, mat, r, chamfer=.10):
+    """Cuts a merged conductor clean through at the origin, as a saw would: everything on the `normal` side goes, each wire gets
+    its true (slightly oval) face with a fine chamfer, and the saw's grain runs straight across the whole bundle."""
+    import bmesh
+    n = Vector(normal); o.data.materials.append(mat); mi = len(o.data.materials) - 1; bm = bmesh.new(); bm.from_mesh(o.data)
+    res = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-6, plane_co=(0, 0, 0), plane_no=n, clear_outer=True)
+    # tiny leftover edges go, wire by wire (welding by distance would join wires that touch)
+    bmesh.ops.collapse(bm, edges=[e for e in res['geom_cut'] if isinstance(e, bmesh.types.BMEdge) and e.calc_length() < .03 * r])
+    rim = [e for e in bm.edges if e.is_boundary and all(abs(v.co.dot(n)) < 1e-4 for v in e.verts)]; caps = bmesh.ops.edgeloop_fill(bm, edges=rim)['faces']
+    rnd = __import__('random').Random(7); c = chamfer * r; big = [f for f in caps if f.calc_area() > r * r]
+    for f in caps: f.material_index = mi
+    for th, dp in ((.3 * c, .7 * c), (.7 * c, .3 * c)):                      # a rounded edge in two steps
+        for f in bmesh.ops.inset_individual(bm, faces=big, thickness=th, depth=dp, use_even_offset=False)['faces']: f.material_index = mi
+    for f in big:                                                            # no two wires are cut at quite the same angle
+        m = f.calc_center_median(); tilt = Vector([rnd.uniform(-.03, .03) for _ in range(3)])
+        for v in f.verts: v.co += n * (v.co - m).dot(tilt)
+    bm.normal_update()
+    caps_ = set(big); uv = bm.loops.layers.uv.active or bm.loops.layers.uv.new('UVMap'); u = n.orthogonal().normalized(); v = n.cross(u)
+    for f in bm.faces:
+        if f.material_index != mi: continue
+        flat = f in caps_; f.smooth = not flat
+        for l in f.loops:
+            l[uv].uv = (l.vert.co.dot(u) / r * .25, l.vert.co.dot(v) / r * .25)
+            if flat: l.edge.smooth = False
+    bm.to_mesh(o.data); bm.free(); return o
+
+def saw_end(o, W, x, x0, p0, n, r, seed=0, sides=32, rows=12):
+    """Rebuilds the mesh of `o` as the last piece of a wire that follows the points W, from index x0 to x, sawn off by the plane
+    (p0, n): the same oval face and rounded edge as saw(), for a cable that is still growing. Material 0 is the wire, 1 the cut."""
+    at_ = lambda u: W[min(int(u), len(W) - 2)].lerp(W[min(int(u), len(W) - 2) + 1], u - min(int(u), len(W) - 2))
+    c = .10 * r; V = []; F = []; UV = []; M = []; rim = p0 - n * c; tilt = Vector([__import__('random').Random(seed * 7 + k).uniform(-.03, .03) for k in range(3)])
+    end = at_(x); tg = (at_(x) - at_(max(0, x - .5))).normalized(); ref = Vector((.31, .77, .55)); a0 = tg.cross(ref).normalized(); b0 = tg.cross(a0)
+    ca = [(math.cos(2 * math.pi * j / sides), math.sin(2 * math.pi * j / sides)) for j in range(sides)]
+    for i in range(rows + 1):
+        u = x0 + (x - x0) * i / rows; q = at_(u); t = (at_(min(u + .5, len(W) - 1)) - at_(max(0, u - .5))).normalized(); a = (a0 - t * a0.dot(t)).normalized(); b = t.cross(a); rr = r * (.99 if i == 0 else 1)
+        for (cs, sn) in ca:
+            v = q + (a * cs + b * sn) * rr; d = (rim - v).dot(n)
+            if i == rows or d < 0: v = v + tg * (d / tg.dot(n))
+            V.append(v)
+    last = V[-sides:]; m = sum(last, Vector()) / sides
+    for k, h in ((.3 * c, .7 * c), (c, c)): V += [m + (v - m) * (1 - k / max(1e-9, (v - m).length)) + n * (h + (v - m).dot(tilt) * (h >= c)) for v in last]
+    V += V[-sides:]                                # the face has its own points, so it stays flat against the rounded edge
+    for i in range(rows + 2):
+        for j in range(sides): k = (j + 1) % sides; F.append((i * sides + j, i * sides + k, (i + 1) * sides + k, (i + 1) * sides + j)); M.append(int(i >= rows))
+    nn = len(V); F.append(tuple(range(nn - sides, nn))); M.append(1); me = bpy.data.meshes.new('end'); me.from_pydata(V, [], F)
+    for m_ in o.data.materials: me.materials.append(m_)
+    me.polygons.foreach_set('material_index', M); me.polygons.foreach_set('use_smooth', [True] * (len(F) - 1) + [False])
+    uv = me.uv_layers.new(name='UVMap'); g1 = n.orthogonal().normalized(); g2 = n.cross(g1)
+    for f in me.polygons:
+        for l in f.loop_indices:
+            vi = me.loops[l].vertex_index; v = me.vertices[vi].co
+            uv.data[l].uv = ((v - p0).dot(g1) / r * .25, (v - p0).dot(g2) / r * .25) if M[f.index] else ((vi // sides) * .002, (vi % sides) / sides)
+    me.update(); old = o.data; o.data = me; bpy.data.meshes.remove(old)
+
 def merge(objs, name='merged'):
     """Joins static objects into one mesh. Long wires laid round each other overlap completely as separate objects, so every
     ray has to test all of them; as one mesh they share one search tree."""

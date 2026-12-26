@@ -7,25 +7,29 @@ orange = metal('o', ORANGE, .22, bump=.12, coat=.4); blue = metal('b', BLUE, .22
 alu = metal('alu', (.80, .82, .85, 1), .16, bump=.08); sl = metal('sl', (.02, .02, .022, 1), .5)
 cut = metal('cut', (.74, .76, .80, 1), .26, bump=.05, scale=30)
 
+def pts_of(o): return [Vector(p.co[:3]) for p in o.data.splines[0].points]
 def cable(name, pts, r, mat, turns):
     P = [Vector(p) for p in resample([L(p) for p in pts], .05)]
     sheath = tube(name, P, r * S, mat, 16); caps = [cap_ball((0, 0, 0), r * S, mat) for _ in range(2)]
     R = r * S * .90; w = R / 3
     wires = strands(name + 'w', P, 2 * w * .98, w, 6, turns, alu, 6) + [tube(name + 'c', P, w, alu, 6)]
-    tips = [sawn((0, 0, 0), w, cut, depth=w * 1.3) for _ in wires]
-    return dict(P=P, sheath=sheath, caps=caps, wires=wires, tips=tips, n=len(P))
+    tips = []
+    for k in range(7):
+        me = bpy.data.meshes.new('end'); me.materials.append(alu); me.materials.append(cut); o = bpy.data.objects.new(f'{name}e{k}', me); s.collection.objects.link(o); tips.append(o)
+    return dict(W=[pts_of(x) for x in wires], w=w, P=P, sheath=sheath, caps=caps, wires=wires, tips=tips, n=len(P))
 p = cable('P', P_PTS, 6, orange, 7); cc = cable('C', C_PTS, 6.7, blue, 5); ii = cable('I', I_PTS, 6.8, blue, 2.2)
 def along(P, q): x = clamp(q) * (len(P) - 1); i = min(int(x), len(P) - 2); return P[i].lerp(P[i + 1], x - i)
 def at(cb, q): return along(cb['P'], q)
-def pts_of(o): return [Vector(p.co[:3]) for p in o.data.splines[0].points]
 def show(o, v): o.hide_render = not v
 def grow(cb, q, lead):
     """q: how far the sheath has closed; the bare wires run `lead` ahead of it."""
     live = q + lead > .002; w = clamp(q + lead)
     cb['sheath'].data.bevel_factor_end = max(.0005, clamp(q)); show(cb['sheath'], q > .002)
-    for x in cb['wires']: x.data.bevel_factor_end = max(.0005, w); show(x, live and q < 1)
-    face_ = (at(cb, w + .004) - at(cb, w - .004)).to_track_quat('Z', 'Y').to_euler()      # the saw cut is square to the cable
-    for x, b_ in zip(cb['wires'], cb['tips']): b_.location = along(pts_of(x), max(.0005, w)); b_.rotation_euler = face_; show(b_, live and q < 1)
+    n = len(cb['P']) - 1; x1 = max(.02 * n, w * n); x0 = max(0, x1 - 4 * cb['w'] / .05); on = live and q < 1
+    p0 = at(cb, x1 / n); face = (at(cb, x1 / n) - at(cb, (x1 - 1) / n)).normalized()
+    for k, (x, e) in enumerate(zip(cb['wires'], cb['tips'])):               # the saw cut is square to the cable
+        x.data.bevel_factor_end = max(.0005, x0 / n); show(x, on); show(e, on)
+        if on: saw_end(e, cb['W'][k], x1, x0, p0, face, cb['w'], k)
     cb['caps'][0].location = cb['P'][0]; cb['caps'][1].location = at(cb, q); show(cb['caps'][0], q > .002); show(cb['caps'][1], q >= 1)
 # the cut cable end that branches off the stem
 a, b = L(BR_A), L(BR_B); d = (b - a).normalized(); st = metal('st', (.84, .86, .89, 1), .15, bump=.08)

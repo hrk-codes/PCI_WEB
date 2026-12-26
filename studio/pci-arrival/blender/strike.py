@@ -7,10 +7,11 @@ LEN = 46                                           # along +X, its cut end at x 
 def lay(n, R, r, turns, end):
     for k in range(n):
         ph = 2 * math.pi * k / n; m = 420
-        pts = [Vector((end - LEN * i / m, R * math.cos(ph + turns * 2 * math.pi * i / m), R * math.sin(ph + turns * 2 * math.pi * i / m))) for i in range(m + 1)]
-        tube(f'w{R:.1f}_{k}', pts, r, alu, 7, caps=True); sawn(pts[0], r, cut)
-tube('core', [Vector((-i, 0, 0)) for i in range(40)], .5, alu, 10); sawn((0, 0, 0), .5, cut); lay(6, 1.0, .498, 3.4, 0); lay(12, 1.98, .508, -2.6, 0); lay(18, 2.96, .512, 2.1, 0)
-merge([o for o in s.objects if o.type in ('CURVE', 'MESH')], 'conductor')
+        pts = [Vector((end - LEN * i / m, R * math.cos(ph + turns * 2 * math.pi * i / m), R * math.sin(ph + turns * 2 * math.pi * i / m))) for i in range(-16, m + 1)]
+        tube(f'w{R:.1f}_{k}', pts, r, alu, 14, caps=False)
+# 1 + 6 + 12 + 18 wires at a real lay (about 24 degrees outside), each as thick as that angle leaves room for
+TW = 1.12; tube('core', [Vector((2 - i, 0, 0)) for i in range(42)], .5, alu, 12, caps=False); lay(6, 1.0, .488, 1.6, 0); lay(12, 1.98, .492, -1.4, 0); lay(18, 2.94, .478, TW, 0)
+saw(merge([o for o in s.objects if o.type in ('CURVE', 'MESH')], 'conductor'), (1, 0, 0), cut, .5)
 # the current: bright threads in the grooves, with lights riding on the front
 th = []
 def thread_mat(k):
@@ -22,9 +23,9 @@ def thread_mat(k):
     em = N('ShaderNodeEmission'); out = N('ShaderNodeOutputMaterial'); ln(mr.outputs[0], cr.inputs[0]); ln(mr.outputs[0], pw.inputs[0]); ln(pw.outputs[0], ma.inputs[0]); ln(cr.outputs[0], em.inputs[0]); ln(ma.outputs[0], em.inputs[1]); ln(em.outputs[0], out.inputs[0])
     m.cycles.emission_sampling = 'NONE'; return m, mr       # the point lights do the lighting; the threads are only seen
 for k in range(18):
-    ph = 2 * math.pi * (k + .5) / 18; m = 420; R = 3.30
-    pts = [Vector((-LEN + LEN * i / m, R * math.cos(ph + 2.1 * 2 * math.pi * (1 - i / m)), R * math.sin(ph + 2.1 * 2 * math.pi * (1 - i / m)))) for i in range(m + 1)]
-    mt, mr = thread_mat(k); th.append((tube(f'h{k}', pts, .030, mt, 4), mr, (k * 7 % 18) / 18))
+    ph = 2 * math.pi * (k + .5) / 18; m = 420; R = 3.29
+    pts = [Vector((-LEN + LEN * i / m, R * math.cos(ph + TW * 2 * math.pi * (1 - i / m)), R * math.sin(ph + TW * 2 * math.pi * (1 - i / m)))) for i in range(m + 1)]
+    mt, mr = thread_mat(k); th.append((tube(f'h{k}', pts, .026, mt, 4), mr, (k * 7 % 18) / 18))
 ring = []
 for k in range(3):
     a = 2 * math.pi * k / 3 + .4; l = bpy.data.lights.new(f'r{k}', 'POINT'); l.color = (1, .40, .08); l.shadow_soft_size = .3; o = bpy.data.objects.new(f'r{k}', l); s.collection.objects.link(o); ring.append((o, a))
