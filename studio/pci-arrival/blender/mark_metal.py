@@ -5,14 +5,14 @@ from common import *
 s = reset(); c = s.cycles; c.max_bounces = 3; c.glossy_bounces = 3
 orange = metal('o', ORANGE, .22, bump=.12, coat=.4); blue = metal('b', BLUE, .22, bump=.12, coat=.4)
 alu = metal('alu', (.80, .82, .85, 1), .16, bump=.08); sl = metal('sl', (.02, .02, .022, 1), .5)
-tip = metal('tip', (.80, .82, .85, 1), .24)
+cut = metal('cut', (.74, .76, .80, 1), .26, bump=.05, scale=30)
 
 def cable(name, pts, r, mat, turns):
     P = [Vector(p) for p in resample([L(p) for p in pts], .05)]
     sheath = tube(name, P, r * S, mat, 16); caps = [cap_ball((0, 0, 0), r * S, mat) for _ in range(2)]
     R = r * S * .90; w = R / 3
     wires = strands(name + 'w', P, 2 * w * .98, w, 6, turns, alu, 6) + [tube(name + 'c', P, w, alu, 6)]
-    tips = [cap_ball((0, 0, 0), w, tip) for _ in wires]
+    tips = [sawn((0, 0, 0), w, cut, depth=w * 1.3) for _ in wires]
     return dict(P=P, sheath=sheath, caps=caps, wires=wires, tips=tips, n=len(P))
 p = cable('P', P_PTS, 6, orange, 7); cc = cable('C', C_PTS, 6.7, blue, 5); ii = cable('I', I_PTS, 6.8, blue, 2.2)
 def along(P, q): x = clamp(q) * (len(P) - 1); i = min(int(x), len(P) - 2); return P[i].lerp(P[i + 1], x - i)
@@ -24,13 +24,14 @@ def grow(cb, q, lead):
     live = q + lead > .002; w = clamp(q + lead)
     cb['sheath'].data.bevel_factor_end = max(.0005, clamp(q)); show(cb['sheath'], q > .002)
     for x in cb['wires']: x.data.bevel_factor_end = max(.0005, w); show(x, live and q < 1)
-    for x, b_ in zip(cb['wires'], cb['tips']): b_.location = along(pts_of(x), max(.0005, w)); show(b_, live and q < 1)
+    face_ = (at(cb, w + .004) - at(cb, w - .004)).to_track_quat('Z', 'Y').to_euler()      # the saw cut is square to the cable
+    for x, b_ in zip(cb['wires'], cb['tips']): b_.location = along(pts_of(x), max(.0005, w)); b_.rotation_euler = face_; show(b_, live and q < 1)
     cb['caps'][0].location = cb['P'][0]; cb['caps'][1].location = at(cb, q); show(cb['caps'][0], q > .002); show(cb['caps'][1], q >= 1)
 # the cut cable end that branches off the stem
 a, b = L(BR_A), L(BR_B); d = (b - a).normalized(); st = metal('st', (.84, .86, .89, 1), .15, bump=.08)
 branch = tube('br', [a.lerp(b, i / 20) for i in range(21)], 4.95 * S, orange, 16); ins = tube('ins', [b - d * .02, b + d * 1.9 * S], 3.55 * S, sl, 14)
 bw = strands('bw', [b + d * (1.2 * S + i / 30 * 9 * S) for i in range(31)], 2.1 * S, 1.02 * S, 6, .3, st, 8) + [tube('bc', [b, b + d * 10.4 * S], 1.02 * S, st, 8)]
-bt = [cap_ball((0, 0, 0), 1.02 * S, tip) for _ in bw]
+tip = metal('tip', (.80, .82, .85, 1), .24); bt = [cap_ball((0, 0, 0), 1.02 * S, tip) for _ in bw]
 
 fl = metal('fl', (.018, .020, .024, 1), .13); bpy.ops.mesh.primitive_plane_add(size=120, location=(0, 0, L((0, 99.6)).z)); floor = bpy.context.object; floor.data.materials.append(fl)
 # the coloured rim lights must not show up as blobs in the polished floor

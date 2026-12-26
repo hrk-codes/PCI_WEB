@@ -73,7 +73,7 @@ def sawn(p, r, mat, axis='X', depth=.56):
     """A wire's flat cut face, square to the conductor: a short stub that hides the tilted end of the helix."""
     e = {'X': (.02, 0, 0), 'Y': (0, -.02, 0)}[axis]; rot = {'X': (0, math.pi / 2, 0), 'Y': (math.pi / 2, 0, 0)}[axis]
     bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=r, depth=depth, location=Vector(p) - Vector(e), rotation=rot); o = bpy.context.object
-    m = o.modifiers.new('b', 'BEVEL'); m.width = .045; m.segments = 3; m.limit_method = 'ANGLE'; bpy.ops.object.shade_smooth_by_angle(angle=.6); o.data.materials.append(mat); return o
+    m = o.modifiers.new('b', 'BEVEL'); m.width = .09 * r; m.segments = 3; m.limit_method = 'ANGLE'; bpy.ops.object.shade_smooth_by_angle(angle=.6); o.data.materials.append(mat); return o
 
 def merge(objs, name='merged'):
     """Joins static objects into one mesh. Long wires laid round each other overlap completely as separate objects, so every
