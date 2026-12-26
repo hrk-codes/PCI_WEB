@@ -4,16 +4,13 @@ from common import *
 s = reset(); c = s.cycles; c.max_bounces = 3; c.glossy_bounces = 3
 alu = metal('alu', (.82, .84, .88, 1), .17, bump=.1); cut = metal('cut', (.7, .72, .76, 1), .26, bump=.05, scale=30)
 LEN = 46                                           # along +X, its cut end at x = 0 and the body running back to x = -LEN
-def sawn(p, r):
-    """A wire's flat cut face, square to the conductor: a short stub that hides the tilted end of the helix."""
-    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=r, depth=.56, location=(p[0] - .02, p[1], p[2]), rotation=(0, math.pi / 2, 0)); o = bpy.context.object
-    m = o.modifiers.new('b', 'BEVEL'); m.width = .045; m.segments = 3; m.limit_method = 'ANGLE'; bpy.ops.object.shade_smooth_by_angle(angle=.6); o.data.materials.append(cut)
 def lay(n, R, r, turns, end):
     for k in range(n):
         ph = 2 * math.pi * k / n; m = 420
         pts = [Vector((end - LEN * i / m, R * math.cos(ph + turns * 2 * math.pi * i / m), R * math.sin(ph + turns * 2 * math.pi * i / m))) for i in range(m + 1)]
-        tube(f'w{R:.1f}_{k}', pts, r, alu, 7, caps=True); sawn(pts[0], r)
-tube('core', [Vector((-i, 0, 0)) for i in range(40)], .5, alu, 10); sawn((0, 0, 0), .5); lay(6, 1.0, .498, 3.4, 0); lay(12, 1.98, .508, -2.6, 0); lay(18, 2.96, .512, 2.1, 0)
+        tube(f'w{R:.1f}_{k}', pts, r, alu, 7, caps=True); sawn(pts[0], r, cut)
+tube('core', [Vector((-i, 0, 0)) for i in range(40)], .5, alu, 10); sawn((0, 0, 0), .5, cut); lay(6, 1.0, .498, 3.4, 0); lay(12, 1.98, .508, -2.6, 0); lay(18, 2.96, .512, 2.1, 0)
+merge([o for o in s.objects if o.type in ('CURVE', 'MESH')], 'conductor')
 # the current: bright threads in the grooves, with lights riding on the front
 th = []
 def thread_mat(k):
@@ -23,7 +20,7 @@ def thread_mat(k):
     cr = N('ShaderNodeValToRGB'); e = cr.color_ramp.elements; e[0].position = 0; e[0].color = (1, .13, .004, 1); e[1].position = 1; e[1].color = (1, .74, .42, 1); q = e.new(.72); q.color = (1, .27, .03, 1)
     pw = N('ShaderNodeMath'); pw.operation = 'POWER'; pw.inputs[1].default_value = 3.2; ma = N('ShaderNodeMath'); ma.operation = 'MULTIPLY_ADD'; ma.inputs[1].default_value = 34; ma.inputs[2].default_value = 2.2
     em = N('ShaderNodeEmission'); out = N('ShaderNodeOutputMaterial'); ln(mr.outputs[0], cr.inputs[0]); ln(mr.outputs[0], pw.inputs[0]); ln(pw.outputs[0], ma.inputs[0]); ln(cr.outputs[0], em.inputs[0]); ln(ma.outputs[0], em.inputs[1]); ln(em.outputs[0], out.inputs[0])
-    return m, mr
+    m.cycles.emission_sampling = 'NONE'; return m, mr       # the point lights do the lighting; the threads are only seen
 for k in range(18):
     ph = 2 * math.pi * (k + .5) / 18; m = 420; R = 3.30
     pts = [Vector((-LEN + LEN * i / m, R * math.cos(ph + 2.1 * 2 * math.pi * (1 - i / m)), R * math.sin(ph + 2.1 * 2 * math.pi * (1 - i / m)))) for i in range(m + 1)]

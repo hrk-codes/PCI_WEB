@@ -14,7 +14,7 @@ scene. `?scene=1..5` picks one; nothing here is in the exhibition film yet.
 
 ## Making it
 
-    python3.13 -m venv v && v/bin/pip install bpy        # Blender as a module, Cycles on the CPU (7-15 s a frame at 1080p)
+    python3.13 -m venv v && v/bin/pip install bpy        # Blender as a module, Cycles on the CPU (5-10 s a frame at 1080p)
     v/bin/python blender/mark_metal.py out=/tmp/arr/mark spp=14          # 3
     v/bin/python blender/strike.py out=/tmp/arr/strike                   # 1
     v/bin/python blender/hero.py kind=storm|hot|landmark out=/tmp/arr/…  # 1, 5, 2 and 4

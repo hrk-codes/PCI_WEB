@@ -5,18 +5,16 @@ from common import *
 s = reset(); c = s.cycles; c.max_bounces = 2; c.glossy_bounces = 2
 alu = metal('alu', (.80, .82, .86, 1), .11, bump=.06); cut = metal('cut', (.70, .72, .76, 1), .26, bump=.05, scale=30)
 LEN = 60                                           # the conductor runs along +Y; its cut face is at y = 0
-def face(p, r, n_):
-    bpy.ops.mesh.primitive_circle_add(vertices=48, radius=r, fill_type='NGON', location=p); o = bpy.context.object
-    o.rotation_euler = n_.to_track_quat('Z', 'Y').to_euler(); o.data.materials.append(cut); return o
 def lay(n, R, r, turns, res=7):
     for k in range(n):
         ph = 2 * math.pi * k / n; m = 260
         pts = [Vector((R * math.cos(ph + turns * 2 * math.pi * i / m), LEN * i / m, R * math.sin(ph + turns * 2 * math.pi * i / m))) for i in range(m + 1)]
-        tube(f'w{R:.1f}_{k}', pts, r, alu, res, caps=False); face(pts[0], r, Vector((0, -1, 0)))
+        tube(f'w{R:.1f}_{k}', pts, r, alu, res, caps=False); sawn(pts[0], r, cut, 'Y')
 # 6 + 12 + 18 wires. The core is left out while the camera flies where it would be; it slides home once we are out.
 R1, R2, R3 = 1.0, 1.98, 2.96
 lay(6, R1, .498, 2.6); lay(12, R2, .508, -2.0); lay(18, R3, .512, 1.6)
-core = tube('core', [Vector((0, i * 1.5, 0)) for i in range(41)], .5, alu, 12, caps=False); cface = face((0, 0, 0), .5, Vector((0, -1, 0)))
+merge([o for o in s.objects if o.type in ('CURVE', 'MESH')], 'conductor')
+core = tube('core', [Vector((0, i * 1.5, 0)) for i in range(41)], .5, alu, 12, caps=False); cface = sawn((0, 0, 0), .5, cut, 'Y')
 # current: thin streaks of light in the grooves between the wires, and small lights travelling with them
 hot = emitter('hot', (1, .26, .015, 1), 5); white = emitter('white', (1, .62, .30, 1), 9)
 streaks = []
@@ -56,7 +54,7 @@ def state(t):
         f = (ph * 1.0 + t * v * .72) % 1.25; a_ = 1.12 - f; o.data.bevel_factor_start = clamp(a_ - .055); o.data.bevel_factor_end = clamp(a_ + .055); o.hide_render = a_ < -.05 or a_ > 1.05 or (o.name.startswith('so') and t < 3.4)
     for k, o in enumerate(pl):
         f = (k / 4 + t * .62) % 1; yy = mix(LEN * .9, -1, f); d = abs(yy - cam.location.y)
-        o.location = (0, yy, 0); o.data.energy = 14 * (1 if yy > .3 else 0) * smooth(prog(d, 2.0, 7.0))
+        o.location = (0, yy, 0); o.data.energy = 20 * (1 if yy > .3 else 0) * smooth(prog(d, 2.0, 7.0))
     fo.location = pos + Vector((.35, 1.2, .4)); fill.energy = 0 * (1 - smooth(prog(t, 3.0, 3.8)))
     qc = out3(prog(t, 4.3, 5.3)); out_ = t > 4.3
     core.hide_render = cface.hide_render = not out_; core.location.y = cface.location.y = mix(9, 0, qc)

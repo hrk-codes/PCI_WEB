@@ -17,7 +17,7 @@ def reset(w=1920, h=1080, spp=48, fps=30):
     c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03
     c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
     c.max_bounces = 6; c.diffuse_bounces = 2; c.glossy_bounces = 5; c.transmission_bounces = 2; c.volume_bounces = 0
-    c.sample_clamp_indirect = 6; c.sample_clamp_direct = 0; c.caustics_reflective = False; c.caustics_refractive = False
+    c.use_light_tree = False; c.sample_clamp_indirect = 6; c.sample_clamp_direct = 0; c.caustics_reflective = False; c.caustics_refractive = False
     s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = w, h, 100
     s.render.fps = fps; s.render.use_persistent_data = True
     s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.compression = 20
@@ -68,6 +68,20 @@ def camera(lens=50, fstop=None):
 def look(cam, pos, target, roll=0):
     cam.location = pos; q = (Vector(target) - Vector(pos)).to_track_quat('-Z', 'Y')
     cam.rotation_euler = (q.to_matrix() @ Matrix.Rotation(roll, 3, 'Z')).to_euler()
+
+def sawn(p, r, mat, axis='X', depth=.56):
+    """A wire's flat cut face, square to the conductor: a short stub that hides the tilted end of the helix."""
+    e = {'X': (.02, 0, 0), 'Y': (0, -.02, 0)}[axis]; rot = {'X': (0, math.pi / 2, 0), 'Y': (math.pi / 2, 0, 0)}[axis]
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=r, depth=depth, location=Vector(p) - Vector(e), rotation=rot); o = bpy.context.object
+    m = o.modifiers.new('b', 'BEVEL'); m.width = .045; m.segments = 3; m.limit_method = 'ANGLE'; bpy.ops.object.shade_smooth_by_angle(angle=.6); o.data.materials.append(mat); return o
+
+def merge(objs, name='merged'):
+    """Joins static objects into one mesh. Long wires laid round each other overlap completely as separate objects, so every
+    ray has to test all of them; as one mesh they share one search tree."""
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs: o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.convert(target='MESH'); bpy.ops.object.join(); o = bpy.context.object; o.name = name; return o
 
 # --- the mark: stroke centrelines from lib/pci-logo-geometry.ts (165 x 107 units, y down) -------------------------
 S = .05                                                        # logo units -> Blender units
