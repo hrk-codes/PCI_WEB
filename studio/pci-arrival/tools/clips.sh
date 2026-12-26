@@ -12,10 +12,13 @@ cut(){ case $1 in
   fire_b) enc $1 -ss 3.6 -t 1.8 -i $R/5121754.mp4 -vf "crop=iw*.66:ih*.66:iw*.31:ih*.06,scale=1920:1080:flags=lanczos,colorbalance=rh=.06:bh=-.12:rm=.05:bm=-.08,eq=contrast=1.08,framerate=60" ;;
   fire_c) enc $1 -ss 4.2 -t 1.8 -i $R/5121753.mp4 -vf "crop=iw*.86:ih*.86:iw*.02:ih*.06,scale=1920:1080:flags=lanczos,colorbalance=rh=.05:bh=-.10:rm=.04:bm=-.06,eq=contrast=1.1,framerate=60" ;;
   sparks) enc $1 -ss 1 -t 5 -i $R/m3463.mp4 -vf "scale=1920:1080,framerate=60" ;;
-  mark|strike|storm|hot) nice uv run -q tools/flow60.py $ARR/$1 $O/$1 30 bloom ;;
+  strike) nice uv run -q tools/flow60.py $ARR/$1 $O/$1 30 bloom ;;
+  mark) nice uv run -q tools/flow60.py $ARR/$1 $O/$1 30 bloom steady=138 ;;      # steady: from where the finished mark is held
+  storm) nice uv run -q tools/flow60.py $ARR/$1 $O/$1 30 bloom steady=72 ;;
+  hot) nice uv run -q tools/flow60.py $ARR/$1 $O/$1 30 bloom steady=64 ;;
   landmark) mkdir -p $O/$1; rm -f $O/$1/*; nice ffmpeg -v error -y -framerate 30 -i $ARR/landmark/%04d.png -vf "scale=1400:-1" -start_number 0 $O/$1/%04d.png; echo "$1 $(ls $O/$1 | wc -l)" ;;
   inside) for q in "" _60; do rm -rf $ARR/inside$q; mkdir -p $ARR/inside$q; for f in $ARR/inside_a$q/*.png; do nice ffmpeg -v error -y -i $f -vf "scale=1920:1080:flags=lanczos" $ARR/inside$q/$(basename $f); done; cp $ARR/inside_b$q/*.png $ARR/inside$q/; done
-    nice uv run -q tools/flow60.py $ARR/inside $O/inside 30 bloom ;;
+    nice uv run -q tools/flow60.py $ARR/inside $O/inside 30 bloom steady=170 ;;
   city) nice uv run -q tools/city.py ;;
 esac; }
 for n in ${@:-storm_a storm_b fire_a fire_b fire_c sparks city}; do cut $n; done

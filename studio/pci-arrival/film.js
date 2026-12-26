@@ -34,13 +34,26 @@ const END = DUR - LEAD;
 CUTS.forEach((c, i) => { c.t1 = CUTS[i + 1] ? CUTS[i + 1].t : END; });
 const cutAt = (s) => CUTS.find((c) => s >= c.t && s < c.t1) || CUTS[CUTS.length - 1];
 // flashes sit on real events: a bolt, the current reaching the cut end, sparks into hot metal
-const FLASH = { 1: [[5.625, .85, '205,222,255']], 2: [], 3: [], 4: [], 5: [[4.5, .8, '255,196,120']] }[SCENE];
+const FLASH = { 1: [], 2: [], 3: [], 4: [], 5: [[4.5, .8, '255,196,120']] }[SCENE];
 const LINES = {
   1: { t0: .9, t1: 3.0, label: 'PCI CABLES INDUSTRIES', word: 'POWER NEEDS A PATH' },
   4: { t0: .5, t1: 3.05, label: 'PCI CABLES INDUSTRIES', word: 'INSIDE EVERY LINE' },
   5: { t0: .5, t1: 4.2, label: 'PCI CABLES INDUSTRIES', word: 'IT BEGINS WITH METAL' },
 }[SCENE];
 const TITLE_AT = { 1: 7.5, 2: 4.9, 3: 5.25, 4: 5.4, 5: 7.6 }[SCENE];
+
+// option 1's cut: light bursts out of the cable's sawn end, crosses the dark and falls into the P, which lights
+function jump(ctx, s) {
+  if (s < 5.36 || s > 6.1) return;
+  const c = 5.625, out = s < c, p = out ? prog(s, 5.36, c) ** 2.6 : 1 - E.outCubic(prog(s, c, 5.98)), k = out ? 0 : E.outCubic(prog(s, c, 5.9));
+  const x = W * (.72 - .385 * k), y = H * (.5 - .03 * k), R = W * (.05 + 1.0 * p), a = (out ? Math.min(1, p * 1.6) : 1) * (1 - prog(s, 5.9, 6.1));
+  const spot = (r, sy, amp) => {
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, sy); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, `rgba(255,248,236,${amp})`); g.addColorStop(.14, `rgba(255,226,178,${amp * .92})`); g.addColorStop(.36, `rgba(255,150,46,${amp * .5})`); g.addColorStop(.68, `rgba(190,62,4,${amp * .14})`); g.addColorStop(1, 'rgba(120,30,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(-W * 2, -H * 2 / sy, W * 4, H * 4 / sy); ctx.restore();
+  };
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; spot(R, 1, a); spot(W * (.25 + .9 * p), .035, a * .9); ctx.restore();
+}
 
 // ------------------------------------------------------------------ frames
 const pad = (n) => String(n).padStart(4, '0');
@@ -172,6 +185,7 @@ function draw(ctx, u, t) {
   if (SCENE === 4) {                                                     // the mark beside the conductor it was inside
     const a = E.outCubic(prog(s, 5.0, 5.9)); if (a > 0) markImg(ctx, W * .735 + (1 - a) * 40 * k, H * .665, 860 * k, a);
   }
+  if (SCENE === 1) jump(ctx, s);
   for (const [at, amp, col] of FLASH) { const q = prog(s, at, at + .42); if (s >= at && q < 1) { ctx.fillStyle = `rgba(${col},${amp * (1 - E.outCubic(q))})`; ctx.fillRect(0, 0, W, H); } }
   caption(ctx, s, LINES);
   if (SCENE === 4) title(ctx, s, { x: W * .735, y: H * .80, size: 27 });

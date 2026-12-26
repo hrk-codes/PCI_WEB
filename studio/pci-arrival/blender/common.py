@@ -157,7 +157,7 @@ def resample(pts, step):
     out.append(Vector(pts[-1])); return out
 
 def cap_ball(p, r, mat):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=r, location=p); o = bpy.context.object
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=r * .985, location=p); o = bpy.context.object
     bpy.ops.object.shade_smooth(); o.data.materials.append(mat); return o
 
 def mark(orange, blue, strand, sleeve, extra_z=0):
