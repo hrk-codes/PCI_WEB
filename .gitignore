@@ -28,3 +28,8 @@ test-results/
 /studio/pci-applications/audio/*.wav
 /studio/pci-applications/tools/__pycache__/
 /studio/pci-applications/assets/sr/
+/studio/pci-arrival/assets/raw/
+/studio/pci-arrival/assets/clips/
+/studio/pci-arrival/audio/*.wav
+/studio/pci-arrival/audio/sfx/
+**/blender/__pycache__/
