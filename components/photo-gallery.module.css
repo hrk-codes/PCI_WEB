@@ -81,9 +81,20 @@
 @container (width > 660px) {
   .tile[data-featured] { grid-column: span 4; grid-row: span 2 }
   .tile[data-featured]:nth-child(10) { grid-column: 3 / span 4; grid-row: 5 / span 2 }
-  /* Pair the remaining photos in shorter filtered albums. */
-  .album:has(> :nth-child(5):last-child) .tile:nth-child(n+4),
-  .album:has(> :nth-child(7):last-child) .tile:nth-child(n+4) { grid-column: span 3 }
+  .album[data-group=dispatch] .tile:nth-child(n+4),
+  .album[data-group=production] .tile:nth-child(n+4) { grid-column: span 3 }
+  /* Keep the portrait close-up narrower than the wide hall alongside it. */
+  .album:is([data-group=all], [data-group=production]) .tile:nth-last-child(2) {
+    grid-column: span 4;
+    grid-row: span 2;
+  }
+  .album:is([data-group=all], [data-group=production]) .tile:last-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .album[data-group=branding][data-layout=mosaic] .tile:last-child { grid-row: span 2 }
+  .album[data-group=branding][data-layout=grid] .tile { grid-column: span 3; height: 30cqw }
+  .album[data-group=branding][data-layout=grid] { grid-auto-rows: auto }
 }
 .tile img {
   object-fit: cover;
@@ -144,8 +155,8 @@
 }
 .viewer::backdrop { background: #061320 }
 .frame { position: relative; height: 74dvh; touch-action: pan-y pinch-zoom }
-.frame img { object-fit: contain; animation: reveal .32s ease-out }
-.frame img[src$=".svg"] { padding: 6dvh 15% }
+.frame img { object-fit: scale-down; animation: reveal .32s ease-out }
+.frame img[src$=".svg"] { object-fit: contain; padding: 6dvh 15% }
 .viewer button {
   width: 2.8rem;
   height: 2.8rem;
@@ -191,8 +202,11 @@
 @container (max-width: 660px) {
   .album { grid-auto-rows: 40cqw }
   .tile { grid-column: span 3 }
-  .tile:first-child, .tile[data-featured], .tile[data-featured]:nth-child(10) + .tile { grid-column: span 6 }
-  .tile[data-featured] { grid-row: span 2 }
+  .album:has(> :last-child:nth-child(odd)) .tile:first-child { grid-column: span 6 }
+  .tile[data-featured], .album[data-group=branding][data-layout=mosaic] .tile:last-child {
+    grid-column: span 6;
+    grid-row: span 2;
+  }
   .caption svg { display: none }
   .caption { font-size: .95rem; padding: 23% .65rem .7rem }
   .filters { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 0 .75rem }

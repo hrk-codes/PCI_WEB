@@ -29,13 +29,12 @@ const photos: Photo[] = [
   { group: 'production', src: 'factory/stranding-and-winding.webp', title: 'Stranding and winding', alt: 'Close views of individual wires coming together and winding onto a reel' },
   { group: 'dispatch', src: 'factory/drum-yard.jpg', title: 'The drum yard', alt: 'Wooden cable drums lined up outside the workshop' },
   { group: 'production', src: 'gallery/factory-hall.jpg', title: 'Inside the workshop', alt: 'Wide view of the machines under the workshop roof', position: '50% 70%' },
-  { group: 'dispatch', src: 'factory/loading-drum.webp', title: 'Loading a drum', alt: 'A wooden drum being lifted in the yard' },
+  { group: 'dispatch', src: 'gallery/loading-drum.jpg', title: 'Loading a drum', alt: 'A forklift lifting a wooden drum onto a truck in the yard' },
   { group: 'dispatch', src: 'capabilities/dispatch-drums.webp', title: 'Ready for dispatch', alt: 'Blue cable drums secured on a flatbed truck' },
   { group: 'branding', src: 'gallery/pci-wrapping.jpg', title: 'PCI packaging', alt: 'Cable drums in printed PCI wrapping', position: '50% 70%' },
   { group: 'dispatch', src: 'factory/wrapped-drums.jpg', title: 'In the dispatch yard', alt: 'Wrapped reels arranged along the factory perimeter' },
   { group: 'production', src: 'capabilities/stranding-hall.webp', title: 'The stranding hall', alt: 'Reels and stranding machines beside the workshop aisle' },
-  { group: 'production', src: 'gallery/stranding-head.jpg', title: 'The stranding head', alt: 'Detail of wires feeding into the stranding head' },
-  { group: 'branding', src: 'gallery/dankuni-sign.jpg', title: 'Dankuni works', alt: 'PCI Cables Industries Private Limited office and works sign' },
+  { group: 'production', src: 'gallery/stranding-head.jpg', title: 'The stranding head', alt: 'Detail of wires feeding into the stranding head', position: '50% 58%' },
 ]
 
 const icons = {
@@ -78,11 +77,9 @@ export function PhotoGallery({ title, intro }: { title: string; intro: string })
           aria-label={mode === 'mosaic' ? 'Mosaic view' : 'Grid view'} onClick={() => setLayout(mode)}><Icon name={mode}/></button>)}
       </div>
     </div>
-    <div key={group} className={styles.album} data-layout={layout}>
+    <div key={group} className={styles.album} data-layout={layout} data-group={group}>
       {album.map((photo, i) => {
         const featured = layout === 'mosaic' && (i === 0 || i === 9)
-        const fullOnMobile = i === 0 || featured || (layout === 'mosaic' && i === 10)
-        const paired = album.length % 3 !== 0 && i >= 3
         const src = '/media/' + photo.src
         return <a key={src} href={src} className={styles.tile} data-featured={featured || undefined}
           style={{ animationDelay: Math.min(i, 6) * 45 + 'ms' }}
@@ -93,8 +90,8 @@ export function PhotoGallery({ title, intro }: { title: string; intro: string })
             setIndex(i)
             dialog.current.showModal()
           }}>
-          <Image fill src={src} alt={photo.alt} preload={i === 0} style={{ objectPosition: photo.position }}
-            sizes={`(max-width: 720px) ${fullOnMobile ? 94 : 48}vw, ${featured ? 62 : paired ? 47 : 34}vw`}/>
+          {/* Use the same original in both views to avoid a second lossy encode. */}
+          <Image fill unoptimized src={src} alt={photo.alt} preload={i === 0} style={{ objectPosition: photo.position }}/>
           <span className={styles.caption}>
             <span>{featured && <small>{groups[photo.group]}</small>}{photo.title}</span>
             <Icon name="expand"/>
