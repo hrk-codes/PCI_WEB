@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
+import { PhotoGallery } from '@/components/photo-gallery'
 import { Arrow, Kicker, PageHead, Picture, TextLink } from '@/components/site'
 import { ProductGrid, articleImages, productImage } from '@/components/catalogue'
 import { Inquiry } from '@/components/inquiry'
@@ -37,6 +37,7 @@ const intros: Record<string, [string,string]> = {
   career: ['Careers at PCI Cables', 'Tell us about your area of interest and how you’d like to contribute.'],
   privacy: ['Privacy notice', 'How PCI uses details submitted through this website.'],
   blog: ['Stories and updates', 'Events, project news and manufacturing updates from PCI Cables.'],
+  gallery: ['Photo gallery', 'Inside our Dankuni works, from the stranding machines to the cable drums ready for dispatch.'],
   turnover: ['Company turnover', `PCI Cables’ published financial year turnover from ${turnoverFirstYear} through ${turnoverLatestYear}.`],
   clients: ['Clients', 'Explore the organisations PCI Cables has supplied across utilities, rail and public sector, international markets, and renewable energy.'],
   testing: ['Testing facilities', 'Our Dankuni laboratory checks conductor strength, cable insulation and fire performance.'],
@@ -50,7 +51,7 @@ const searchDescriptions: Record<string, string> = {
   'about-us': 'PCI Cables Industries, Dankuni, West Bengal: makers of power and control cables, aerial bunched cables, covered conductors, overhead conductors and earth wire.',
   products: 'Explore PCI Cables’ range: AAC, AAAC, ACSR, AL-59, ECO and HTLS conductors (ACSS, carbon core, INVAR, GAP, TACSR), copper conductor, aerial bunched, power, control and service cables, MVCC, BEC and earth wire.',
   'earth-wire': 'Buried earth conductor (BEC) and galvanised steel earth, stay and guy wire from PCI Cables in Dankuni, West Bengal, for earthing and shielding power and railway networks.',
-  gallery: 'Photographs of PCI Cables’ works in Dankuni, West Bengal: production lines, the testing laboratory, our people and exhibitions such as ELECRAMA.',
+  gallery: 'Explore PCI Cables’ factory in Dankuni, West Bengal, through photographs of the production lines, cable drums, packaging and dispatch yard.',
   blog: 'Stories from PCI Cables: exhibitions, project orders and manufacturing updates from our cable and conductor works in Dankuni, West Bengal.',
   privacy: 'How PCI Cables Industries uses the details you send through this website’s inquiry, career and vendor forms, and how to contact us about them.',
   career: 'Careers at PCI Cables Industries in Dankuni, West Bengal: tell us about your skills and the role you would like in cable and conductor manufacturing.',
@@ -70,7 +71,7 @@ export const publicPaths = () => [...new Set([...Object.keys(intros), ...publicD
   .concat(catalogue.map(p=>['products', p.slug]), articles.map(a=>['blog', a.slug]))
 const pagePhotos: Record<string,string> = {
   'about-us':'factory.webp', products:'hero-range.webp', cables:'hero-cables.webp', conductors:'2025-12-conductors-2.webp',
-  'earth-wire':'2025-12-earth-wire-1.webp', testing:'testing.webp', gallery:'plant.webp', career:'factory.webp', news:'event.webp',
+  'earth-wire':'2025-12-earth-wire-1.webp', testing:'testing.webp', career:'factory.webp', news:'event.webp',
 }
 
 async function resolve(segments: string[]) {
@@ -117,11 +118,11 @@ async function resolve(segments: string[]) {
     }
   }
   // Designed pages: the code carries the default copy; a CMS edit that differs from the imported text still wins.
-  if (first === 'clients' || first === 'achievements' || first === 'testing' || first === 'certificates' || first === 'management') {
+  if (first === 'clients' || first === 'achievements' || first === 'testing' || first === 'certificates' || first === 'management' || first === 'gallery') {
     const title = revision?.title.trim()
     const summary = revision?.summary.trim()
     const html = revision?.html.trim()
-    const legacySummary = (first === 'achievements' || first === 'testing') && summary === pageCopy[first].summary
+    const legacySummary = (first === 'achievements' || first === 'testing' || first === 'gallery') && summary === pageCopy[first].summary
     return {
       slug: first,
       title: title && title !== doc?.title.trim() ? title : intros[first][0],
@@ -138,7 +139,7 @@ async function resolve(segments: string[]) {
 export async function publicMetadata(segments: string[]): Promise<Metadata> {
   const d = await resolve(segments)
   const url = '/'+segments.join('/')+'/'
-  const title = d.slug === 'achievements' && d.title === intros.achievements[0] ? 'Milestones' : d.slug === 'about-us' && d.title === aboutHeadline ? 'About us' : d.title
+  const title = d.slug === 'gallery' ? 'Dankuni Factory Photo Gallery' : d.slug === 'achievements' && d.title === intros.achievements[0] ? 'Milestones' : d.slug === 'about-us' && d.title === aboutHeadline ? 'About us' : d.title
   const images = d.product ? [productImage(d.product)] : d.article ? ['/media/'+articleImages[d.article.slug]] : d.slug === 'achievements' ? ['/media/plant.webp'] : [shareImage]
   const description = metaDescription(searchDescriptions[descriptionKey(d)] ?? d.summary)
   return { title, description, alternates:{canonical:url}, openGraph:{ title, description, url, images, type:d.article?'article':'website' }, twitter:{ card:'summary_large_image', title, description, images } }
@@ -177,6 +178,13 @@ export async function PublicPage({ segments, filters = {} }: { segments: string[
     return <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured(breadcrumbs) }} />
       <Capability title={d.title} intro={d.summary}>{d.html ? <Rich html={d.html} /> : null}</Capability>
+    </>
+  }
+  if (d.slug === 'gallery') {
+    return <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured(breadcrumbs) }} />
+      <PhotoGallery title={d.title} intro={d.summary}/>
+      {d.html && <div className="wrap reading spaced"><Rich html={d.html}/></div>}
     </>
   }
   if (d.slug === 'management') {
@@ -228,8 +236,6 @@ export async function PublicPage({ segments, filters = {} }: { segments: string[
     body = <ClientDirectory filters={filters}>{d.html ? <Rich html={d.html} /> : null}</ClientDirectory>
   } else if (d.slug==='blog') {
     body = <BlogPage/>
-  } else if (d.slug==='gallery') {
-    body = <><div className="gallery-grid">{['factory.webp','plant.webp','testing.webp','event.webp','2025-11-elecrama-2.webp','2025-11-elecrama-3.webp'].map((asset,i)=><a key={asset} href={'/media/'+asset}><Image src={'/media/'+asset} alt={['Manufacturing facility','PCI Cables works','Testing laboratory','PCI exhibit at Elecrama','Elecrama exhibit','PCI at Elecrama'][i]} width={540} height={360}/></a>)}</div><div className="reading spaced"><Rich html={d.html}/></div></>
   } else {
     body = <div className="reading"><Rich html={d.html}/></div>
   }
