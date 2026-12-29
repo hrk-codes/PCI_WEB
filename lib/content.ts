@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import snapshot from '@/content/wordpress.json'
 import catalogue from '@/content/catalogue.json'
+import { currentSummary } from './stock-summary'
 
 export { snapshot, catalogue }
 export const company = 'PCI Cables Industries Pvt. Ltd.'
@@ -47,7 +48,8 @@ export const editedMany = async (slugs: string[]) => {
       if (slug === 'product:lt-xlpe-cable' && title.trim() === 'LT XLPE Cable') {
         title = catalogue.find(product => product.slug === 'lt-xlpe-cable')!.name
       }
-      result.set(slug, { title, summary: String(d.summary), html: cleanHtml(String(d.html || '')) })
+      const summary = currentSummary(slug, String(d.summary))
+      result.set(slug, { title, summary, html: cleanHtml(String(d.html || '')) })
     }
   } catch (err) {
     console.error('CMS content unavailable', err instanceof Error ? err.message : 'unknown error')

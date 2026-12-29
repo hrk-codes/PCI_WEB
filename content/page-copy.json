@@ -1,10 +1,10 @@
 {
   "_note": "Clean titles and summaries for pages whose imported WordPress excerpts were cut off. Used by scripts/seed.mjs for new databases and by scripts/fix-page-copy.mjs, which only replaces unfinished summaries and all-caps titles so staff edits are kept.",
-  "products": { "title": "Products", "summary": "Power and control cables, service and aerial bunched cables up to 1.1 kV, covered conductors up to 33 kV, overhead conductors for lines up to 800 kV and galvanised earth wire, made at PCI's works in Dankuni, West Bengal." },
-  "cables": { "title": "Cables", "summary": "PCI's power, control and service cables, including aerial bunched cable, LT XLPE cable and covered conductors up to 33 kV." },
+  "products": { "title": "Products", "summary": "Power and control cables, service and aerial bunched cables up to 1.1 kV, covered conductors up to 36 kV, overhead conductors for lines up to 800 kV and galvanised earth wire, made at PCI's works in Dankuni, West Bengal." },
+  "cables": { "title": "Cables", "summary": "PCI's power, control and service cables, including aerial bunched cable and covered conductors up to 36 kV." },
   "conductors": { "title": "Overhead conductors", "summary": "Stranded aluminium, aluminium alloy and steel-reinforced conductor families, including AAC, AAAC, ACSR, AACSR, AL-59, ACAR and ECO, for lines up to 800 kV." },
   "earth-wire": { "title": "Earth wire", "summary": "Galvanised steel earth and stay wire for overhead power networks." },
-  "about-us": { "title": "About us", "summary": "PCI Cables Industries manufactures PVC and XLPE insulated power and control cables, service and aerial bunched cables up to 1.1 kV, covered conductors up to 33 kV, overhead conductors and earth wire at its works in Dankuni, West Bengal." },
+  "about-us": { "title": "About us", "summary": "PCI Cables Industries manufactures PVC and XLPE insulated power and control cables, service and aerial bunched cables up to 1.1 kV, covered conductors up to 36 kV, overhead conductors and earth wire at its works in Dankuni, West Bengal." },
   "management": { "title": "Management", "summary": "Meet the leadership team guiding PCI Cables' manufacturing, sales and business development." },
   "certificates": { "title": "Certificates", "summary": "PCI Cables holds ISO 9001:2015, ISO 14001:2015 and ISO 45001:2018 certification, and BIS licences covering its cables and conductors." },
   "clients": { "title": "Clients", "summary": "PCI Cables supplies state electricity boards, central government organisations, public sector undertakings and metro railways." },

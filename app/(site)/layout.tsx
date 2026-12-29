@@ -8,7 +8,7 @@ import './site.css'
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: 'PCI Cables | Cable & Conductor Manufacturer in India', template: '%s | PCI Cables' },
-  description: 'Explore cables, overhead conductors and earth wire manufactured by PCI Cables Industries in West Bengal, India.',
+  description: 'PCI Cables manufactures overhead conductors, power cables and earth wire in Dankuni, West Bengal for Indian utilities and international power projects.',
   robots: { index: indexable, follow: indexable },
   icons: { icon: '/media/logo.webp' },
   openGraph: { siteName: company, locale: 'en_IN', type: 'website', images: [shareImage] },

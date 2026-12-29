@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { address, company } from '@/lib/content'
+import { address, company, indexable } from '@/lib/content'
 import { AnalyticsPreference } from '@/components/analytics'
 import { Ambient } from '@/components/ambient'
 import { DesktopMenu } from '@/components/desktop-menu'
@@ -27,7 +27,7 @@ export function SalesPhoneLinks() {
 export function Header() {
   return <header className="site-head" id="top">
     <div className="head-meta"><div className="wrap meta-inner">
-      <a className="meta-location" href="https://www.google.com/maps/search/?api=1&query=PCI+Cables+Industries+Pvt+Ltd+Om+Complex+Monber+Sastitala+Beneras+Road+Mrigola+Dankuni+Hooghly+712311" target="_blank" rel="noopener noreferrer">Manufactured in West Bengal, India</a>
+      <a className="meta-location" href="https://www.google.com/maps/search/?api=1&query=PCI+Cables+Industries+Pvt+Ltd+Om+Complex+Monber+Sastitala+Benaras+Road+Mrigola+Dankuni+Hooghly+712311" target="_blank" rel="noopener noreferrer">Manufactured in West Bengal, India</a>
       <div><a href="https://mail.google.com/mail/?view=cm&fs=1&to=info%40pcicablesindustries.com" target="_blank" rel="noopener noreferrer">info@pcicablesindustries.com</a><span className="meta-phones"><SalesPhoneLinks/></span></div>
     </div></div>
     <div className="wrap navbar"><Brand live/>
@@ -38,7 +38,7 @@ export function Header() {
   </header>
 }
 export function Footer() {
-  const analytics = process.env.SITE_INDEXABLE === 'true' && /^G-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GA_ID || '') ? process.env.NEXT_PUBLIC_GA_ID : undefined
+  const analytics = indexable && /^G-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GA_ID || '') ? process.env.NEXT_PUBLIC_GA_ID : undefined
   return <footer className="site-foot"><div className="wrap foot-grid">
     <div><Brand/><p>Cables, conductors and earth wire for the power networks people depend on.</p><a href="mailto:info@pcicablesindustries.com">info@pcicablesindustries.com</a></div>
     <div><h2>Company</h2><Link href="/about-us/">About PCI</Link><Link href="/management/">Management</Link><Link href="/clients/">Clients</Link><Link href="/certificates/">Certifications</Link></div>

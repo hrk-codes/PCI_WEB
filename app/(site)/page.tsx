@@ -10,7 +10,7 @@ import { Ambient } from '@/components/ambient'
 import { AboutCable } from '@/components/about-cable'
 import { Reach } from '@/components/reach'
 import { ProductFilm } from '@/components/product-film'
-import { address, catalogue, company, edited, shareImage, siteUrl, structured } from '@/lib/content'
+import { catalogue, company, edited, shareImage, siteUrl, structured } from '@/lib/content'
 
 // Prerendered and served ready-made; CMS edits refresh it at once (site-content hook in payload.config.ts).
 export const revalidate = 3600
@@ -18,8 +18,20 @@ export const metadata: Metadata = { alternates: { canonical: '/' }, openGraph: {
 
 export default async function Home() {
   const homeCopy = await edited('home')
+  const organization = {
+    '@type': 'Organization', '@id': siteUrl + '/#organization', name: company, alternateName: 'PCI Cables',
+    url: siteUrl + '/', logo: siteUrl + '/media/brand/pci-logo-512.png', image: siteUrl + shareImage.url,
+    foundingDate: '2013', email: 'info@pcicablesindustries.com', telephone: '+919990301351',
+    contactPoint: ['+919990301351', '+919062207003'].map(telephone => ({
+      '@type': 'ContactPoint', contactType: 'sales', telephone, email: 'info@pcicablesindustries.com',
+    })),
+    address: {
+      '@type': 'PostalAddress', streetAddress: 'Om Complex, Monber Sastitala, Benaras Road, P.O. Mrigola',
+      addressLocality: 'Dankuni', addressRegion: 'West Bengal', postalCode: '712311', addressCountry: 'IN',
+    },
+  }
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html:structured({ '@type':'Organization', name:company, url:siteUrl, logo:siteUrl+'/media/brand/pci-logo-512.png', image:siteUrl+shareImage.url, foundingDate:'2013', email:'info@pcicablesindustries.com', telephone:'+91-9062207003', contactPoint:{'@type':'ContactPoint', contactType:'sales', telephone:'+91-9062207003', email:'info@pcicablesindustries.com', areaServed:'IN'}, address:{'@type':'PostalAddress', streetAddress:address.split(', Hooghly')[0], addressLocality:'Hooghly', addressRegion:'West Bengal', postalCode:'712311', addressCountry:'IN'} }) }}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured(organization) }}/>
     <HeroFilm copy={homeCopy}/>
     <AboutCable/>
     <section className="section soft ambient-host"><Ambient/><div className="wrap"><div className="section-top"><div><Kicker>Product spotlight</Kicker><h2>Featured products.</h2></div><TextLink href="/products/">Full catalogue</TextLink></div><ConductorLine/></div></section>

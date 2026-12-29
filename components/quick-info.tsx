@@ -38,7 +38,7 @@ export function QuickInfo() {
         <a className="info-item" href="/media/catalogue.pdf"><span><strong>Product catalogue</strong><small>Download the PCI catalogue · PDF</small></span><span aria-hidden="true">↗</span></a>
         <Link className="info-item" onClick={close} href="/products/"><span><strong>Explore products</strong><small>Cables, conductors and earth wire</small></span><span aria-hidden="true">↗</span></Link>
         <Link className="info-item" onClick={close} href="/request-quote/"><span><strong>Request a quote</strong><small>Send your requirements to PCI sales</small></span><span aria-hidden="true">↗</span></Link>
-        <a className="info-item" href="tel:+919062207003"><span><strong>Call sales</strong><small>+91 90622 07003</small></span><span aria-hidden="true">↗</span></a>
+        <a className="info-item" href="tel:+919990301351"><span><strong>Call sales</strong><small>+91 99903 01351</small></span><span aria-hidden="true">↗</span></a>
         <label className="motion-choice"><input type="checkbox" checked={pause} onChange={setMotion}/> Pause background motion</label>
       </div>
     </dialog>

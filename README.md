@@ -39,9 +39,11 @@ The Reach globe uses locally hosted geographic data and the existing Three.js de
 
 Run `node scripts/test-client-showcase.mjs` with the local site running to check the homepage's rotating client logos, motion controls, mobile layout, no-JavaScript rendering, and the logo category tabs on `/clients/`.
 
+See [PCI’s SEO launch and recovery guide](SEO-LAUNCH.md) for the release rehearsal, account setup and reporting.
+
 Run `pnpm test:seo` (optionally followed by a site address) to check search readiness on every sitemap page. It checks:
 - titles, meta descriptions (70–160 characters), canonical links, link-preview images, the Twitter card, one heading per page, language, alt text and structured data;
-- the Organization logo size, robots.txt and the dated sitemap;
+- the Organization logo size, robots.txt and the full public sitemap and any supplied modification dates;
 - that internal pages stay `noindex`, the 404 page and the old WordPress redirects.
 
 Locally it notes that search engines are blocked, which is expected while `SITE_INDEXABLE=false`. Add `--production` to require an indexable site with HTTPS sitemap URLs on its own domain.
@@ -56,9 +58,9 @@ Locally it notes that search engines are blocked, which is expected while `SITE_
    Search launch checklist:
    - `pnpm test:seo -- https://pcicablesindustries.com --production` reports every check passed. robots.txt shows `Allow: /` and the sitemap lists the public pages on https://pcicablesindustries.com.
    - In [Google Search Console](https://search.google.com/search-console), verify the domain, submit `https://pcicablesindustries.com/sitemap.xml` (status Success), and use URL Inspection → Request indexing on the homepage.
-   - The [Rich Results Test](https://search.google.com/test/rich-results) detects Organization and Breadcrumb data on the homepage and a product page without errors. [PageSpeed Insights](https://pagespeed.web.dev) scores SEO 100.
+   - Use the [Rich Results Test](https://search.google.com/test/rich-results) to inspect company, breadcrumb and article data. Check a product with the [Schema Markup Validator](https://validator.schema.org/). Review mobile and desktop performance in [PageSpeed Insights](https://pagespeed.web.dev).
    - Shared links show the PCI preview image in WhatsApp and LinkedIn.
-   - Within days to a few weeks, `site:pcicablesindustries.com` in Google lists the pages.
+   - Track actual discovery and indexing in Search Console. Dates and rankings depend on Google.
 
    The production values are compiled into the build, so always let the host build with its own environment; never deploy a local `.next` folder.
 5. If cutover fails, restore the previous website DNS target or roll back the deployment. Keep the new inbox data available and export it privately before changing the database.

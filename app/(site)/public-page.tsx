@@ -18,6 +18,7 @@ import { BlogPage } from '@/components/blog-page'
 import { PressCoverage } from '@/components/press-coverage'
 import { ElecramaStory, elecramaIntro, elecramaSlug, elecramaTitle } from '@/components/elecrama-story'
 import pageCopy from '@/content/page-copy.json'
+import { productSearch } from '@/content/product-search'
 import { address, articles, catalogue, cleanHtml, company, edited, families, metaDescription, publicDocs, shareImage, siteUrl, structured } from '@/lib/content'
 
 /**
@@ -49,20 +50,54 @@ const intros: Record<string, [string,string]> = {
  *  snippet. They only change the meta description; the page text and its CMS copy stay as written. */
 const searchDescriptions: Record<string, string> = {
   'about-us': 'PCI Cables Industries, Dankuni, West Bengal: makers of power and control cables, aerial bunched cables, covered conductors, overhead conductors and earth wire.',
-  products: 'Explore PCI Cables’ range: AAC, AAAC, ACSR, AL-59, ECO and HTLS conductors (ACSS, carbon core, INVAR, GAP, TACSR), copper conductor, aerial bunched, power, control and service cables, MVCC, BEC and earth wire.',
-  'earth-wire': 'Buried earth conductor (BEC) and galvanised steel earth, stay and guy wire from PCI Cables in Dankuni, West Bengal, for earthing and shielding power and railway networks.',
+  products: 'AAC, AAAC, ACSR, AL-59, ECO and HTLS conductors, copper conductor, power, control and aerial bunched cables, covered conductors and earth wire from PCI Cables.',
+  cables: 'Power, control, service and aerial bunched cables, plus medium voltage covered conductors, made by PCI Cables Industries in Dankuni, West Bengal.',
+  'earth-wire': 'Buried earth conductor (BEC) and galvanised steel earth, stay and guy wire for power and railway networks, made by PCI Cables in Dankuni, West Bengal.',
   gallery: 'Explore PCI Cables’ factory in Dankuni, West Bengal, through photographs of the production lines, cable drums, packaging and dispatch yard.',
   blog: 'Stories from PCI Cables: exhibitions, project orders and manufacturing updates from our cable and conductor works in Dankuni, West Bengal.',
   privacy: 'How PCI Cables Industries uses the details you send through this website’s inquiry, career and vendor forms, and how to contact us about them.',
   career: 'Careers at PCI Cables Industries in Dankuni, West Bengal: tell us about your skills and the role you would like in cable and conductor manufacturing.',
-  'product:aac': 'All Aluminium Conductor (AAC) from PCI Cables: circular stranded aluminium conductor for overhead power distribution lines, made in Dankuni, West Bengal.',
+  'request-quote': 'Send cable, conductor or earth wire requirements directly to PCI sales in Dankuni, India. Include product type, sizes and quantities for a quotation.',
+  'contact-us': 'Contact PCI Cables Industries in Dankuni, Hooghly, West Bengal for sales, purchasing and HR enquiries. Find our works address, phone numbers and directions.',
+  'press-releases': 'Read interviews and press coverage of PCI Cables Industries, its manufacturing activities and developments in the Indian power sector.',
+  clients: 'Explore PCI’s customers in Indian utilities, railways and renewable energy, alongside international clients in Asia and Africa.',
+  conductors: 'Compare AAC, AAAC, ACSR and HTLS conductors for overhead transmission in India. Explore steel, alloy and composite core options and stranded copper.',
+  testing: 'Explore how PCI’s Dankuni laboratory tests conductor strength, insulation, electrical properties and fire performance for cables and overhead conductors.',
+  achievements: 'Follow PCI’s manufacturing milestones from its start in Dankuni in 2013 through railway orders, exports and high temperature conductors.',
+  'vendor-registration': 'Introduce your company to the PCI Cables procurement team in Dankuni. Share the materials, equipment or services you can supply.',
+  management: 'Meet the directors and senior management overseeing manufacturing, sales and business development at PCI Cables Industries in West Bengal.',
+  turnover: `Review PCI Cables Industries’ turnover by financial year from ${turnoverFirstYear} through ${turnoverLatestYear} and compare annual figures.`,
+  certificates: 'View PCI’s ISO 9001, ISO 14001 and ISO 45001 certificates and BIS product licences for cable and conductor manufacturing in Dankuni, India.',
   // Blog posts: the imported WordPress summaries are cut off mid-sentence.
   'article:pci-have-participated-at-elecrama-2025': 'PCI Cables Industries at ELECRAMA 2025, the electrical and allied-equipment exhibition at India Expo Mart, showcasing our cables, conductors and earth wire.',
   'article:received-order-from-rvnl': 'PCI Cables receives an order from Rail Vikas Nigam Ltd for ACSR (OPC/BEC) 93.3 sq mm conductor for the Mumbai Metro project.',
   'article:first-order-of-eco-panther-conductor': 'PCI Cables wins its first order for ECO Panther conductor, with trapezoidal AL-59 alloy strands, for a renewable energy project in Madhya Pradesh.',
 }
-/** The key used for a page's search description: products and blog posts by their own slug. */
-const descriptionKey = (d: { slug: string, product?: { slug: string }, article?: { slug: string } }) => d.product ? 'product:' + d.product.slug : d.article ? 'article:' + d.article.slug : d.slug
+/** Search-result titles that say what the page offers. " | PCI Cables" is added after them, so keep each within 53
+ *  characters. Like the descriptions above, they leave the visible heading and its CMS copy as written. */
+const searchTitles: Record<string, string> = {
+  products: 'Cables, Conductors & Earth Wire Manufacturer',
+  cables: 'Power, Control & Aerial Bunched Cable Manufacturer',
+  conductors: 'ACSR, AAC, AAAC & HTLS Conductor Manufacturer',
+  'earth-wire': 'GI Earth Wire & Buried Earth Conductor (BEC)',
+  'about-us': 'About Us: Cable Manufacturer in Dankuni',
+  'contact-us': 'Contact Sales, Purchase & HR in Dankuni',
+  'request-quote': 'Request a Cable or Conductor Quote',
+  'vendor-registration': 'Vendor & Supplier Registration',
+  career: 'Careers in Cable & Conductor Manufacturing',
+  clients: 'Clients in Power, Rail & Renewable Energy',
+  testing: 'Cable & Conductor Testing Laboratory',
+  certificates: 'ISO Certificates & BIS Licences',
+  management: 'Board & Senior Management',
+  achievements: 'Company Milestones Since 2013',
+  turnover: 'Company Turnover by Financial Year',
+  gallery: 'Dankuni Factory Photo Gallery',
+  blog: 'News, Projects & Events',
+  'press-releases': 'Press Releases & Interviews',
+  'article:first-order-of-eco-panther-conductor': 'First ECO Panther Order for Madhya Pradesh',
+  'article:pci-have-participated-at-elecrama-2025': 'ELECRAMA 2025 Exhibition Highlights',
+  'article:received-order-from-rvnl': 'ACSR Conductor Order from RVNL for Mumbai Metro',
+}
 const pages = new Map(publicDocs.map(d=>[d.slug,d]))
 /** Pages that read the address query, so they render per request in their own route folders. */
 export const queryPages = ['clients', 'request-quote']
@@ -132,17 +167,26 @@ async function resolve(segments: string[]) {
       article: undefined,
     }
   }
-  const summary = revision?.summary || intros[first]?.[1] || doc!.summary
+  // A CMS record still holding the unedited WordPress excerpt gives way to the written intro; staff edits still win.
+  const imported = Boolean(intros[first]) && revision?.summary.trim() === doc?.summary.trim()
+  const summary = (!imported && revision?.summary) || intros[first]?.[1] || doc!.summary
   return { slug:first, title:revision?.title || intros[first]?.[0] || doc!.title, summary:first === 'turnover' ? withTurnoverYears(summary) : summary, html:revision?.html || doc?.html || '', product:undefined, article:undefined }
 }
 
 export async function publicMetadata(segments: string[]): Promise<Metadata> {
   const d = await resolve(segments)
   const url = '/'+segments.join('/')+'/'
-  const title = d.slug === 'gallery' ? 'Dankuni Factory Photo Gallery' : d.slug === 'achievements' && d.title === intros.achievements[0] ? 'Milestones' : d.slug === 'about-us' && d.title === aboutHeadline ? 'About us' : d.title
+  const key = d.article ? 'article:' + d.article.slug : d.slug
+  const listing = d.product && productSearch[d.product.slug]
+  const title = d.product ? listing?.[0] ?? d.title : searchTitles[key] ?? d.title
   const images = d.product ? [productImage(d.product)] : d.article ? ['/media/'+articleImages[d.article.slug]] : d.slug === 'achievements' ? ['/media/plant.webp'] : [shareImage]
-  const description = metaDescription(searchDescriptions[descriptionKey(d)] ?? d.summary)
-  return { title, description, alternates:{canonical:url}, openGraph:{ title, description, url, images, type:d.article?'article':'website' }, twitter:{ card:'summary_large_image', title, description, images } }
+  const description = metaDescription(d.product ? listing?.[1] ?? d.summary : searchDescriptions[key] ?? d.summary)
+  const preview = { title, description, url, images, siteName: company, locale: 'en_IN' }
+  return {
+    title, description, alternates: { canonical: url },
+    openGraph: d.article ? { ...preview, type: 'article', publishedTime: d.article.date + '+05:30' } : { ...preview, type: 'website' },
+    twitter: { card: 'summary_large_image', title, description, images },
+  }
 }
 
 function Rich({ html }: { html: string }) { return <div className="rich" dangerouslySetInnerHTML={{ __html: html }}/> }
@@ -155,7 +199,7 @@ function ContactDetails() {
   </dl><a className="text-link" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(company+' '+address)}>View directions <Arrow diagonal/></a></div>
 }
 function Privacy() {
-  return <div className="rich"><h2>Information you send us</h2><p>When you send an inquiry or application, PCI receives the information you enter, such as your name, email address, phone number, company and message. Our website also applies limited technical checks to help prevent abuse.</p><h2>How we use it</h2><p>We use your details to review and respond to your request and to follow up about your submission. Authorized PCI staff and service providers that run the site and deliver notifications may process this information.</p><h2>Website analytics</h2><p>When analytics is available, you can turn it on or off in the footer. It is off by default. We use it to understand visits to public pages. Form contents are excluded.</p><h2>Questions about your details</h2><p>Contact <a href="mailto:info@pcicablesindustries.com">info@pcicablesindustries.com</a> with questions or requests about your information. Please avoid including passwords, identity numbers or sensitive documents in these forms.</p></div>
+  return <div className="rich"><h2>Information you send us</h2><p>When you send an inquiry or application, PCI receives the information you enter, such as your name, email address, phone number, company and message. Our website also applies limited technical checks to help prevent abuse.</p><h2>How we use it</h2><p>We use your details to review and respond to your request and to follow up about your submission. Authorized PCI staff and service providers that run the site and deliver notifications may process this information.</p><h2>Website analytics</h2><p>Google Analytics is off by default. You can turn it on or off in the footer when available. With your permission, we measure page visits, approximate country, product views, catalogue clicks, phone and email clicks and successful quote requests. We exclude contact details and message text from analytics. Your choice does not affect your enquiry.</p><h2>Questions about your details</h2><p>Contact <a href="mailto:info@pcicablesindustries.com">info@pcicablesindustries.com</a> with questions or requests about your information. Please avoid including passwords, identity numbers or sensitive documents in these forms.</p></div>
 }
 
 export async function PublicPage({ segments, filters = {} }: { segments: string[]; filters?: Filters }) {
@@ -165,7 +209,8 @@ export async function PublicPage({ segments, filters = {} }: { segments: string[
   const breadcrumbs = { '@type':'BreadcrumbList', itemListElement:[
     {'@type':'ListItem',position:1,name:'Home',item:siteUrl+'/'},
     ...(d.product ? [{'@type':'ListItem',position:2,name:'Products',item:siteUrl+'/products/'}] : d.article ? [{'@type':'ListItem',position:2,name:'Blog',item:siteUrl+'/blog/'}] : []),
-    {'@type':'ListItem',position:d.product||d.article?3:2,name:d.slug === 'achievements' ? 'Milestones' : d.slug === 'about-us' ? 'About us' : d.title,item:url},
+    ...(d.product ? [{'@type':'ListItem', position:3, name:families[d.product.family], item:siteUrl+'/'+d.product.family+'/'}] : []),
+    {'@type':'ListItem',position:d.product?4:d.article?3:2,name:d.slug === 'achievements' ? 'Milestones' : d.slug === 'about-us' ? 'About us' : d.title,item:url},
   ] }
   if (d.slug === 'achievements') {
     return <>
@@ -200,7 +245,16 @@ export async function PublicPage({ segments, filters = {} }: { segments: string[
       <AboutPage title={d.title} intro={d.summary}>{d.html ? <Rich html={d.html} /> : null}</AboutPage>
     </>
   }
-  const schema = d.product ? {'@type':'Product', name:d.title, description:d.summary, image:siteUrl+productImage(d.product), url, manufacturer:{'@type':'Organization',name:company}} : d.article ? {'@type':'Article',headline:d.title,description:d.summary,datePublished:d.article.date+'+05:30',image:siteUrl+'/media/'+articleImages[d.article.slug],mainEntityOfPage:url,author:{'@type':'Organization',name:company,url:siteUrl}} : null
+  const pci = { '@type': 'Organization', '@id': siteUrl + '/#organization', name: company, url: siteUrl + '/' }
+  const schema = d.product ? {
+    '@type': 'Product', '@id': url + '#product', name: d.title, description: d.summary,
+    image: siteUrl + productImage(d.product), url, category: families[d.product.family],
+    brand: { '@type': 'Brand', name: 'PCI Cables' }, manufacturer: pci,
+  } : d.article ? {
+    '@type': 'Article', headline: d.title, description: searchDescriptions['article:' + d.article.slug] ?? d.summary,
+    datePublished: d.article.date + '+05:30', image: siteUrl + '/media/' + articleImages[d.article.slug],
+    mainEntityOfPage: url, author: pci, publisher: pci, inLanguage: 'en-IN',
+  } : null
   if (d.article?.slug === elecramaSlug) {
     return <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured(breadcrumbs) }}/>
@@ -218,7 +272,7 @@ export async function PublicPage({ segments, filters = {} }: { segments: string[
       <ProductDetail product={d.product} title={d.title} summary={d.summary}>{d.html ? <Rich html={d.html} /> : null}</ProductDetail>
     </>
   } else if (d.article) {
-    body = <article className="reading"><div className="article-hero"><Picture src={'/media/'+articleImages[d.article.slug]} alt="" priority/></div><Rich html={d.html}/><TextLink href="/blog/">All stories</TextLink></article>
+    body = <article className="reading"><div className="article-hero"><Picture src={'/media/'+articleImages[d.article.slug]} alt={d.article.slug === 'first-order-of-eco-panther-conductor' ? 'ECO Panther cross section with trapezoidal AL-59 wires around a round AL-59 core' : ''} priority/></div><Rich html={d.html}/><TextLink href="/blog/">All stories</TextLink></article>
   } else if (d.slug==='products' || families[d.slug]) {
     // The range carries its own navigation (families, sets and the catalogue PDF).
     body = <ProductRange current={d.slug==='products' ? undefined : d.slug}/>

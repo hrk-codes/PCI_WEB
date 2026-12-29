@@ -15,7 +15,11 @@ export function Inquiry({ kind = 'quote', product = '' }: { kind?: Kind; product
     try {
       const response = await fetch('/api/inquiries/', { method:'POST', headers: { 'Content-Type':'application/json' }, body:JSON.stringify({ ...data, kind, source:window.location.pathname }) })
       const result = await response.json()
-      if (!response.ok) throw new Error(result.error || 'Please try again.')
+      if (response.status !== 201 || !result.ok) throw new Error(result.error || 'Please try again.')
+      if (kind === 'quote') {
+        const slug = catalogue.find(item => item.slug === data.product)?.slug
+        window.dispatchEvent(new CustomEvent('pci:quote-saved', {detail:slug}))
+      }
       form.reset()
       setState({ type:'done', message:'Thanks. PCI has received your submission.' })
     } catch (err) {

@@ -6,7 +6,7 @@ const payload = await getPayload({ config })
 const docs = await read('content/wordpress.json')
 const descriptions = {
   products:['Explore the product range.','Find cables, overhead conductors and earth wire for power distribution, transmission and industrial projects.'],
-  cables:['Cables','Explore PCI’s power, control and service cables, including aerial bunched cable and LT XLPE cable.'],
+  cables:['Cables','Explore PCI’s power, control and service cables, including aerial bunched cable.'],
   conductors:['Overhead conductors','Compare PCI’s stranded aluminium, aluminium alloy and reinforced conductor families.'],
   'earth-wire':['Earth wire','Explore galvanised steel earth wire for power networks.'],
   'contact-us':['Contact PCI Cables','Reach our sales, purchasing and HR teams or visit our registered office and works in Dankuni.'],
