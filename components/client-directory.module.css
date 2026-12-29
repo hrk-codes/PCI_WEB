@@ -33,7 +33,119 @@
 
 .showcase :global(.client-tabs) {
   justify-content: flex-start;
-  margin-top: .9rem;
+  margin: .9rem 0 1.15rem;
+}
+
+.showcase :global(.client-tabs) button {
+  min-height: 44px;
+  border-bottom-width: 3px;
+}
+
+.showcase :global(.client-tabs) button[aria-pressed=true],
+.showcase :global(.client-tabs) button:hover {
+  border-bottom-color: var(--orange);
+}
+
+.logos {
+  --columns: 4;
+  --gap: clamp(10px, 1vw, 18px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Keep the six- and nine-logo groups balanced without stretching the last row. */
+.logos:where(:has(> :nth-child(6):last-child, > :nth-child(9):last-child)) {
+  --columns: 3;
+}
+
+.logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 calc((100% + var(--gap)) / var(--columns) - var(--gap));
+  min-width: 0;
+  height: clamp(136px, 10.8vw, 184px);
+  padding: 12px;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 10px #10243905;
+}
+
+.logo img {
+  display: block;
+  width: 100%;
+  height: clamp(98px, 7.9vw, 136px);
+  object-fit: contain;
+}
+
+.logo::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--orange);
+  transform: scaleX(0);
+}
+
+@keyframes logoArrival {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-pci-motion=paused])) .logo {
+    animation: logoArrival .42s cubic-bezier(.2,.72,.25,1) backwards;
+    transition: transform .25s, box-shadow .25s, border-color .25s;
+  }
+
+  :global(html:not([data-pci-motion=paused])) .logo img,
+  :global(html:not([data-pci-motion=paused])) .logo::after {
+    transition: transform .35s cubic-bezier(.2,.72,.25,1);
+  }
+}
+
+@media (hover: hover) {
+  .logo:hover {
+    border-color: #bbc9cf;
+    box-shadow: 0 9px 22px #10243914;
+  }
+
+  .logo:hover::after { transform: scaleX(1); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-pci-motion=paused])) .logo:hover { transform: translateY(-3px); }
+  :global(html:not([data-pci-motion=paused])) .logo:hover img { transform: scale(1.085); }
+}
+
+@media (width < 960px) {
+  .logos { --columns: 3; }
+}
+
+@media (width < 680px) {
+  .showcase :global(.client-tabs) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .showcase :global(.client-tabs) button {
+    padding: .5rem .25rem;
+    font-size: .8rem;
+  }
+
+  .showcase .logos {
+    --columns: 2;
+    --gap: 8px;
+  }
+
+  .logo { height: clamp(106px, 30vw, 136px); padding: 8px; }
+  .logo img { height: clamp(78px, 22vw, 100px); }
 }
 
 .directory {

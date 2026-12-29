@@ -55,7 +55,7 @@ export function ClientDirectory({ filters, children }: { filters: SearchParams; 
           <h2 id="client-logos-heading">Client logos</h2>
           <a className={styles.jump} href="#client-directory">Search the client directory <span aria-hidden="true">↓</span></a>
         </header>
-        <Clients all />
+        <Clients />
       </section>
 
       <section className={styles.directory} aria-labelledby="client-directory">
