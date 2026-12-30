@@ -5,6 +5,7 @@ import { productStructure, type ProductFamily } from '@/content/product-structur
 import { reachExports, reachIndiaCount } from '@/content/reach'
 import { Arrow, Kicker, Picture } from './site'
 import { PciLogo3D } from './pci-logo-3d'
+import { CableJourney } from './cable-journey'
 import { AboutMotion } from './about-motion'
 import styles from './about-page.module.css'
 
@@ -41,26 +42,9 @@ const journey = [
   {year:'2025', text:'First 33 kV covered conductor'},
 ]
 
-const adeep = ['Transmission and distribution line hardware', 'Tubular poles', 'Galvanised structures and towers', 'Cable drums of every type']
-
 const d = (i: number) => ({'--d':i} as CSSProperties)
 /** Height of the journey wire (a quadratic sag, 6 → 46 → 6 in a 40 px strip) at fraction t, as an offset for the node. */
 const sag = (t: number) => 6 + 80 * t * (1 - t) - 32.5
-
-/** A lattice transmission tower in line art, for the ADEEP Industries panel. */
-function TowerArt() {
-  const legs = 'M60 236 82 64M140 236 118 64M82 64 92 18h16l10 46'
-  const braces = Array.from({length:7}, (_, k) => {
-    const y0 = 236 - k * 24.6, y1 = y0 - 24.6
-    const x = (y: number) => 60 + (236 - y) * (22 / 172)
-    return `M${x(y0)} ${y0} ${200 - x(y1)} ${y1}M${200 - x(y0)} ${y0} ${x(y1)} ${y1}M${x(y1)} ${y1}H${200 - x(y1)}`
-  }).join('')
-  return <svg className={styles.tower} viewBox="0 0 200 250" aria-hidden="true" focusable="false">
-    <path d={legs + braces} />
-    <path d="M30 64h140M44 100h112M36 64v10M164 64v10M50 100v10M150 100v10M92 18l-40 46M108 18l40 46" />
-    <path className={styles.towerWire} d="M-40 76 Q 0 96 36 74M164 74Q 200 96 240 76M-40 112Q 10 130 50 110M150 110Q 190 130 240 112"/>
-  </svg>
-}
 
 export function AboutPage({ title, intro, children }: { title: string; intro: string; children?: ReactNode }) {
   const isDefault = title === aboutHeadline
@@ -168,30 +152,13 @@ export function AboutPage({ title, intro, children }: { title: string; intro: st
       </div>
     </section>
 
-    <section className={`section ${styles.beyond}`} aria-labelledby="beyond">
+    <section className={styles.beyond} aria-labelledby="beyond">
       <div className="wrap">
-        <div className={styles.sectionHead} data-reveal>
-          <div><Kicker>Beyond cables</Kicker><h2 id="beyond">From the drum to the finished line.</h2></div>
-          <p>PCI is growing past manufacturing into projects and line hardware, so one group can support a transmission or distribution line from end to end.</p>
+        <div data-reveal>
+          <Kicker>Beyond cables</Kicker>
+          <h2 id="beyond">From the drum to the finished line.</h2>
         </div>
-        <div className={styles.beyondGrid}>
-          <article className={styles.epc} data-reveal>
-            <div className={styles.epcImage}><Picture src="/media/2024-01-epc.webp" alt="An outdoor electrical substation with a power transformer" sizes="(max-width: 820px) 90vw, 50vw"/></div>
-            <div className={styles.epcBody}>
-              <p className={styles.tag}>EPC and turnkey contracting</p>
-              <h3>Building substations, not just supplying them.</h3>
-              <p>PCI now takes on EPC and turnkey work for power transmission and distribution, including a <strong>₹45 crore</strong> project from Assam Power Distribution Company Ltd to build a new substation.</p>
-            </div>
-          </article>
-          <article className={styles.adeep} data-reveal style={d(1)}>
-            <TowerArt/>
-            <p className={styles.tag}>Sister concern</p>
-            <h3>ADEEP Industries</h3>
-            <p>Manufactures the hardware and structures that carry PCI’s conductors.</p>
-            <ul role="list">{adeep.map(a => <li key={a}>{a}</li>)}</ul>
-          </article>
-        </div>
-        <p className={styles.umbrella} data-reveal>Our aim: every support and solution a transmission and distribution line needs, <span>under one umbrella.</span></p>
+        <CableJourney/>
       </div>
     </section>
 

@@ -126,29 +126,15 @@
 .lab figcaption { position: absolute; left: 0; bottom: 0; padding: .55rem .9rem; background: #0b2238e6; color: #fff; font-size: .7rem; font-weight: 700; letter-spacing: .06em; }
 
 /* ---------- Beyond cables ---------- */
-.beyond { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse 60% 80% at 15% 20%, #18405c, #0b2238 60%, #071a2b); color: #fff; }
-.beyond .sectionHead > p, .beyond p { color: #cddbe6; }
-.beyond :global(.kicker) { color: #ffb47a; }
-.beyondGrid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: max(18px,0.9783rem); }
-.epc { display: grid; grid-template-rows: auto 1fr; background: #ffffff0b; border: 1px solid #ffffff1f; }
-.epcImage { position: relative; aspect-ratio: 16 / 7; overflow: hidden; }
-.epcImage img { object-fit: cover; }
-.epcBody, .adeep { padding: max(26px,1.413rem) max(26px,1.413rem) max(30px,1.6304rem); }
-.epcBody { display: flex; flex-direction: column; gap: .8rem; align-items: flex-start; }
-.epc h3, .adeep h3 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); max-width: 18ch; }
-.epc strong { color: #ffc68f; }
-.epc :global(.text-link):hover { color: #ffb47a; }
-.tag { font-size: .67rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; color: #ffb47a !important; }
-.adeep { position: relative; display: flex; flex-direction: column; gap: .8rem; background: linear-gradient(160deg, #fd8b01 0%, #e46d00 100%); color: #1a1205; overflow: hidden; }
-.adeep p { color: #3a2408; position: relative; }
-.adeep .tag { color: #3a2408 !important; }
-.adeep h3 { color: #1a1205; position: relative; }
-.adeep ul { list-style: none; padding: 0; margin: .4rem 0 0; position: relative; }
-.adeep li { padding: .55rem 0; border-top: 1px solid #1a120533; font-weight: 700; font-size: .9rem; }
-.tower { order: 9; align-self: flex-end; margin: auto min(-6px,-0.3261rem) min(-30px,-1.6304rem) 0; width: 58%; max-width: max(230px,12.5rem); height: auto; fill: none; stroke: #1a120561; stroke-width: 1.5; stroke-linejoin: round; }
-.towerWire { stroke: #1a120566; }
-.umbrella { margin-top: clamp(max(40px,2.1739rem), 6vw, max(70px,3.8043rem)); max-width: 26ch; font-size: clamp(1.8rem, 3.6vw, 3rem); font-weight: 700; line-height: 1.1; letter-spacing: -.04em; color: #fff !important; text-wrap: balance; }
-.umbrella span { color: #ffb35c; }
+.beyond {
+  overflow: hidden;
+  padding-block: clamp(44px, 5vw, 84px) clamp(32px, 4vw, 66px);
+  text-align: center;
+  color: white;
+  background: radial-gradient(ellipse 65% 100% at 30% 20%, #18405c, #0b2238 65%, #071a2b);
+}
+.beyond :global(.kicker) { justify-content: center; color: #ffb47a; }
+.beyond h2 { font-size: clamp(2rem, 4vw, 3.9rem); text-wrap: balance; }
 
 /* ---------- Journey: a conductor span with a node per milestone ---------- */
 .journey { background: var(--paper); }
@@ -182,7 +168,7 @@
   .qualityLayout { grid-template-columns: 1fr; }
 }
 @media (max-width: 820px) {
-  .heroLayout, .whoLayout, .beyondGrid { grid-template-columns: 1fr; }
+  .heroLayout, .whoLayout { grid-template-columns: 1fr; }
   .heroLayout { padding-bottom: max(28px,1.5217rem); }
   .logoStage { max-width: max(560px,30.4348rem); width: 100%; justify-self: center; }
   .rangeGrid { grid-template-columns: 1fr; }

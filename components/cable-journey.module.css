@@ -1,0 +1,81 @@
+.scene {
+  display: block;
+  width: 100%;
+  max-width: 1380px;
+  aspect-ratio: 1200 / 280;
+  margin: clamp(24px, 3vw, 52px) auto 0;
+  overflow: visible;
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  --copper: #ff902d;
+}
+
+.filaments { stroke: #8fcfff; stroke-width: 2.4; }
+.steel { stroke: #e5f6ff; }
+.machine { stroke: #48aefa; stroke-width: 2.5; }
+.braces { stroke: #62aff1; stroke-width: 1.6; }
+.ground { stroke: #5988aa; stroke-width: 1; }
+.orange, .windings { stroke: var(--copper); stroke-width: 3; }
+.insulation { stroke: var(--copper); stroke-width: 9; }
+.line { stroke: var(--copper); stroke-width: 4; }
+.trace { stroke: #fff6d9; stroke-width: 3; opacity: 0; }
+.guide { stroke: #619ac5; stroke-width: 1.8; }
+.filaments .trace { stroke: var(--copper); stroke-width: 3.5; }
+.narrow { display: none; }
+
+/* On phones, the wire doubles back to a second row with the same drum and towers. */
+@media (max-width: 700px) {
+  .scene { aspect-ratio: 700 / 490; }
+  .layout { transform: scale(calc(1200 / 700)); }
+  .factory { transform: translate(50px, -28px); }
+  .network { transform: translate(-505px, 200px); }
+  .wide { display: none; }
+  .narrow { display: inline; }
+  .steel, .braces, .filaments, .machine { stroke-width: 3; }
+  .line { stroke-width: 5; }
+}
+
+@keyframes pass {
+  0% { stroke-dashoffset: .16; opacity: 0; }
+  2%, 18% { opacity: 1; }
+  20%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+
+@keyframes turn {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes wind {
+  0%, 8%, 100% { stroke: var(--copper); }
+  3% { stroke: #fff6d9; }
+}
+
+@keyframes stringLine {
+  0%, 66.67% { stroke-dashoffset: 1; opacity: 1; }
+  84%, 96% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes strand {
+  to { transform: translateX(12px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-pci-motion=paused])) .scene[data-visible=true] {
+    --play: running;
+  }
+
+  .trace {
+    stroke-dasharray: .16 1;
+    animation: pass 7.5s linear infinite var(--play, paused);
+  }
+
+  .line .trace { stroke-width: 5; }
+  .windings path + path { animation: wind 7.5s linear infinite var(--play, paused); }
+  .stringing { animation: stringLine 7.5s linear infinite var(--play, paused); }
+  :global(html:not([data-pci-motion=paused])) .scene[data-visible] .stringing { stroke-dasharray: 1; }
+  .twist { animation: strand .55s linear infinite var(--play, paused); }
+  .spokes { animation: turn 8s linear infinite var(--play, paused); }
+}

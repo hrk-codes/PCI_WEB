@@ -11,8 +11,13 @@ export function AboutMotion() {
   useEffect(() => {
     const root = document.querySelector<HTMLElement>('[data-about]')
     if (!root) return
+    const scene = root.querySelector<SVGSVGElement>('[data-cable-journey]')
+    const playback = new IntersectionObserver(([entry]) => {
+      if (scene) scene.dataset.visible = String(entry.isIntersecting)
+    })
+    if (scene) playback.observe(scene)
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.pciMotion === 'paused'
-    if (still) return
+    if (still) return () => playback.disconnect()
     const blocks = [...root.querySelectorAll<HTMLElement>('[data-reveal]')]
     // Only hide what is still below the fold, so nothing already on screen flickers.
     for (const el of blocks) if (el.getBoundingClientRect().top > innerHeight * .92) el.dataset.reveal = 'waiting'
@@ -45,7 +50,7 @@ export function AboutMotion() {
       }
     }, {rootMargin:'120% 0px'})
     blocks.forEach(el => { observer.observe(el); if (el.dataset.reveal === 'waiting') preload.observe(el) })
-    return () => { observer.disconnect(); preload.disconnect(); frames.forEach(cancelAnimationFrame) }
+    return () => { playback.disconnect(); observer.disconnect(); preload.disconnect(); frames.forEach(cancelAnimationFrame) }
   }, [])
   return null
 }
