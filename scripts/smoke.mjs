@@ -55,7 +55,7 @@ assert.equal(admin.status,200,'Admin interface')
 const denied = await fetchPath('/api/cms/inquiries/')
 assert.ok([401,403].includes(denied.status),'Inquiries are private')
 const json = (data, cookie) => ({
-  method:'POST', headers:{'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}, body:JSON.stringify(data),
+  method:'POST', headers:{'Content-Type':'application/json',Origin:base,...(cookie?{Cookie:cookie}:{})}, body:JSON.stringify(data),
 })
 const invalid = await fetchPath('/api/inquiries/',json({kind:'quote'}))
 assert.equal(invalid.status,400,'Missing details are rejected')
@@ -79,6 +79,11 @@ if (process.env.PCI_SMOKE_WRITE==='1') {
   assert.equal(inbox.status,200,'Authenticated staff can see submissions')
   const records = (await inbox.json()).docs
   for (const kind of ['quote','contact','career','vendor']) assert.ok(records.some(d=>d.kind===kind && d.email===email),kind+' record visible in CMS')
-  assert.equal(records.find(d=>d.kind==='quote' && d.email===email).product,'acsr')
+  const quote = records.find(d=>d.kind==='quote' && d.email===email)
+  assert.equal(quote.product,'acsr')
+  const patch = await fetchPath('/api/cms/inquiries/'+quote.id+'/',{...json({status:'reviewing',notes:'Called back',name:'Changed'},cookie),method:'PATCH'})
+  assert.equal(patch.status,200,'Staff can update an enquiry')
+  const saved = (await patch.json()).doc
+  assert.deepEqual([saved.status,saved.notes,saved.name],['reviewing','Called back','Test submission'],'Staff notes save and the submitted name stays')
 }
 console.log('Verified '+unique.size+' pages, '+assets.size+' linked media files, '+redirectEntries.length+' redirects, sitemap, 404, and private submissions.')

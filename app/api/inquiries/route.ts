@@ -1,17 +1,22 @@
 import { createHmac } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { catalogue, payload } from '@/lib/content'
+import { canAlert, inquiryKinds, sendInquiryAlert } from '@/lib/inquiries'
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status, headers: { 'Cache-Control':'no-store' } })
-const kinds = ['quote','contact','career','vendor']
+const kinds: string[] = inquiryKinds.map(kind => kind.value)
 const limits = { name:100, email:200, phone:24, company:160, message:3000, product:100, kind:16, consent:8, website:200, source:300 }
-const recipients: Record<string, string | undefined> = {
-  quote:process.env.SALES_EMAIL, contact:process.env.SALES_EMAIL, career:process.env.HR_EMAIL, vendor:process.env.PROCUREMENT_EMAIL,
+/** Same check as Next's Server Actions: the page's host must be the host the request was sent to. `nextUrl.origin` is
+ *  the server's own name (localhost when it is bound to 127.0.0.1), which refused every form opened at another address. */
+function sameSite(request: NextRequest, origin: string) {
+  if (origin === process.env.NEXT_PUBLIC_SITE_URL) return true
+  const host = request.headers.get('x-forwarded-host')?.split(',')[0].trim() || request.headers.get('host')
+  try { return new URL(origin).host === host } catch { return false }
 }
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get('origin')
-  if (origin && origin !== request.nextUrl.origin && origin !== process.env.NEXT_PUBLIC_SITE_URL) return fail('This request was not allowed.',403)
+  if (origin && !sameSite(request, origin)) return fail('This request was not allowed.',403)
   if (!request.headers.get('content-type')?.startsWith('application/json')) return fail('Send JSON.',415)
   if (Number(request.headers.get('content-length')) > 16000) return fail('The submission is too large.',413)
   let raw
@@ -44,17 +49,9 @@ export async function POST(request: NextRequest) {
     const submitterKey = createHmac('sha256',process.env.PAYLOAD_SECRET!).update(ip).digest('hex')
     const recent = await cms.count({ collection:'inquiries', where:{ and:[{submitterKey:{equals:submitterKey}},{createdAt:{greater_than_equal:new Date(Date.now()-900000).toISOString()}}] } })
     if (recent.totalDocs >= 5) return fail('Too many submissions. Try again in 15 minutes.',429)
-    const to = recipients[kind]
-    const sendEmail = Boolean(to && process.env.MAIL_FROM && process.env.RESEND_API_KEY)
+    const sendEmail = canAlert(kind)
     const entry = await cms.create({ collection:'inquiries', overrideAccess:true, data:{ kind, name, email, phone, company, message, product, source:/^\/[a-z0-9/-]*$/i.test(source)?source:'', submitterKey, status:'new', emailStatus:sendEmail?'pending':'not-configured' } })
-    if (sendEmail) {
-      let sent = false
-      try {
-        const result = await fetch('https://api.resend.com/emails', { method:'POST', headers:{ Authorization:'Bearer '+process.env.RESEND_API_KEY, 'Content-Type':'application/json', 'Idempotency-Key':'pci-inquiry/'+entry.id }, body:JSON.stringify({ from:process.env.MAIL_FROM, to:[to], subject:'New PCI website '+kind+' submission', text:'A new submission is ready for staff review in the PCI website CMS. Reference: '+entry.id }), signal:AbortSignal.timeout(6000) })
-        sent = result.ok
-      } catch { /* The inquiry is already saved. */ }
-      await cms.update({ collection:'inquiries', id:entry.id, data:{ emailStatus:sent?'sent':'failed' } }).catch(()=>console.error('Could not update inquiry notification status'))
-    }
+    if (sendEmail) await sendInquiryAlert(cms, { id:entry.id, kind })
     return NextResponse.json({ ok:true }, { status:201, headers:{'Cache-Control':'no-store'} })
   } catch {
     console.error('Inquiry could not be stored')

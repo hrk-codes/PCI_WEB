@@ -1,0 +1,60 @@
+/* PCI staff area. Uses the admin's own theme variables, so light and dark both work. */
+.pci-dashboard{--pci-line:var(--theme-elevation-150);--pci-quiet:var(--theme-elevation-600);display:grid;grid-template-columns:minmax(0,1fr);gap:36px;padding-block:32px 72px}
+.pci-dashboard :is(h1,h2,p,ul){margin:0}
+.pci-dashboard ul{list-style:none;padding:0}
+.pci-dashboard header p{margin-top:6px;color:var(--pci-quiet);font-size:17px}
+.pci-dashboard a:focus-visible,.pci-tabs a:focus-visible,.pci-button:focus-visible,.pci-link:focus-visible{outline:2px solid #ff7444;outline-offset:2px}
+.pci-notice{padding:14px 18px;border:1px solid var(--theme-elevation-200);border-radius:4px;background:var(--theme-elevation-50);line-height:1.55;overflow-wrap:anywhere}
+.pci-notice[data-tone=warning]{border-color:var(--theme-warning-500);background:var(--theme-warning-50)}
+.pci-kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pci-kinds a{display:grid;gap:6px;height:100%;padding:20px;border:1px solid var(--pci-line);border-radius:4px;background:var(--theme-elevation-0);color:inherit;text-decoration:none;transition:border-color .15s}
+.pci-kinds a:hover{border-color:var(--theme-elevation-500)}
+.pci-kinds strong{font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--pci-quiet)}
+.pci-kinds [data-new]{border-color:#ff7444}
+.pci-kinds [data-new] strong{color:var(--theme-text)}
+.pci-kinds small{font-size:15px;font-weight:400}
+.pci-kinds em{font-style:normal;color:var(--pci-quiet)}
+.pci-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:12px}
+.pci-scroll{overflow-x:auto}
+.pci-table{width:100%;border-collapse:collapse}
+.pci-table :is(th,td){padding:12px 16px 12px 0;border-bottom:1px solid var(--pci-line);text-align:left;vertical-align:top}
+.pci-table th{font-weight:400;color:var(--pci-quiet)}
+.pci-table td small{display:block;margin-top:2px;font-size:inherit;color:var(--pci-quiet)}
+.pci-table td:nth-child(4){white-space:nowrap}
+.pci-links{display:flex;flex-wrap:wrap;gap:10px}
+.pci-links a{display:block;padding:10px 16px;border:1px solid var(--pci-line);border-radius:4px;color:inherit;text-decoration:none}
+.pci-links a:hover{border-color:var(--theme-elevation-500)}
+.pci-pill{display:inline-block;padding:2px 9px;border-radius:3px;background:var(--theme-elevation-100);color:var(--theme-elevation-800);white-space:nowrap}
+.pci-pill[data-value=new]{background:#ff7444;color:#081b2e}
+.pci-pill[data-value=reviewing]{background:var(--theme-warning-150);color:var(--theme-warning-900)}
+.pci-pill:is([data-value=closed],[data-value=sent]){background:var(--theme-success-150);color:var(--theme-success-900)}
+.pci-pill[data-value=failed]{background:var(--theme-error-150);color:var(--theme-error-900)}
+.pci-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-block:4px 20px}
+.pci-tabs a{padding:7px 13px;border:1px solid var(--theme-elevation-150);border-radius:4px;color:inherit;text-decoration:none}
+.pci-tabs a:hover{border-color:var(--theme-elevation-500)}
+.pci-tabs a[aria-current]{border-color:var(--theme-elevation-900);background:var(--theme-elevation-900);color:var(--theme-elevation-0)}
+.pci-contact{margin-bottom:28px;padding:24px;border:1px solid var(--theme-elevation-150);border-radius:4px;background:var(--theme-elevation-50)}
+.pci-contact :is(p,blockquote){margin:0 0 14px}
+.pci-contact__meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--theme-elevation-600)}
+.pci-contact__meta strong{color:var(--theme-text)}
+.pci-contact blockquote{padding:0;border:0;font-size:17px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.pci-contact__actions{display:flex;flex-wrap:wrap;gap:10px}
+.pci-contact .pci-contact__alert{margin:0;color:var(--theme-elevation-600)}
+.pci-button{padding:10px 16px;border:1px solid #ff7444;border-radius:4px;background:#ff7444;color:#081b2e;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.pci-button--quiet{border-color:var(--theme-elevation-300);background:none;color:var(--theme-text)}
+.pci-link{padding:0;border:0;background:none;color:var(--theme-text);font:inherit;text-decoration:underline;cursor:pointer}
+.pci-link:disabled{cursor:default;text-decoration:none}
+.pci-logo{display:grid;justify-items:center;gap:12px;font-size:18px}
+.pci-logo img{box-sizing:content-box;padding:14px 18px;border-radius:6px;background:#fff}
+.pci-icon{border-radius:3px;background:#fff}
+@media(max-width:1024px){.pci-kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.pci-kinds{grid-template-columns:minmax(0,1fr);gap:10px}}
+/* On a phone each enquiry is a short block: name and status, then type, product and time. */
+@media(max-width:640px){
+  .pci-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .pci-table :is(tbody,td){display:block}
+  .pci-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding-block:14px;border-bottom:1px solid var(--pci-line)}
+  .pci-table td{padding:0;border:0}
+  .pci-table td:nth-child(n+2):nth-child(-n+4){grid-column:1/-1;color:var(--pci-quiet)}
+  .pci-table td:last-child{grid-area:1/2}
+}
