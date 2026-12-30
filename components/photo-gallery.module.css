@@ -1,7 +1,7 @@
 .gallery {
   position: relative;
   container-type: inline-size;
-  padding-block: clamp(1.25rem, 2vw, 2rem) clamp(4rem, 6vw, 7rem);
+  padding-block: clamp(1.25rem, 2vw, calc(36.8 * var(--s))) clamp(4rem, 6vw, calc(128.8 * var(--s)));
 }
 .crumb {
   display: flex;

@@ -72,6 +72,10 @@ export function AboutCable() {
       el.style.setProperty('--story-header', `${headerHeight}px`)
       mode = reduced.matches || document.documentElement.dataset.pciMotion === 'paused' || skipped ? 'static' : large.matches ? 'cinematic' : 'flow'
       el.dataset.mode = mode
+      // The opened cable is about 1.35 × the stage height long. In a narrow or tall window it would run underneath
+      // labels beside it, so they move into the free corners and the canvas takes the full width.
+      const stage = el.querySelector<HTMLElement>('.about-composition')!
+      el.dataset.labels = mode === 'cinematic' && stage.clientHeight * 1.35 > stage.clientWidth * .48 * 1.3 ? 'corners' : 'sides'
       if (wasPinned && mode !== 'cinematic' && rect.top < headerHeight && rect.bottom > headerHeight) {
         window.scrollTo({top:scrollY + rect.top - headerHeight, behavior:'instant'})
       }

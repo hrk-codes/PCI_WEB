@@ -33,7 +33,8 @@ export function createEarthScene(host:HTMLElement,data:EarthData,initial:ReachSt
   function trackG<G extends T.BufferGeometry>(g:G){geometries.push(g);return g}
   function trackM<M extends T.Material>(m:M){materials.push(m);return m}
   const map=document.createElement('canvas');map.width=2048;map.height=1024
-  const ctx=map.getContext('2d')!
+  // Kept in main memory: reading the pixels back from the GPU (for the relief below) stalled the scroll.
+  const ctx=map.getContext('2d',{willReadFrequently:true})!
   ctx.fillStyle='#082239';ctx.fillRect(0,0,map.width,map.height)
   function path(poly:number[][][],offset:number){
     ctx.beginPath()
@@ -52,7 +53,7 @@ export function createEarthScene(host:HTMLElement,data:EarthData,initial:ReachSt
   for(const poly of data.land)for(const offset of [-1,0,1]){path(poly,offset);ctx.fill('evenodd');ctx.stroke()}
   const texture=new T.CanvasTexture(map);texture.colorSpace=T.SRGBColorSpace;textures.push(texture)
   const relief=document.createElement('canvas');relief.width=2048;relief.height=1024
-  const rctx=relief.getContext('2d')!;rctx.drawImage(map,0,0)
+  const rctx=relief.getContext('2d',{willReadFrequently:true})!;rctx.drawImage(map,0,0)
   const pixels=rctx.getImageData(0,0,2048,1024)
   for(let i=0;i<pixels.data.length;i+=4){const value=pixels.data[i]>30?180:0;pixels.data[i]=value;pixels.data[i+1]=value;pixels.data[i+2]=value}
   rctx.putImageData(pixels,0,0)

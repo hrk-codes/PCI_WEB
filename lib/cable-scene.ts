@@ -34,7 +34,8 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
   const camera = new T.PerspectiveCamera(32,1,.1,50)
   const cameraHome = new T.Vector3(4,4.7,10)
   const lookAt = new T.Vector3(0,.05,0)
-  let cameraScale = 1
+  // Camera distance for the opened cable and for the settled range (they need different widths).
+  let openScale = 1, settledScale = 1
   // Product-photography reflections (strip softboxes), so metal and PVC catch real highlights.
   const environment = createStudioEnvironment(renderer)
   scene.environment = environment.texture
@@ -285,7 +286,7 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
     earthCurrent.curStrength.value=.6*live*(.55+.45*Math.abs(Math.sin(seconds*7.3)*Math.sin(seconds*2.1)))
     bareHalo.mesh.visible=earthHalo.mesh.visible=pulseOn
     bareSparks.update(seconds,live);copperSparks.update(seconds,live*.8);dust.update(seconds,Math.max(live,tl.companions*.6))
-    camera.position.copy(cameraHome).multiplyScalar(cameraScale*lerp(.9,1,settle))
+    camera.position.copy(cameraHome).multiplyScalar(lerp(openScale*.9,settledScale,settle))
     camera.lookAt(lookAt)
     renderer.render(scene,camera)
     if (renderer.getContext().isContextLost()) return
@@ -325,7 +326,11 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
     renderer.setPixelRatio(Math.min(quality,Math.max(1,Math.sqrt(pixelBudget/(width*height)))))
     renderer.setSize(width,height,false)
     camera.aspect=width/height
-    cameraScale=.82*Math.max(1,1.06/camera.aspect)
+    // Step back whenever the window is too narrow for the composition, so nothing is ever cut off at the sides:
+    // the opened cable needs 1.5 × the canvas height in width, the settled range about 1 ×.
+    const pinned=section.dataset.mode==='cinematic'
+    openScale=.82*Math.max(1,pinned?1.5*height/(width*.96):1.06/camera.aspect)
+    settledScale=.82*Math.max(1,pinned&&art?height/(art.clientWidth*1.06):1.06/camera.aspect)
     camera.updateProjectionMatrix()
     measure();request()
   }
@@ -343,10 +348,10 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
   // below the fold, not at the moment it scrolls in.
   const intersection=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)request();else suspend()},{rootMargin:'100% 0px'})
   const seen=new IntersectionObserver(entries=>{onScreen=entries[0].isIntersecting;if(onScreen)request()})
-  const modeObserver=new MutationObserver(()=>{measure();request()})
+  const modeObserver=new MutationObserver(resize)
   host.append(canvas)
   resizeObserver.observe(host);if(art)resizeObserver.observe(art);intersection.observe(host);seen.observe(host)
-  modeObserver.observe(section,{attributes:true,attributeFilter:['data-mode']})
+  modeObserver.observe(section,{attributes:true,attributeFilter:['data-mode','data-labels']})
   section.addEventListener('pci-cable-progress',onProgress)
   host.addEventListener('pointermove',pointer);host.addEventListener('pointerleave',leave)
   canvas.addEventListener('webglcontextlost',lost);canvas.addEventListener('webglcontextrestored',restored)

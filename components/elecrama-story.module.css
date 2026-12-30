@@ -3,21 +3,21 @@
 }
 
 .hero {
-  padding-block: clamp(1.35rem, 2.5vw, 2.35rem) clamp(1.6rem, 4vw, 3.6rem);
+  padding-block: clamp(1.35rem, 2.5vw, calc(43.2 * var(--s))) clamp(1.6rem, 4vw, calc(66.2 * var(--s)));
   color: #fff;
   background: radial-gradient(ellipse at 86% 18%, #234b64 0%, transparent 60%), #0b2238;
 }
 
 .breadcrumbs {
   flex-wrap: wrap;
-  margin-bottom: clamp(.85rem, 2vw, 1.5rem);
+  margin-bottom: clamp(.85rem, 2vw, calc(27.6 * var(--s)));
 }
 
 .heroLayout {
   display: grid;
   grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
   align-items: center;
-  gap: clamp(1.25rem, 4.5vw, 4.2rem);
+  gap: clamp(1.25rem, 4.5vw, calc(77.3 * var(--s)));
 }
 
 .heroCopy :global(.kicker) { color: #ffad8c; margin-bottom: .85rem; }
@@ -40,7 +40,7 @@
   align-items: baseline;
   gap: .45rem;
   width: fit-content;
-  margin-top: clamp(1rem, 2vw, 1.7rem);
+  margin-top: clamp(1rem, 2vw, calc(31.3 * var(--s)));
   padding-top: .65rem;
   border-top: 1px solid #ffffff38;
   color: #bad0dc;
@@ -70,15 +70,15 @@
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, .72fr);
   align-items: start;
-  gap: clamp(1.4rem, 5vw, 4.75rem);
-  padding-block: clamp(1.6rem, 4vw, 3.5rem);
+  gap: clamp(1.4rem, 5vw, calc(87.4 * var(--s)));
+  padding-block: clamp(1.6rem, 4vw, calc(64.4 * var(--s)));
 }
 .storyCopy { max-width: 67ch; }
 .article h2 { font-size: clamp(1.55rem, 1.15rem + 1.4vw, 2.5rem); line-height: 1.08; }
 .storyCopy > p { margin-top: .78rem; line-height: 1.7; }
 .storyCopy :global(.rich) { margin-top: .78rem; }
 .exhibited {
-  padding: clamp(.85rem, 1.4vw, 1.25rem);
+  padding: clamp(.85rem, 1.4vw, calc(23 * var(--s)));
   border: 1px solid var(--line);
   border-top: 2px solid var(--orange);
   background: var(--white);
@@ -90,11 +90,11 @@
 .exhibited a svg { flex: none; color: var(--orange-dark); }
 .exhibited a:hover { color: var(--orange-dark); }
 
-.gallery { padding-block: clamp(1.5rem, 3.6vw, 3.25rem); border-top: 1px solid var(--line); background: var(--soft); }
+.gallery { padding-block: clamp(1.5rem, 3.6vw, calc(59.8 * var(--s))); border-top: 1px solid var(--line); background: var(--soft); }
 .photoGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.65rem, 1.4vw, 1.35rem);
+  gap: clamp(.65rem, 1.4vw, calc(24.8 * var(--s)));
   margin-top: 1.05rem;
 }
 .photoGrid figure { display: flex; flex-direction: column; border: 1px solid #ccd6d3; background: var(--white); }
@@ -102,9 +102,9 @@
 .galleryNotes {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: clamp(1.1rem, 4vw, 3.25rem);
-  margin-top: clamp(1rem, 2.4vw, 2rem);
-  padding: clamp(1rem, 2vw, 1.65rem);
+  gap: clamp(1.1rem, 4vw, calc(59.8 * var(--s)));
+  margin-top: clamp(1rem, 2.4vw, calc(36.8 * var(--s)));
+  padding: clamp(1rem, 2vw, calc(30.4 * var(--s)));
   border: 1px solid var(--line);
   border-left: 2px solid var(--orange);
   background: var(--white);

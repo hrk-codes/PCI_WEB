@@ -6,7 +6,7 @@
 .hero {
   position: relative;
   isolation: isolate;
-  padding-block: clamp(1.75rem, 3.6vw, 3.25rem);
+  padding-block: clamp(1.75rem, 3.6vw, calc(59.8 * var(--s)));
   color: #fff;
   background: radial-gradient(ellipse at 84% 5%, #224963, transparent 65%), #0d273e;
 }
@@ -25,7 +25,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, .64fr);
   align-items: end;
-  gap: clamp(1.3rem, 4vw, 3.5rem);
+  gap: clamp(1.3rem, 4vw, calc(64.4 * var(--s)));
 }
 
 .heroCopy :global(.breadcrumbs) { margin-bottom: 1.25rem; }
@@ -119,9 +119,9 @@
 
 .spine {
   --year-width: clamp(9.5rem, 17vw, 13rem);
-  --year-gap: clamp(1.3rem, 2.7vw, 3rem);
+  --year-gap: clamp(1.3rem, 2.7vw, calc(55.2 * var(--s)));
   position: relative;
-  padding-block: clamp(1.8rem, 3.7vw, 3.4rem);
+  padding-block: clamp(1.8rem, 3.7vw, calc(62.6 * var(--s)));
 }
 
 .spine::before {
@@ -138,7 +138,7 @@
   column-gap: var(--year-gap);
   scroll-margin-top: calc(var(--milestone-toolbar, 3.75rem) + .8rem);
 }
-.year + .year { margin-top: clamp(1.5rem, 3vw, 2.75rem); }
+.year + .year { margin-top: clamp(1.5rem, 3vw, calc(50.6 * var(--s))); }
 
 .yearHead { position: relative; align-self: start; padding: .65rem 1rem 0 0; }
 .yearHead::after {
@@ -172,7 +172,7 @@
   display: grid;
   grid-template-columns: minmax(5rem, 7.6rem) minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: clamp(.65rem, 1.6vw, 1.45rem);
+  column-gap: clamp(.65rem, 1.6vw, calc(26.7 * var(--s)));
   padding-block: .82rem;
 }
 .entry + .entry { border-top: 1px solid var(--line); }
@@ -198,7 +198,7 @@
 .entryLink:hover { text-decoration: underline; text-underline-offset: .22em; }
 
 .additional { margin-bottom: 1.8rem; }
-.more { padding-block: clamp(1.65rem, 3.6vw, 2.7rem); background: var(--navy); color: #fff; }
+.more { padding-block: clamp(1.65rem, 3.6vw, calc(49.7 * var(--s))); background: var(--navy); color: #fff; }
 .moreLayout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
 .more h2 { font-size: clamp(1.7rem, 2.8vw, 2.4rem); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.25rem; }

@@ -12,6 +12,10 @@ The Quick info panel keeps the product catalogue, product range, quote request a
 
 Review the homepage, catalogue, product pages and forms at desktop and phone widths. Verify that the motion never hides text or controls, links keep their original meaning, and the site works with just a keyboard. Run the production checks against a separate database, then review the public copy and email delivery in protected staging before changing the domain.
 
+## Spacing: one formula
+
+The reference is a 1920 × 1080 desktop, where one unit is 1px. Write gaps, margins and padding as `calc(24 * var(--s))`. `--s` is a fixed share of the screen width, so layout gaps keep the same proportion from a 1366px laptop to a 4K display; `--u` follows the text size and is for small space (under 24) beside text. `--gutter` is the side margin (6.25% of the width on desktops). At 820px and below one unit is 1px again, because phones have their own tuned layout. All three are defined at the top of `app/(site)/site.css`.
+
 ## Homepage hero: "Dawn to current"
 
 The first screen keeps the editorial PCI introduction, product and quote links, facts, and pause/play control. The current v6 film is a 32.5-second loop at native 60 fps. It retains the original 3D work inspired by the user's A–D reference clips in `D:/Hrithik_pci/htdocs/front web view/`; those source videos are not embedded. The blue cable cutaway and the separate glass-insulator close-up have been removed.

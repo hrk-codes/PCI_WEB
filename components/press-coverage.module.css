@@ -1,16 +1,16 @@
 /* Press releases: magazine pages laid on a desk, each with its issue, the leader interviewed and what they spoke about. */
 .press { --ease: cubic-bezier(.2, .75, .12, 1); max-width: max(1120px,60.8696rem); margin-inline: auto; }
 
-.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); align-items: end; gap: max(14px,0.7609rem) clamp(max(24px,1.3043rem), 4vw, max(56px,3.0435rem)); padding-bottom: max(20px,1.087rem); margin-bottom: clamp(max(24px,1.3043rem), 3vw, max(36px,1.9565rem)); border-bottom: 1px solid var(--line); }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); align-items: end; gap: calc(14 * var(--u)) clamp(calc(24 * var(--s)), 4vw, calc(56 * var(--s))); padding-bottom: calc(20 * var(--u)); margin-bottom: clamp(calc(24 * var(--s)), 3vw, calc(36 * var(--s))); border-bottom: 1px solid var(--line); }
 .intro h2 { font-size: clamp(1.8rem, 3vw, 2.7rem); max-width: 18ch; }
 .intro h2 em { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: -.03em; color: var(--orange-dark); }
 .intro p { font-size: .9rem; }
 
-.issues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(max(18px,0.9783rem), 2.4vw, max(32px,1.7391rem)); margin: 0; padding: 0; list-style: none; }
+.issues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(calc(18 * var(--u)), 2.4vw, calc(32 * var(--s))); margin: 0; padding: 0; list-style: none; }
 .issue { display: flex; flex-direction: column; }
 
 /* The page itself, on a desk: tilted a little, it straightens and lifts when pointed at. */
-.desk { position: relative; display: grid; place-items: center; padding: clamp(max(18px,0.9783rem), 2.4vw, max(30px,1.6304rem)) clamp(max(22px,1.1957rem), 3vw, max(38px,2.0652rem)); background: radial-gradient(ellipse at 50% 30%, #f1f3ee, #dfe4dd 80%); border: 1px solid var(--line); overflow: hidden; }
+.desk { position: relative; display: grid; place-items: center; padding: clamp(calc(18 * var(--u)), 2.4vw, calc(30 * var(--s))) clamp(calc(22 * var(--u)), 3vw, calc(38 * var(--s))); background: radial-gradient(ellipse at 50% 30%, #f1f3ee, #dfe4dd 80%); border: 1px solid var(--line); overflow: hidden; }
 .desk::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(#13283a0a 1px, transparent 1px), linear-gradient(90deg, #13283a0a 1px, transparent 1px); background-size: max(22px,1.1957rem) max(22px,1.1957rem); }
 .sheet { position: relative; display: block; width: 100%; background: #fff; box-shadow: 0 1px 2px #0a22331f, 0 max(14px,0.7609rem) max(30px,1.6304rem) #0a223326; transform: rotate(-2.2deg); transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
 .issue:nth-child(2) .sheet { transform: rotate(1.8deg); }
@@ -22,19 +22,19 @@
 .open { position: absolute; right: max(12px,0.6522rem); bottom: max(12px,0.6522rem); display: grid; place-items: center; width: max(38px,2.0652rem); height: max(38px,2.0652rem); border-radius: 50%; background: var(--navy); color: #fff; opacity: 0; transform: translateY(max(6px,0.3261rem)); transition: opacity .3s, transform .4s var(--ease); }
 .desk:hover .open, .desk:focus-visible .open { opacity: 1; transform: none; }
 
-.info { display: flex; flex: 1; flex-direction: column; gap: max(12px,0.6522rem); padding: max(16px,0.8696rem) 2px 0; }
-.issueLine { display: flex; flex-wrap: wrap; justify-content: space-between; gap: max(4px,0.2174rem) max(12px,0.6522rem); padding-bottom: max(10px,0.5435rem); border-bottom: 2px solid var(--navy); font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.info { display: flex; flex: 1; flex-direction: column; gap: calc(12 * var(--u)); padding: calc(16 * var(--u)) 2px 0; }
+.issueLine { display: flex; flex-wrap: wrap; justify-content: space-between; gap: calc(4 * var(--u)) calc(12 * var(--u)); padding-bottom: calc(10 * var(--u)); border-bottom: 2px solid var(--navy); font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .issueLine time { color: var(--ink); }
 .issue:first-child .issueLine { border-color: var(--orange); }
-.person { display: flex; align-items: center; gap: max(12px,0.6522rem); }
+.person { display: flex; align-items: center; gap: calc(12 * var(--u)); }
 .avatar { flex: none; width: max(46px,2.5rem); height: max(46px,2.5rem); border-radius: 50%; object-fit: cover; object-position: 50% 18%; box-shadow: 0 0 0 2px var(--white), 0 0 0 max(3px,0.163rem) var(--orange); }
 .person h3 { font-size: 1.08rem; line-height: 1.2; letter-spacing: -.02em; }
 .person p { margin-top: 2px; font-size: .76rem; font-weight: 700; color: var(--orange-dark); }
-.topics { display: grid; gap: max(6px,0.3261rem); margin: 0; padding: 0; list-style: none; }
-.topics li { position: relative; padding-left: max(16px,0.8696rem); font-size: .84rem; color: var(--ink); }
+.topics { display: grid; gap: calc(6 * var(--u)); margin: 0; padding: 0; list-style: none; }
+.topics li { position: relative; padding-left: calc(16 * var(--u)); font-size: .84rem; color: var(--ink); }
 .topics li::before { content: ''; position: absolute; left: 0; top: .62em; width: max(8px,0.4348rem); height: 2px; background: var(--orange); }
 
-.note { margin-top: clamp(max(26px,1.413rem), 3vw, max(40px,2.1739rem)); padding-top: max(16px,0.8696rem); border-top: 1px solid var(--line); font-size: .84rem; }
+.note { margin-top: clamp(calc(26 * var(--s)), 3vw, calc(40 * var(--s))); padding-top: calc(16 * var(--u)); border-top: 1px solid var(--line); font-size: .84rem; }
 .note a { font-weight: 700; color: var(--ink); text-decoration: underline; }
 
 @media (max-width: 900px) {
@@ -42,8 +42,8 @@
   .issues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 620px) {
-  .issues { grid-template-columns: minmax(0, 1fr); gap: max(28px,1.5217rem); }
-  .desk { padding: max(20px,1.087rem) 18% max(22px,1.1957rem); }
+  .issues { grid-template-columns: minmax(0, 1fr); gap: calc(28 * var(--s)); }
+  .desk { padding: calc(20 * var(--u)) 18% calc(22 * var(--u)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet, .sheet::after, .open { transition: none; }

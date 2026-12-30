@@ -23,12 +23,12 @@
 
 .stage {
   position: relative;
-  padding-block: clamp(max(58px,3.1522rem), 8vw, max(110px,5.9783rem));
+  padding-block: clamp(calc(58 * var(--s)), 8vw, calc(110 * var(--s)));
 }
 
 .grid {
   display: grid;
-  gap: clamp(1rem, 3vw, 1.75rem);
+  gap: clamp(1rem, 3vw, calc(32.2 * var(--s)));
 }
 
 /* Copy */
@@ -39,7 +39,7 @@
 }
 .copy :global(.kicker) { color: #ff9a74; margin-bottom: .85rem; }
 .copy h2 { font-size: clamp(2.5rem, 5.4vw, 5rem); line-height: .98; text-wrap: balance; }
-.details { margin-block-start: clamp(1rem, 2.2vw, 1.6rem); }
+.details { margin-block-start: clamp(1rem, 2.2vw, calc(29.4 * var(--s))); }
 .details h3 { margin-block-end: .5rem; font-size: clamp(1.2rem, 2vw, 1.6rem); }
 .details p { max-inline-size: 38ch; color: #e8e1db; line-height: 1.55; }
 .catalogue { margin-block-start: 1.3rem; }
@@ -62,7 +62,7 @@
   display: grid;
   grid-template-columns: max(34px,1.8478rem) 1fr;
   align-items: start;
-  padding: max(9px,0.4891rem) 0 max(11px,0.5978rem);
+  padding: calc(9 * var(--u)) 0 calc(11 * var(--u));
   border-top: 1px solid #ffffff1c;
   color: #9eabb4;
   transition: color .3s;
@@ -77,9 +77,9 @@
   opacity: 0;
   transition: opacity .3s;
 }
-.layerIndex { font-size: .66rem; font-weight: 800; letter-spacing: .08em; padding-top: max(3px,0.163rem); color: inherit; }
+.layerIndex { font-size: .66rem; font-weight: 800; letter-spacing: .08em; padding-top: calc(3 * var(--u)); color: inherit; }
 .layerText b { display: block; font-size: .92rem; font-weight: 700; letter-spacing: -.01em; }
-.layerText small { display: none; margin-top: max(3px,0.163rem); font-size: .78rem; line-height: 1.45; color: #d9d2cb; }
+.layerText small { display: none; margin-top: calc(3 * var(--u)); font-size: .78rem; line-height: 1.45; color: #d9d2cb; }
 .layers li[data-state=done] { color: #e8e1db; }
 .layers li[data-state=done] .layerIndex { color: #ff9a74; }
 .layers li[data-state=active] { color: #fff; }
@@ -146,8 +146,8 @@
   bottom: 6%;
   display: flex;
   align-items: baseline;
-  gap: max(12px,0.6522rem);
-  padding: max(10px,0.5435rem) max(14px,0.7609rem) max(10px,0.5435rem) max(12px,0.6522rem);
+  gap: calc(12 * var(--u));
+  padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)) calc(12 * var(--u));
   border-left: 2px solid var(--orange);
   background: linear-gradient(90deg, #0d1218d9, #0d121800);
   color: #fff;
@@ -187,14 +187,14 @@
 .scene[data-arming=yes] .toggle { border-color: #ff744466; }
 @keyframes arming { to { stroke-dashoffset: 0; } }
 .toggle [data-icon=pause] { width: max(12px,0.6522rem); height: max(12px,0.6522rem); border-left: max(4px,0.2174rem) solid currentColor; border-right: max(4px,0.2174rem) solid currentColor; }
-.toggle [data-icon=play] { width: 0; height: 0; margin-left: max(3px,0.163rem); border-top: max(7px,0.3804rem) solid transparent; border-bottom: max(7px,0.3804rem) solid transparent; border-left: max(11px,0.5978rem) solid currentColor; }
+.toggle [data-icon=play] { width: 0; height: 0; margin-left: calc(3 * var(--u)); border-top: max(7px,0.3804rem) solid transparent; border-bottom: max(7px,0.3804rem) solid transparent; border-left: max(11px,0.5978rem) solid currentColor; }
 
 /* Scroll rail */
 .rail {
   display: none;
   align-items: center;
-  gap: max(16px,0.8696rem);
-  margin-top: max(18px,0.9783rem);
+  gap: calc(16 * var(--u));
+  margin-top: calc(18 * var(--u));
   font-size: .6rem;
   font-weight: 800;
   letter-spacing: .16em;
@@ -217,14 +217,14 @@
   .film { grid-area: 1 / 5 / 3 / -1; align-self: center; margin-right: -4%; }
 
   .scene[data-mode=flow] .rail { display: flex; }
-  .rail { padding-right: max(170px,9.2391rem); }
+  .rail { padding-right: calc(170 * var(--s)); }
   .toggle { right: 2%; bottom: 6%; }
   .caption { right: calc(2% + max(56px,3.0435rem)); }
 }
 
 @media (max-width: 899px) {
   .film { margin-inline: -4%; }
-  .caption { font-size: .72rem; padding: max(7px,0.3804rem) max(10px,0.5435rem); }
+  .caption { font-size: .72rem; padding: calc(7 * var(--u)) calc(10 * var(--u)); }
   .caption b { font-size: 1.2rem; }
   .film { order: 1; }
   .layers { order: 2; }

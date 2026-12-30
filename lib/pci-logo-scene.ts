@@ -25,7 +25,8 @@ export function createPciLogoScene(host: HTMLElement, {still = false, compact = 
   renderer.toneMapping = T.NeutralToneMapping
   renderer.toneMappingExposure = 1
   renderer.shadowMap.enabled = !compact
-  renderer.shadowMap.type = T.PCFSoftShadowMap
+  // The soft-filtered type in current three.js; the old PCFSoftShadowMap is swapped for it mid-animation, recompiling.
+  renderer.shadowMap.type = T.PCFShadowMap
   renderer.domElement.setAttribute('aria-hidden', 'true')
   host.appendChild(renderer.domElement)
 

@@ -47,7 +47,9 @@ export function HeroFilm({ copy }: { copy: Copy }) {
     setPlaying(false)
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     let visible = true
-    const motionOff = () => reduced.matches || document.documentElement.dataset.pciMotion === 'paused'
+    // Data saver or a 2G connection: keep the poster and let the visitor choose to play the film.
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+    const motionOff = () => reduced.matches || connection?.saveData || /2g/.test(connection?.effectiveType ?? '') || document.documentElement.dataset.pciMotion === 'paused'
     function update() {
       const allowed = choice.current === 'play' || (choice.current === 'auto' && !motionOff())
       if (allowed && visible && !document.hidden) {

@@ -21,6 +21,10 @@ export default withPayload({
   },
   async headers() {
     return [{
+      // Photos, logos and films: reuse for a day, then refresh in the background. PDFs always check for a new edition.
+      source: '/:dir(media|geography)/:file(.*[.](?:webp|jpg|png|svg|mp4|webm|json))',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+    }, {
       // The version is part of the filename. Bump it whenever the film or poster changes.
       source: '/media/:file(pci-hero-film-[a-z]+-v[0-9]+[.][a-z0-9]+)',
       headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
