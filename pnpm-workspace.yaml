@@ -13,3 +13,8 @@ minimumReleaseAgeExclude:
   - '@next/swc-win32-arm64-msvc@16.4.5'
   - '@next/swc-win32-x64-msvc@16.4.5'
   - next@16.4.5
+# Security fixes for packages that arrive through others. Remove a line once its parent asks for the fixed version itself.
+overrides:
+  'dompurify@<3.5.0': ^3.5.0
+  'domutils@>=4.0.0 <4.1.0': ^4.1.0
+  'ws@>=8.0.0 <8.23.0': ^8.23.0
