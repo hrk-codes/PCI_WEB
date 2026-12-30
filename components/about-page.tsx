@@ -40,6 +40,7 @@ const journey = [
   {year:'2023', text:'First AL-59 conductor order'},
   {year:'2024', text:'First ECO Panther order'},
   {year:'2025', text:'First 33 kV covered conductor'},
+  {year:'2026', text:'First HTLS conductor order'},
 ]
 
 const d = (i: number) => ({'--d':i} as CSSProperties)
@@ -168,7 +169,7 @@ export function AboutPage({ title, intro, children }: { title: string; intro: st
           <div><Kicker>Our journey</Kicker><h2 id="journey">Since 2013, span by span.</h2></div>
           <Link className="text-link" href="/achievements/">Read the full story <Arrow diagonal/></Link>
         </div>
-        <ol className={styles.span} data-reveal>
+        <ol className={styles.span} style={{'--journey-count': journey.length} as CSSProperties} data-reveal>
           <svg className={styles.spanWire} viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 6 Q 500 46 1000 6"/></svg>
           {journey.map((j, i) => <li key={j.year} style={{...d(i), '--sag':`${sag(i / journey.length).toFixed(1)}px`} as CSSProperties}><span className={styles.node} aria-hidden="true"/><strong>{j.year}</strong><span>{j.text}</span></li>)}
         </ol>
