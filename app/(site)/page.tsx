@@ -4,7 +4,7 @@ import { FactoryAlbum } from '@/components/factory-album'
 import { HeroFilm } from '@/components/hero'
 import { ClientShowcase } from '@/components/client-showcase'
 import { Inquiry } from '@/components/inquiry'
-import { Updates } from '@/components/catalogue'
+import { HomeMilestones } from '@/components/home-milestones'
 import { ConductorLine } from '@/components/conductor-line'
 import { Ambient } from '@/components/ambient'
 import { AboutCable } from '@/components/about-cable'
@@ -50,7 +50,7 @@ export default async function Home() {
         <FactoryAlbum/>
       </div>
     </section>
-    <section className="section wrap"><div className="section-top"><div><Kicker>Latest updates</Kicker><h2>News from PCI.</h2></div><TextLink href="/blog/">All updates</TextLink></div><Updates/></section>
+    <HomeMilestones/>
     <section className="quote-band" id="quote"><div className="wrap split"><div><Kicker>Start a conversation</Kicker><h2>Have a cable or conductor requirement?</h2><p>Tell us what you need and our sales team will follow up.</p><a href="mailto:info@pcicablesindustries.com">info@pcicablesindustries.com</a><SalesPhoneLinks/></div><Inquiry/></div></section>
   </>
 }

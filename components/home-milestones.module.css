@@ -1,0 +1,135 @@
+/* Homepage milestones: a runner in the logo's orange, blue and black carries the PCI flag along one line that begins
+   grey and ends blue. Each year, and a small drawing of what it brought, appears as the runner reaches it. */
+.milestones {
+  --blue: #1a7fd4;
+  --orange-logo: #f5820a;
+  --black: #171b20;
+  --ahead: #cfd6d8;
+  --line-width: max(3px, .19rem);
+  --runner: clamp(118px, 9vw, 10.8rem);
+}
+.milestones h2 { font-size: clamp(2.15rem, 4.6vw, 4.3rem); text-wrap: balance; }
+.milestones :global(.section-top) { margin-bottom: calc(66 * var(--s)); }
+.milestones :global(.text-link) { flex-shrink: 0; }
+
+.scene { overflow-x: clip; border-bottom: var(--line-width) solid var(--ahead); }
+.course { position: relative; container-type: inline-size; }
+
+.stops {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.stops li { --pin: var(--orange-logo); position: relative; display: flex; flex-direction: column; align-items: center; }
+
+.stops li:nth-child(even) { --pin: var(--blue); }
+
+.sign { display: flex; flex: 1; flex-direction: column; align-items: center; text-align: center; }
+.sign time { font-size: clamp(1.65rem, 2.55vw, 2.9rem); font-weight: 800; line-height: 1; letter-spacing: -.035em; color: var(--navy); }
+.sign p { margin: calc(7 * var(--u)) 0 calc(12 * var(--u)); padding-inline: 6px; font-size: clamp(.86rem, .98vw, 1.05rem); font-weight: 600; line-height: 1.35; color: var(--muted); text-wrap: balance; }
+.pin { width: clamp(18px, 1.3vw, 1.5rem); margin-top: auto; overflow: visible; fill: color-mix(in srgb, var(--pin) 18%, var(--paper)); stroke: var(--pin); stroke-width: 2.6; stroke-linejoin: round; transform-origin: 50% 100%; }
+.pin circle { fill: var(--paper); }
+
+/* Dots from the line up to the pin, tall enough for the runner's flag to pass below the words. */
+.stem { width: 4px; height: calc(var(--runner) * .84); margin-top: 3px; background: radial-gradient(circle, var(--pin) 1.6px, #0000 2px) 50% 100% / 4px 9px repeat-y; }
+
+/* The drawing stands on the line halfway to the next year. */
+.drawing {
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  width: calc(var(--w) * var(--runner) / 122);
+  overflow: visible;
+  fill: #edf1ef;
+  stroke: #93a5ae;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  transform: translateX(-50%);
+}
+.drawing[data-pin=down] { opacity: 0; stroke-dashoffset: 1; fill: #edf1ef00; }
+.drawing[data-pin=up] { transition: stroke-dashoffset 1s ease-out, fill .5s ease .5s, opacity .1s linear; }
+
+/* Nothing shows until the runner reaches a year; then its stem, pin and words come up in turn. */
+.stops li[data-pin=down] :is(time, p) { opacity: 0; transform: translateY(10px); }
+.stops li[data-pin=down] .pin { opacity: 0; transform: translateY(60%) scale(.4); }
+.stops li[data-pin=down] .stem { clip-path: inset(100% 0 0); }
+.stops li[data-pin=up] {
+  & .stem { clip-path: inset(0); transition: clip-path .4s ease-out; }
+  & .pin { transition: transform .55s cubic-bezier(.3, 1.7, .5, 1) .2s, opacity .12s linear .2s; }
+  & time { transition: transform .5s cubic-bezier(.2, .75, .12, 1) .32s, opacity .35s ease .32s; }
+  & p { transition: transform .5s cubic-bezier(.2, .75, .12, 1) .42s, opacity .35s ease .42s; }
+}
+
+.runner {
+  position: absolute;
+  left: 0;
+  /* The soles stand 8 of the figure's 222 units above the bottom of its box. */
+  bottom: calc(var(--runner) * -8 / 222);
+  height: var(--runner);
+  aspect-ratio: 124 / 222;
+  /* The figure's feet stand 58% across its box. */
+  transform: translateX(calc(var(--at) * 100cqw - 58%));
+  will-change: transform;
+  pointer-events: none;
+}
+/* The line covered so far: grey at the start, blue at the runner's feet. */
+.runner::before {
+  content: '';
+  position: absolute;
+  right: 42%;
+  bottom: calc(var(--runner) * 8 / 222 - var(--line-width));
+  width: calc(var(--at) * 100cqw + (100vw - 100cqw) / 2);
+  height: var(--line-width);
+  background: linear-gradient(90deg, #b3bfc4, #8fb0c8 35%, var(--blue) 85%);
+}
+
+.figure {
+  --outline: 3.2;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--black);
+  stroke-width: var(--outline);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.drawn circle { fill: var(--paper); }
+.helmet { fill: var(--orange-logo); stroke: var(--orange-logo); }
+.shirt { fill: #cfe5f8; stroke: var(--blue); }
+.thigh { --width: 13; }
+.shin { --width: 11; }
+.arm { --width: 9; }
+.edge :is(.thigh, .shin, .arm) { stroke-width: calc(var(--width) + var(--outline)); }
+.inside :is(.thigh, .shin, .arm) { stroke-width: calc(var(--width) - var(--outline)); }
+.edge .arm { stroke: var(--blue); }
+.inside .arm { stroke: #cfe5f8; }
+.inside :is(.thigh, .shin) { stroke: #d3d7d8; }
+.boot { fill: var(--black); }
+.flag g path { fill: var(--white); stroke: var(--blue); }
+.flag text { fill: var(--black); stroke: none; font-size: 19px; font-weight: 800; letter-spacing: .5px; }
+.flag .letterP { fill: var(--orange-logo); }
+.flag .letterC { fill: var(--blue); }
+
+/* Phones: the years take turns at two heights, so each label keeps its room above the short line. */
+@media (max-width: 640px) {
+  .milestones { --runner: 108px; }
+  .milestones :global(.section-top) { margin-bottom: 34px; }
+  .stops li { justify-content: flex-end; }
+  .sign time { font-size: 1.5rem; }
+  .sign p { font-size: .82rem; }
+  .drawing { width: calc(var(--w) * .5px); }
+  .sign { flex: none; width: 34cqw; }
+  .sign p { min-height: 2.7em; margin-block: 3px 6px; padding: 0; }
+  .stops li:nth-child(odd) .stem { height: calc(var(--runner) * .84 + 92px); }
+  .stops li:first-child .sign { align-items: flex-start; align-self: flex-start; text-align: left; }
+  .stops li:last-child .sign { align-items: flex-end; align-self: flex-end; text-align: right; }
+  .stops li:first-child .pin { margin-left: calc(10cqw - 8.5px); }
+  .stops li:last-child .pin { margin-right: calc(10cqw - 8.5px); }
+}
