@@ -1,12 +1,16 @@
 'use client'
 import { useRef, useState } from 'react'
 import Image from 'next/image'
-import { videos, type BlogVideo } from '@/content/videos'
+import { videos, youtubeChannel, type BlogVideo } from '@/content/videos'
 import styles from './blog-page.module.css'
+
+function YouTubeMark() {
+  return <svg viewBox="0 0 28 20" aria-hidden="true" focusable="false"><rect width="28" height="20" rx="5.500"/><path d="M11 5.500v9l8-4.500z"/></svg>
+}
 
 /** The way to the same video on YouTube. Until its address is known, only the development site shows where it will be. */
 function YouTubeLink({ video }: { video: BlogVideo }) {
-  const mark = <><svg viewBox="0 0 28 20" aria-hidden="true" focusable="false"><rect width="28" height="20" rx="5.500"/><path d="M11 5.500v9l8-4.500z"/></svg>YouTube</>
+  const mark = <><YouTubeMark/>YouTube</>
   if (video.youtube) return <a className={styles.youtube} href={video.youtube} target="_blank" rel="noopener noreferrer" aria-label={`YouTube: ${video.title} (opens in a new tab)`}>{mark}</a>
   return process.env.NODE_ENV === 'development' ? <span className={styles.youtube} title="The YouTube address goes in content/videos.ts">{mark}</span> : null
 }
@@ -35,5 +39,8 @@ function VideoCard({ video }: { video: BlogVideo }) {
 }
 
 export function VideoRow() {
-  return <div className={styles.videoRow}>{videos.map(video => <VideoCard key={video.src} video={video}/>)}</div>
+  return <>
+    <div className={styles.videoRow}>{videos.map(video => <VideoCard key={video.src} video={video}/>)}</div>
+    <a className={`${styles.youtube} ${styles.channel}`} href={youtubeChannel} target="_blank" rel="noopener noreferrer" aria-label="PCI Cables’ YouTube channel (opens in a new tab)"><YouTubeMark/>PCI Cables’ YouTube channel</a>
+  </>
 }
