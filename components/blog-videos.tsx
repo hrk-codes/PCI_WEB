@@ -1,15 +1,21 @@
 'use client'
 import { useRef, useState } from 'react'
 import Image from 'next/image'
+import { videos, type BlogVideo } from '@/content/videos'
 import styles from './blog-page.module.css'
 
-export type BlogVideo = { src: string; poster: string; title: string; by: string; length: string; vertical?: boolean }
+/** The way to the same video on YouTube. Until its address is known, only the development site shows where it will be. */
+function YouTubeLink({ video }: { video: BlogVideo }) {
+  const mark = <><svg viewBox="0 0 28 20" aria-hidden="true" focusable="false"><rect width="28" height="20" rx="5.500"/><path d="M11 5.500v9l8-4.500z"/></svg>YouTube</>
+  if (video.youtube) return <a className={styles.youtube} href={video.youtube} target="_blank" rel="noopener noreferrer" aria-label={`YouTube: ${video.title} (opens in a new tab)`}>{mark}</a>
+  return process.env.NODE_ENV === 'development' ? <span className={styles.youtube} title="The YouTube address goes in content/videos.ts">{mark}</span> : null
+}
 
 /**
  * One interview: the poster with a play button; pressing it swaps in the video, playing with its own controls.
  * Nothing is downloaded until a visitor chooses to watch.
  */
-export function VideoCard({ video }: { video: BlogVideo }) {
+function VideoCard({ video }: { video: BlogVideo }) {
   const [playing, setPlaying] = useState(false)
   const player = useRef<HTMLVideoElement>(null)
   return <figure className={styles.video} data-vertical={video.vertical || undefined}>
@@ -24,6 +30,10 @@ export function VideoCard({ video }: { video: BlogVideo }) {
           <span className={styles.length}>{video.length}</span>
         </button>}
     </div>
-    <figcaption><b>{video.title}</b><span>{video.by}</span></figcaption>
+    <figcaption><b>{video.title}</b><span>{video.by}</span><YouTubeLink video={video}/></figcaption>
   </figure>
+}
+
+export function VideoRow() {
+  return <div className={styles.videoRow}>{videos.map(video => <VideoCard key={video.src} video={video}/>)}</div>
 }

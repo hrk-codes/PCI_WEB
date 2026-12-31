@@ -1,125 +1,87 @@
-.article {
-  background: var(--paper);
-}
+/* An exhibition diary: a pass on its strap opens the page, and the strap leads from one photograph to the next. */
+.article { overflow-x: clip; background: var(--paper); }
+.article figure { margin: 0; }
+.article figure img { display: block; width: 100%; height: auto; }
 
-.hero {
-  padding-block: clamp(1.35rem, 2.5vw, calc(43.2 * var(--s))) clamp(1.6rem, 4vw, calc(66.2 * var(--s)));
-  color: #fff;
-  background: radial-gradient(ellipse at 86% 18%, #234b64 0%, transparent 60%), #0b2238;
-}
+.strap { display: block; overflow: visible; fill: none; }
+.strap path { stroke: #1f7fc4; stroke-width: 13; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.strap path + path { stroke: #ff8f63; stroke-width: 2.5; }
 
-.breadcrumbs {
-  flex-wrap: wrap;
-  margin-bottom: clamp(.85rem, 2vw, calc(27.6 * var(--s)));
-}
+/* Opening */
+.hero { overflow: clip; padding-block: calc(32 * var(--s)) calc(80 * var(--s)); color: #fff; background: radial-gradient(ellipse at 74% 46%, #1f4f8a 0%, transparent 58%), #0b2238; }
+.opening { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); align-items: center; gap: calc(120 * var(--s)); margin-top: calc(44 * var(--s)); }
+.heading :global(.kicker) { color: #ffad8c; }
+.heading h1 { margin-top: calc(14 * var(--u)); font-size: clamp(2.5rem, 1.5rem + 3.3vw, 5.2rem); line-height: 1; text-wrap: balance; }
+.heading > p { max-width: 36ch; margin-top: calc(22 * var(--u)); font-size: clamp(1.1rem, 1rem + .35vw, 1.35rem); line-height: 1.5; color: #e0eaf2; }
+.heading .published { font-size: .88rem; color: #c5d6e1; }
+.published time { font-weight: 700; color: #fff; }
 
-.heroLayout {
-  display: grid;
-  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
-  align-items: center;
-  gap: clamp(1.25rem, 4.5vw, calc(77.3 * var(--s)));
-}
+.stand { position: relative; }
+.stand figure img { box-shadow: 0 2rem 5rem #02102499; aspect-ratio: 1.9; object-fit: cover; object-position: 50% 0; }
+.stand figcaption { padding-top: calc(12 * var(--u)); font-size: .9rem; text-align: right; color: #c5d6e1; }
 
-.heroCopy :global(.kicker) { color: #ffad8c; margin-bottom: .85rem; }
-.heroCopy h1 {
-  max-width: 17ch;
-  font-size: clamp(2.15rem, 1.55rem + 2.65vw, 4.6rem);
-  line-height: 1.01;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.heroCopy > p {
-  max-width: 42ch;
-  margin-top: 1.05rem;
-  color: #d5e2ec;
-  line-height: 1.65;
-}
-.heroCopy .published {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .45rem;
-  width: fit-content;
-  margin-top: clamp(1rem, 2vw, calc(31.3 * var(--s)));
-  padding-top: .65rem;
-  border-top: 1px solid #ffffff38;
-  color: #bad0dc;
-  font-size: .75rem;
-}
-.published time { font-weight: 700; color: #edf7fc; }
+.pass { position: absolute; z-index: 1; left: -4.6rem; bottom: 13%; width: 13.5rem; transform-origin: 50% -14rem; }
+.loop { position: absolute; bottom: calc(100% - 1.1rem); left: 0; width: 100%; height: 60rem; }
+.card { position: relative; padding: 2.5rem 1.2rem 1.25rem; border-radius: .7rem; text-align: center; color: var(--ink); background: linear-gradient(#ff7444 0 1.45rem, var(--white) 0); box-shadow: 0 1.2rem 2.6rem #020d2280; }
+.card::before { content: ''; position: absolute; top: .5rem; left: 50%; width: 2.6rem; height: .5rem; margin-left: -1.3rem; border-radius: 1rem; background: #0b2238; }
+.card img { display: block; width: 6.4rem; height: auto; margin-inline: auto; }
+.card p { margin-top: .85rem; padding-top: .85rem; font-size: .84rem; line-height: 1.45; border-top: 1px solid var(--line); color: var(--muted); }
+.card b { display: block; font-size: .98rem; color: var(--ink); }
 
-.heroPhoto {
-  position: relative;
-  border: 1px solid #ffffff38;
-  background: #102c43;
-  box-shadow: 0 1.4rem 3rem #020d2255;
-}
-.heroPhoto::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset: -1px auto auto -1px;
-  width: 3.6rem;
-  height: 3px;
-  background: var(--orange);
-}
-.heroPhoto img, .photoGrid img { display: block; width: 100%; height: auto; }
-.heroPhoto figcaption { padding: .55rem .8rem; color: #d5e2ec; font-size: .73rem; }
+/* Diary */
+.diary { padding-block: calc(92 * var(--s)); }
+.lead { max-width: 46rem; margin-bottom: calc(56 * var(--s)); }
+.lead h2 { font-size: clamp(2rem, 1.4rem + 2vw, 3.6rem); line-height: 1.03; text-wrap: balance; }
+.lead p { margin-top: calc(16 * var(--u)); font-size: clamp(1.08rem, 1rem + .25vw, 1.26rem); line-height: 1.6; }
+.diary ol { padding: 0; margin: 0; list-style: none; }
+.trail { width: 100%; height: calc(190 * var(--s)); }
+.moment { display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); }
+/* The photograph fills the row, so the strap always meets its edge. */
+.moment figure { position: relative; overflow: hidden; box-shadow: 0 1.6rem 3.4rem #0a223329; }
+.moment figure::before { content: ''; display: block; padding-top: 49.5%; }
+/* The camera's own stamp along the bottom edge is cropped off; the diary sets the same date in type. */
+.moment figure img { position: absolute; inset: 0; height: 113%; object-fit: cover; }
+.words { align-self: center; padding-left: calc(72 * var(--s)); }
+.diary ol > li:nth-child(even) figure { order: 2; }
+.diary ol > li:nth-child(even) .moment { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); }
+.diary ol > li:nth-child(even) .words { padding: 0 calc(72 * var(--s)) 0 0; }
+.words time { font-size: clamp(1.05rem, .95rem + .4vw, 1.35rem); font-variant-numeric: tabular-nums; color: var(--muted); }
+.words time b { display: block; font-size: clamp(3.2rem, 2rem + 4.2vw, 7rem); line-height: .92; letter-spacing: -.055em; color: var(--orange-dark); }
+.words h3 { margin-top: calc(26 * var(--u)); font-size: clamp(1.4rem, 1.15rem + .8vw, 2rem); line-height: 1.12; }
+.words p { max-width: 42ch; margin-top: calc(12 * var(--u)); font-size: clamp(1.04rem, 1rem + .15vw, 1.16rem); line-height: 1.65; }
+.words ul { display: flex; flex-wrap: wrap; gap: 6px 26px; padding: 0; margin: calc(18 * var(--u)) 0 0; list-style: none; }
 
-.storyLayout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, .72fr);
-  align-items: start;
-  gap: clamp(1.4rem, 5vw, calc(87.4 * var(--s)));
-  padding-block: clamp(1.6rem, 4vw, calc(64.4 * var(--s)));
-}
-.storyCopy { max-width: 67ch; }
-.article h2 { font-size: clamp(1.55rem, 1.15rem + 1.4vw, 2.5rem); line-height: 1.08; }
-.storyCopy > p { margin-top: .78rem; line-height: 1.7; }
-.storyCopy :global(.rich) { margin-top: .78rem; }
-.exhibited {
-  padding: clamp(.85rem, 1.4vw, calc(23 * var(--s)));
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--orange);
-  background: var(--white);
-}
-.exhibited h2 { font-size: 1.13rem; letter-spacing: -.025em; }
-.exhibited ul { list-style: none; padding: 0; margin: .55rem 0 0; }
-.exhibited li + li { border-top: 1px solid var(--line); }
-.exhibited a { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding-block: .44rem; font-size: .87rem; font-weight: 700; }
-.exhibited a svg { flex: none; color: var(--orange-dark); }
-.exhibited a:hover { color: var(--orange-dark); }
+/* Videos: the shared row, on a dark ground */
+.screening { --ink: #fff; --muted: #b9cddb; padding-block: calc(84 * var(--s)); color: #fff; background: #0b2238; }
+.screening .lead h2 { color: #fff; }
+.screening .lead p { color: #d3e0e9; }
+.end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 30px; padding-block: calc(44 * var(--s)); }
 
-.gallery { padding-block: clamp(1.5rem, 3.6vw, calc(59.8 * var(--s))); border-top: 1px solid var(--line); background: var(--soft); }
-.photoGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.65rem, 1.4vw, calc(24.8 * var(--s)));
-  margin-top: 1.05rem;
+/* The pass sways on its strap; the strap runs on to the next photograph as you scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-pci-motion=paused])) .pass { animation: sway 4.5s ease-in-out infinite alternate; }
+  @supports (animation-timeline: view()) {
+    :global(html:not([data-pci-motion=paused])) .trail { animation: run linear both; animation-timeline: view(); animation-range: entry 60% cover 50%; }
+  }
 }
-.photoGrid figure { display: flex; flex-direction: column; border: 1px solid #ccd6d3; background: var(--white); }
-.photoGrid figcaption { padding: .65rem .75rem; color: var(--ink); font-size: .78rem; font-weight: 700; }
-.galleryNotes {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: clamp(1.1rem, 4vw, calc(59.8 * var(--s)));
-  margin-top: clamp(1rem, 2.4vw, calc(36.8 * var(--s)));
-  padding: clamp(1rem, 2vw, calc(30.4 * var(--s)));
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--orange);
-  background: var(--white);
-}
-.galleryNotes h3 { font-size: 1.15rem; line-height: 1.25; }
-.galleryNotes p { max-width: 64ch; margin-top: .45rem; line-height: 1.65; }
-.galleryNotes :global(.text-link) { margin-top: .65rem; }
-.storyLinks { margin-top: 1.15rem; }
-.galleryNotes :global(.text-link), .storyLinks :global(.text-link) { min-height: 1.75rem; }
+@keyframes sway { from { transform: rotate(-1.7deg); } to { transform: rotate(1.7deg); } }
+@keyframes run { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -5% 0); } }
 
+@media (max-width: 1180px) {
+  .opening { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 28px; }
+  .pass { position: relative; left: auto; bottom: auto; width: 12.5rem; margin: 9rem auto -1rem; }
+  .loop { height: 8.6rem; }
+}
+@media (min-width: 621px) and (max-width: 1180px) {
+  .opening { gap: 36px; }
+  .heading { padding-right: 17rem; }
+  .pass { position: absolute; right: 1.5rem; bottom: calc(100% - 3rem); margin: 0; }
+  .loop { height: 60rem; }
+}
 @media (max-width: 820px) {
-  .heroLayout, .storyLayout { grid-template-columns: minmax(0, 1fr); }
-  .heroCopy h1 { max-width: none; text-wrap: pretty; }
-}
-
-@media (max-width: 620px) {
-  .photoGrid, .galleryNotes { grid-template-columns: minmax(0, 1fr); }
+  .diary ol > li + li { margin-top: 56px; }
+  .trail { display: none; }
+  .diary ol > li:nth-child(n) .moment { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diary ol > li:nth-child(n) figure { order: 0; }
+  .diary ol > li:nth-child(n) .words { padding: 0; }
 }
