@@ -1,3 +1,4 @@
+import { TruckDrive } from './eco-panther-drive'
 import styles from './eco-panther-story.module.css'
 
 /** The drawings of the ECO Panther story: a windy night, two conductors cut across, two thermometers, and the morning. */
@@ -119,13 +120,13 @@ function Drum({ x }: { x: number }) {
   </g>
 }
 function Wheel({ x }: { x: number }) {
-  return <g transform={`translate(${x} -14)`}><circle className={styles.tyre} r="15"/><circle className={styles.rimHub} r="6"/></g>
+  return <g transform={`translate(${x} -14)`}><circle className={styles.tyre} r="15"/><g data-wheel><circle className={styles.rimHub} r="7"/><path className={styles.spokes} d="M-7 0H7M0 -7V7"/></g></g>
 }
 
 const morning = [{ x: 930, y: 440, size: .74 }, { x: 1210, y: 420, size: .9 }, { x: 1530, y: 452, size: 1.1 }]
 
 export function MorningScene() {
-  return <svg className={styles.morning} viewBox="0 0 1600 580" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Morning on the wind farm: a truck carries three drums of conductor along the road towards turbines and pylons.">
+  return <TruckDrive><svg className={styles.morning} viewBox="0 0 1600 580" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Morning on the wind farm: a truck carries three drums of conductor along the road towards turbines and pylons.">
     <LineFade id="eco-morning-line" from={740} to={900} color="#d64a17"/>
     <circle className={styles.sunGlow} cx="1060" cy="372" r="230"/>
     <circle className={styles.sun} cx="1060" cy="372" r="96"/>
@@ -142,13 +143,15 @@ export function MorningScene() {
     <path className={styles.near} d="M0 496C300 474 700 500 1000 482C1260 468 1440 484 1600 474V580H0Z"/>
     <path className={styles.road} d="M0 528H1600V566H0Z"/>
     <path className={styles.lane} d="M0 547H1600"/>
-    <g transform="translate(450 548)"><g className={styles.truck}>
+    <g transform="translate(0 548)"><g data-truck transform="translate(450 0)">
+      <g data-body>
       <Drum x={52}/><Drum x={138}/><Drum x={224}/>
       <path className={styles.bed} d="M0 -44H282V-28H0Z"/>
       <path className={styles.cab} d="M288 -28V-104C288 -110 292 -114 298 -114H338C344 -114 348 -112 351 -106L370 -68V-28Z"/>
       <path className={styles.glass} d="M306 -100H336L352 -68H306Z"/>
       <path className={styles.bed} d="M282 -28H374V-18H8V-28Z"/>
+      </g>
       {[44, 80, 206, 242, 330].map(x => <Wheel key={x} x={x}/>)}
     </g></g>
-  </svg>
+  </svg></TruckDrive>
 }

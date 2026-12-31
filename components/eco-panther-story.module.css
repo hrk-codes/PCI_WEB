@@ -70,7 +70,9 @@
 .pull strong { font-size: clamp(3.6rem, 2rem + 6vw, 8.4rem); line-height: .9; letter-spacing: -.055em; white-space: nowrap; color: var(--orange-dark); }
 .pull span { max-width: 24ch; font-size: clamp(1.15rem, 1rem + .6vw, 1.55rem); line-height: 1.35; color: var(--ink); }
 
-/* Morning */
+/* Morning. The truck's drive: eco-panther-drive.tsx, started when the strip around the road is in view. */
+.drive { position: relative; }
+.watch { position: absolute; inset: auto 0 0; height: 30%; pointer-events: none; }
 .morning { display: block; width: 100%; height: clamp(300px, 36vw, 46rem); background: linear-gradient(var(--paper), #ffe3d3 62%); }
 .sunGlow { fill: #ff744424; }
 .sun { fill: #ff8f63; }
@@ -89,6 +91,7 @@
 .glass { fill: #dcebf4; }
 .tyre { fill: #0a1520; stroke: #f7f6f0; stroke-width: 2; }
 .rimHub { fill: #b9c8d0; }
+.spokes { stroke: #0a1520; stroke-width: 1.8; }
 
 /* After the story */
 .data { border-block: 1px solid var(--line); }
@@ -103,21 +106,18 @@
 .data p { margin-block: calc(14 * var(--u)) calc(20 * var(--u)); font-size: .88rem; line-height: 1.6; }
 .links { display: flex; flex-wrap: wrap; gap: 14px 30px; margin-top: calc(28 * var(--u)); }
 
-/* Turbines turn; the shaped layers close onto the core and the truck drives in as each drawing scrolls into view. */
+/* Turbines turn; the shaped layers close onto the core as the drawing scrolls into view. */
 @media (prefers-reduced-motion: no-preference) {
   :global(html:not([data-pci-motion=paused])) .blades { animation: turn 11s linear infinite; }
   /* The whole drawing drives the movement, and it is finished while the drawing is still entering. */
   @supports (animation-timeline: view()) {
     .pair svg { view-timeline: --drawing; }
-    .morning { view-timeline: --morning; }
     :global(html:not([data-pci-motion=paused])) :is(.outer, .inner) { animation: close 1s ease-out both; animation-timeline: --drawing; animation-range: entry 25% entry 95%; --from: 34deg; }
     :global(html:not([data-pci-motion=paused])) .inner { --from: -40deg; animation-range: entry 15% entry 80%; }
-    :global(html:not([data-pci-motion=paused])) .truck { animation: arrive 1s ease-out both; animation-timeline: --morning; animation-range: entry 20% cover 55%; }
   }
 }
 @keyframes turn { to { transform: rotate(360deg); } }
 @keyframes close { from { opacity: 0; transform: rotate(var(--from)) scale(1.22); } }
-@keyframes arrive { from { transform: translateX(-420px); } }
 
 @media (min-width: 1101px) { .heading h1 { max-width: 7.2em; } }
 /* Narrow screens: the scene moves below the words */
