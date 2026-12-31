@@ -15,7 +15,7 @@ export const newsBrief: { year: string; items: BriefItem[] }[] = [
     { month: 'Dec', kind: 'Delivered', title: 'First MVCC order executed', detail: 'Medium voltage covered conductor, ACS Rabbit (52.8 sq mm).' },
     { month: 'Aug', kind: 'Order', title: '₹437.5 million from RVNL', detail: 'Conductors and earth wire for Rail Vikas Nigam Ltd.' },
     { month: 'Mar', kind: 'Order', title: 'First ECO Panther order', detail: 'ECO Panther conductor (353 sq mm) for a wind power project.', story: 'first-order-of-eco-panther-conductor' },
-    { month: 'Feb', kind: 'Order', title: 'RVNL order for the Mumbai Metro', detail: 'ACSR (OPC/BEC) 93.3 sq mm conductor.', story: 'received-order-from-rvnl' },
+    { month: 'Feb', kind: 'Order', title: 'RVNL order for the Mumbai Metro', detail: 'ACSR (OPC/BEC) 93.3 sq mm conductor.' },
     { month: 'Feb', kind: 'Order', title: 'First ACSR Moose order', detail: 'From Jharkhand Urja Sancharan Nigam Ltd.' },
     { month: 'Jan', kind: 'Export', title: 'First GSW wire order', detail: 'Galvanised steel wire for a transmission project in Nigeria.' },
   ] },

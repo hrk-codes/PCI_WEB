@@ -17,6 +17,7 @@ import { ProductRange } from '@/components/product-range'
 import { BlogPage } from '@/components/blog-page'
 import { PressCoverage } from '@/components/press-coverage'
 import { ElecramaStory, elecramaIntro, elecramaSlug, elecramaTitle } from '@/components/elecrama-story'
+import { EcoPantherStory, ecoPantherIntro, ecoPantherSlug, ecoPantherTitle } from '@/components/eco-panther-story'
 import pageCopy from '@/content/page-copy.json'
 import { productSearch } from '@/content/product-search'
 import { address, articles, catalogue, cleanHtml, company, edited, families, metaDescription, publicDocs, shareImage, siteUrl, structured } from '@/lib/content'
@@ -70,7 +71,6 @@ const searchDescriptions: Record<string, string> = {
   certificates: 'View PCI’s ISO 9001, ISO 14001 and ISO 45001 certificates and BIS product licences for cable and conductor manufacturing in Dankuni, India.',
   // Blog posts: the imported WordPress summaries are cut off mid-sentence.
   'article:pci-have-participated-at-elecrama-2025': 'PCI Cables Industries at ELECRAMA 2025, the electrical and allied-equipment exhibition at India Expo Mart, showcasing our cables, conductors and earth wire.',
-  'article:received-order-from-rvnl': 'PCI Cables receives an order from Rail Vikas Nigam Ltd for ACSR (OPC/BEC) 93.3 sq mm conductor for the Mumbai Metro project.',
   'article:first-order-of-eco-panther-conductor': 'PCI Cables wins its first order for ECO Panther conductor, with trapezoidal AL-59 alloy strands, for a renewable energy project in Madhya Pradesh.',
 }
 /** Search-result titles that say what the page offers. " | PCI Cables" is added after them, so keep each within 53
@@ -96,7 +96,11 @@ const searchTitles: Record<string, string> = {
   'press-releases': 'Press Releases & Interviews',
   'article:first-order-of-eco-panther-conductor': 'First ECO Panther Order for Madhya Pradesh',
   'article:pci-have-participated-at-elecrama-2025': 'ELECRAMA 2025 Exhibition Highlights',
-  'article:received-order-from-rvnl': 'ACSR Conductor Order from RVNL for Mumbai Metro',
+}
+/** Blog posts with their own layout, and the heading each shows until staff write another. */
+const designedStories: Record<string, { title: string; intro: string }> = {
+  [elecramaSlug]: { title: elecramaTitle, intro: elecramaIntro },
+  [ecoPantherSlug]: { title: ecoPantherTitle, intro: ecoPantherIntro },
 }
 const pages = new Map(publicDocs.map(d=>[d.slug,d]))
 /** Pages that read the address query, so they render per request in their own route folders. */
@@ -121,15 +125,16 @@ async function resolve(segments: string[]) {
     const article = articles.find(a=>a.slug===second)
     if (!article) notFound()
     const revision = await edited(second)
-    if (second === elecramaSlug) {
+    const designed = designedStories[second]
+    if (designed) {
       const title = revision?.title.trim()
       const summary = revision?.summary.trim()
       const html = revision?.html.trim()
       return {
         slug: first,
         article,
-        title: title && title !== article.title ? title : elecramaTitle,
-        summary: summary && summary !== article.summary && summary !== pageCopy[elecramaSlug].summary ? summary : elecramaIntro,
+        title: title && title !== article.title ? title : designed.title,
+        summary: summary && summary !== article.summary && summary !== (pageCopy as Record<string, { summary?: string }>)[second]?.summary ? summary : designed.intro,
         html: html && html !== cleanHtml(article.html).trim() ? html : '',
         product: undefined,
       }
@@ -264,6 +269,13 @@ export async function PublicPage({ segments, filters = {} }: { segments: string[
       </ElecramaStory>
     </>
   }
+  if (d.article?.slug === ecoPantherSlug) {
+    return <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured(breadcrumbs) }}/>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured(schema!) }}/>
+      <EcoPantherStory title={d.title} intro={d.summary} date={d.article.date}>{d.html ? <Rich html={d.html}/> : null}</EcoPantherStory>
+    </>
+  }
   let body: React.ReactNode
   if (d.product) {
     return <>
@@ -272,7 +284,7 @@ export async function PublicPage({ segments, filters = {} }: { segments: string[
       <ProductDetail product={d.product} title={d.title} summary={d.summary}>{d.html ? <Rich html={d.html} /> : null}</ProductDetail>
     </>
   } else if (d.article) {
-    body = <article className="reading"><div className="article-hero"><Picture src={'/media/'+articleImages[d.article.slug]} alt={d.article.slug === 'first-order-of-eco-panther-conductor' ? 'ECO Panther cross section with trapezoidal AL-59 wires around a round AL-59 core' : ''} priority/></div><Rich html={d.html}/><TextLink href="/blog/">All stories</TextLink></article>
+    body = <article className="reading"><div className="article-hero"><Picture src={'/media/'+articleImages[d.article.slug]} alt="" priority/></div><Rich html={d.html}/><TextLink href="/blog/">All stories</TextLink></article>
   } else if (d.slug==='products' || families[d.slug]) {
     // The range carries its own navigation (families, sets and the catalogue PDF).
     body = <ProductRange current={d.slug==='products' ? undefined : d.slug}/>

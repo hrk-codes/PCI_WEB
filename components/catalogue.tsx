@@ -14,4 +14,4 @@ export async function ProductGrid({ items, feature = false }: { items: Item[]; f
     <div className="product-label">{feature && <small>{families[item.family]}</small>}<strong>{titles.get('product:'+item.slug)?.title || item.name}</strong><Arrow diagonal/></div>
   </Link>)}</div>
 }
-export const articleImages: Record<string,string> = { 'pci-have-participated-at-elecrama-2025':'event.webp', 'received-order-from-rvnl':'rail.webp', 'first-order-of-eco-panther-conductor':'eco-news.webp' }
+export const articleImages: Record<string,string> = { 'pci-have-participated-at-elecrama-2025':'event.webp', 'first-order-of-eco-panther-conductor':'eco-news.webp' }

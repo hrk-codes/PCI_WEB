@@ -49,7 +49,7 @@ export const milestones: Milestone[] = [
   { date: '2023-12', month: 'Dec', kind: 'Export', first: true, title: 'First 91-strand conductor', detail: '800 mm² AAAC for the Transmission Company of Nigeria.' },
   { date: '2024-01', month: 'Jan', kind: 'Export', first: true, title: 'First galvanised steel wire order', detail: 'Transmission project in Nigeria.' },
   { date: '2024-02', month: 'Feb', kind: 'Order', first: true, title: 'First ACSR Moose order', detail: 'Jharkhand Urja Sancharan Nigam Ltd.', link: { label: 'ACSR', href: '/products/acsr/' } },
-  { date: '2024-02', month: 'Feb', kind: 'Order', title: 'RVNL order for Mumbai Metro', detail: '93.3 mm² ACSR (OPC/BEC) for Rail Vikas Nigam Ltd.', link: { label: 'Read update', href: '/blog/received-order-from-rvnl/' } },
+  { date: '2024-02', month: 'Feb', kind: 'Order', title: 'RVNL order for Mumbai Metro', detail: '93.3 mm² ACSR (OPC/BEC) for Rail Vikas Nigam Ltd.' },
   { date: '2024-03', month: 'Mar', kind: 'Order', first: true, title: 'First ECO Panther order', detail: 'Renewable energy project in Madhya Pradesh.', link: { label: 'Read update', href: '/blog/first-order-of-eco-panther-conductor/' } },
   { date: '2024-06', month: 'Jun', kind: 'Delivered', title: 'First ECO Panther order completed', link: { label: 'ECO Panther', href: '/products/eco-panther/' } },
   { date: '2024-08', month: 'Aug', kind: 'Order', title: '₹43.75 crore order from RVNL', detail: 'Conductors and earth wire.' },
