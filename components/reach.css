@@ -109,3 +109,13 @@
 @media (max-width:820px) {
   .earth-directory-list { max-height:max(245px,13.3152rem) }
 }
+
+/* Phones: labels stay readable without zooming. */
+@media (max-width: 620px) {
+  .earth-view-tag { font-size: .62rem; }
+  .earth-directory-group h4, .earth-directory-group h4 span, .earth-directory > p { font-size: .7rem; }
+  .earth-directory-group small { font-size: .7rem; }
+}
+
+/* No graphics chip: the globe is a picture, so the buttons that turn it are left out. The directory still works. */
+[data-pci-graphics=still] .earth-controls { display: none; }

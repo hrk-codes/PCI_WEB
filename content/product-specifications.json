@@ -5991,12 +5991,12 @@
           "22",
           "973",
           "81.95",
-          "0.08",
+          "0.0846",
           "698",
           "37"
         ]
       ],
-      "note": "This series table includes ECO DOG and two ECO PANTHER sizes. The source’s voltage prefixes and reference-standard numbers are retained as printed."
+      "note": "This series table includes ECO DOG and two ECO PANTHER sizes. The 353 mm² resistance is shown in full, 0.0846 Ω/km; the PDF shortens it to 0.08. The source’s voltage prefixes and reference-standard numbers are retained as printed."
     }
   ],
   "gi-earth-wire": [

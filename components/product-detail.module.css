@@ -184,3 +184,9 @@
   .pagination > span { font-size: .7rem; }
   .downloads { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Phones: labels stay readable without zooming. */
+@media (max-width: 620px) {
+  .viewerBadge, .viewerNote, .viewerLayers, .bunchExploration button, .entryName > small, .entryMetric > small { font-size: .72rem; }
+  .heroFacts dt { font-size: .7rem; }
+}

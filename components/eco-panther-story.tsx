@@ -10,6 +10,7 @@ export const ecoPantherIntro = 'A wind power project in Madhya Pradesh needed a 
 
 // The dates and the project come from content/milestones.ts and content/news-brief.ts, the gains from PCI's published
 // ECO series advantages, and the figures from its datasheet (public/media/eco.pdf).
+// The datasheet shortens the 353 mm² resistance to 0.08. It is 0.0846: the value that gives the printed 698 A.
 const order = [['Conductor', 'ECO Panther'], ['Size', '353 mm²'], ['For', 'A wind power project'], ['Where', 'Madhya Pradesh'], ['Received', 'March 2024']]
 const specifications = [
   ['System voltage', 'kV', '≤ 132', '≤ 132'],
@@ -17,7 +18,7 @@ const specifications = [
   ['Conductor diameter', 'mm', '21.2', '22'],
   ['Weight', 'kg/km', '855', '973'],
   ['Ultimate tensile strength', 'kN', '64.8', '81.95'],
-  ['DC resistance at 20 °C', 'Ω/km', '0.0987', '0.08'],
+  ['DC resistance at 20 °C', 'Ω/km', '0.0987', '0.0846'],
   ['Current capacity at maximum operating temperature', 'A', '641', '698'],
   ['Power transfer at 33 kV, 0.95 power factor', 'MW per circuit', '34', '37'],
 ]

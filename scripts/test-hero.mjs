@@ -22,7 +22,7 @@ const axe = async page => {
 }
 const overflow = page => page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
 try {
-  for (const file of ['landscape-v7.webm', 'landscape-v7.mp4', 'landscape-v7.webp', 'portrait-v7.webm', 'portrait-v7.mp4', 'portrait-v7.webp']) {
+  for (const file of ['landscape-v8.webm', 'landscape-v8.mp4', 'landscape-v8-start.webp', 'portrait-v8.webm', 'portrait-v8.mp4', 'portrait-v8-start.webp']) {
     const response = await fetch(new URL(`/media/pci-hero-film-${file}`, url), {method:'HEAD'})
     assert.equal(response.status, 200, `${file} is served`)
   }
@@ -34,7 +34,7 @@ try {
   await page.waitForTimeout(1200)
   assert.ok(await page.locator('.hero-film-video').evaluate(v => v.currentTime) > start, 'Film plays')
   assert.equal(await page.locator('.hero-film-video').evaluate(v => v.currentSrc.includes('landscape')), true, 'Desktop uses the landscape film')
-  assert.equal(await page.locator('.hero-film-video').evaluate(v => v.currentSrc.includes('-v7.')), true, 'Desktop loads the finished 60 fps film')
+  assert.equal(await page.locator('.hero-film-video').evaluate(v => v.currentSrc.includes('-v8.')), true, 'Desktop loads the finished 60 fps film')
   assert.ok(await page.locator('.hero-film-video').evaluate(v => v.currentSrc.endsWith('.mp4')), 'H.264 is preferred for efficient playback')
   assert.ok(await page.locator('.hero-film-video').evaluate(v => Math.abs(v.duration - 32.5) < 1 / 30), 'Desktop uses the complete 32.5-second edit')
   await page.screenshot({path:'test-results/hero-desktop.png'})
@@ -66,6 +66,18 @@ try {
   await short.waitForTimeout(1500)
   await short.screenshot({path:'test-results/hero-1055.png'})
   await short.close()
+  // A window narrowed while the film plays (a side panel, a turned phone) keeps the whole picture and the same moment.
+  const narrowed = await open({viewport:{width:1366, height:852}})
+  const film = narrowed.locator('.hero-film-video')
+  await narrowed.waitForFunction(() => document.querySelector('.hero-film')?.dataset.film === 'playing', null, {timeout:25000})
+  await film.evaluate(v => { v.currentTime = 12 })
+  for (const [width, name] of [[881, 'landscape'], [390, 'portrait'], [881, 'landscape']]) {
+    await narrowed.setViewportSize({width, height:852})
+    await narrowed.waitForFunction(n => { const v = document.querySelector('.hero-film-video'); return v.currentSrc.includes(n) && !v.paused && v.currentTime > 11 }, name, {timeout:15000})
+    const shown = await film.evaluate(v => { const r = v.getBoundingClientRect(); return r.width / (v.videoWidth * Math.max(r.width / v.videoWidth, r.height / v.videoHeight)) })
+    assert.ok(shown > .97, `The film is whole at ${width}px, not trimmed at the sides`)
+  }
+  await narrowed.close()
   const reduced = await open({reducedMotion:'reduce'})
   await reduced.waitForTimeout(800)
   assert.equal(await reduced.locator('.hero-film-video').evaluate(v => v.paused && v.readyState === 0), true, 'Reduced motion does not download or play the film')
@@ -82,7 +94,7 @@ try {
   const mobile = await open({viewport:{width:390, height:844}, isMobile:true, hasTouch:true})
   await mobile.waitForFunction(() => document.querySelector('.hero-film')?.dataset.film === 'playing', null, {timeout:15000})
   assert.equal(await mobile.locator('.hero-film-video').evaluate(v => v.currentSrc.includes('portrait')), true, 'Phones use the portrait film')
-  assert.equal(await mobile.locator('.hero-film-video').evaluate(v => v.currentSrc.includes('-v7.')), true, 'Phone loads the finished 60 fps film')
+  assert.equal(await mobile.locator('.hero-film-video').evaluate(v => v.currentSrc.includes('-v8.')), true, 'Phone loads the finished 60 fps film')
   assert.ok(await mobile.locator('.hero-film-video').evaluate(v => Math.abs(v.duration - 32.5) < 1 / 30), 'Phone has the same complete edit')
   assert.equal(await overflow(mobile), false, 'No horizontal overflow on phones')
   assert.ok(await mobile.evaluate(() => {
@@ -104,11 +116,11 @@ try {
   await alternate.route('**/media/pci-hero-film-*.mp4*', route => route.abort())
   await alternate.goto(url, {waitUntil:'domcontentloaded'})
   await alternate.waitForFunction(() => document.querySelector('.hero-film')?.dataset.film === 'playing', null, {timeout:15000})
-  assert.ok(await alternate.locator('.hero-film-video').evaluate(v => v.currentSrc.includes('landscape-v7.webm')), 'WebM fallback works if MP4 is unavailable')
+  assert.ok(await alternate.locator('.hero-film-video').evaluate(v => v.currentSrc.includes('landscape-v8.webm')), 'WebM fallback works if MP4 is unavailable')
   await alternate.close()
   const large = await open({viewport:{width:2560, height:1440}})
   await large.waitForFunction(() => document.querySelector('.hero-film')?.dataset.film === 'playing', null, {timeout:15000})
-  assert.ok(await large.locator('.hero-film-video').evaluate(v => v.currentSrc.includes('landscape-v7.') && !v.currentSrc.includes('-4k')), 'Large screens also use a completed export')
+  assert.ok(await large.locator('.hero-film-video').evaluate(v => v.currentSrc.includes('landscape-v8.') && !v.currentSrc.includes('-4k')), 'Large screens also use a completed export')
   await large.close()
   assert.deepEqual(errors, [])
   console.log('Hero: complete 32.5 s 60 fps desktop/mobile films, looping, WebM/MP4 fallback, large screens, pause/play, offscreen pause, motion preferences, no-JS poster and accessibility passed.')

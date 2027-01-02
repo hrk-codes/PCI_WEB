@@ -111,3 +111,8 @@
 @media(max-width:380px){.anatomy{grid-template-columns:1fr}}
 
 @media(prefers-reduced-motion:reduce){.about-cable *{animation:none!important;transition:none!important}}[data-pci-motion=paused] .about-cable *{animation:none!important;transition:none!important}
+
+/* Phones: labels stay readable without zooming. */
+@media (max-width: 620px) {
+  .about-eyebrow { font-size: .69rem; }
+}

@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright-core'
 const require = createRequire(import.meta.url)
-const browser = await chromium.launch({executablePath:process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'})
+const browser = await chromium.launch({args:['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'], executablePath:process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'})
 const url = process.env.PCI_BROWSER_URL || 'http://127.0.0.1:3000/'
 await mkdir('test-results',{recursive:true})
 const errors = []

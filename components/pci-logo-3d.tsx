@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { lightDevice } from '@/lib/device'
 import styles from './about-page.module.css'
 
 type Scene = { replay(): void; hold(on: boolean): void; dispose(): void }
@@ -22,8 +23,7 @@ export function PciLogo3D() {
     let stopped = false
     import('@/lib/pci-logo-scene').then(({ createPciLogoScene }) => {
       if (stopped) return
-      scene.current = createPciLogoScene(el, {still:paused()})
-      setLive(true)
+      scene.current = createPciLogoScene(el, {still:paused(), light:lightDevice(), onReady:() => setLive(true)})
     }).catch(() => { /* WebGL unavailable: the vector logo stays */ })
     setPlayable(!paused())
     const sync = () => { scene.current?.hold(paused()); setPlayable(!paused()) }

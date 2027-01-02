@@ -17,4 +17,5 @@ minimumReleaseAgeExclude:
 overrides:
   'dompurify@<3.5.0': ^3.5.0
   'domutils@>=4.0.0 <4.1.0': ^4.1.0
+  'js-yaml@>=4.0.0 <4.3.3': ^4.3.3
   'ws@>=8.0.0 <8.23.0': ^8.23.0

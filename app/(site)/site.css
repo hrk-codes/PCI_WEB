@@ -46,10 +46,9 @@ details[open]>summary .menu-chevron{transform:translateY(2px) rotate(225deg)}
 .brand-mark{transition:transform .25s ease,box-shadow .25s ease}
 .brand-mark-live{position:relative;width:max(56px,3.0435rem);height:max(52px,2.8261rem);padding:0;background:#fff;border:1px solid #ffffffcc;box-shadow:0 1px max(4px,0.2174rem) #00000012}
 .brand-mark-live>img{position:absolute;inset:0;margin:auto;width:92%;height:auto;transition:opacity .2s}
-.header-logo-canvas{position:absolute;inset:0;pointer-events:none}
-.header-logo-canvas canvas{display:block;width:100%;height:100%;opacity:0}
-.header-logo-canvas[data-ready=yes] canvas{opacity:1}
-.brand-mark-live:has([data-ready=yes])>img{opacity:0}
+.brand-mark-live>.header-logo-drawing{inset:0;width:100%;height:100%;opacity:0}
+.brand-mark-live[data-drawing=yes]>.header-logo-drawing{opacity:1}
+.brand-mark-live[data-drawing=yes]>img:first-child{opacity:0}
 .site-head .brand:is(:hover,:focus-visible) .brand-mark-live{box-shadow:0 0 max(15px,0.8152rem) #ff8b0159,0 0 max(24px,1.3043rem) #2196f333;border-color:#ffb77988}
 .site-head .brand:hover .brand-mark.brand-mark-live{animation:none;transform:none}
 [data-pci-motion=paused] .site-head .brand:hover .brand-mark{animation:none}

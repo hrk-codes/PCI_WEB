@@ -18,5 +18,19 @@
   "/2024/03/16/received-order-from-rvnl/": "/blog/",
   "/blog/received-order-from-rvnl/": "/blog/",
   "/2024/03/16/first-order-of-eco-panther-conductor/": "/blog/first-order-of-eco-panther-conductor/",
-  "/wp-content/uploads/2025/06/Catalogue.pdf": "/media/catalogue.pdf"
+  "/wp-content/uploads/2025/06/Catalogue.pdf": "/media/catalogue.pdf",
+  "/epc/": "/about-us/",
+  "/news-bckup/": "/blog/",
+  "/category/comapny-update/": "/blog/",
+  "/category/uncategorized/": "/blog/",
+  "/product-back/": "/products/",
+  "/gallery/works/": "/gallery/",
+  "/gallery/iso-cert/": "/certificates/",
+  "/gallery/seb/": "/clients/",
+  "/gallery/psu/": "/clients/",
+  "/gallery/renewable/": "/clients/",
+  "/gallery/international/": "/clients/",
+  "/com/": "/",
+  "/sample-page/": "/",
+  "/visualizer/visualization/": "/"
 }

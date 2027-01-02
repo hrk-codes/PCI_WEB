@@ -44,7 +44,7 @@ try {
     }
   }
   assert.deepEqual(specifications['al-59'][0].rows[0].slice(-3), ['0.943', '120', '142'], 'AL-59 resistance and current columns remain separate')
-  assert.deepEqual(specifications['eco-panther'][0].rows[2].slice(5, 10), ['22', '973', '81.95', '0.08', '698'], 'ECO Panther 353 matches catalogue page 15')
+  assert.deepEqual(specifications['eco-panther'][0].rows[2].slice(5, 10), ['22', '973', '81.95', '0.0846', '698'], 'ECO Panther 353 matches catalogue page 15')
 
   for (const product of catalogue) {
     const page = await open(product.slug)

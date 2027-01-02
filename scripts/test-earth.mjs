@@ -16,7 +16,7 @@ function contains([lon,lat],ring){let value=false;for(let i=0,j=ring.length-1;i<
 for(const state of [reachHub,...reachStates]){
   assert.ok(geo.india.some(poly=>contains([state.lon,state.lat],poly[0])&&!poly.slice(1).some(r=>contains([state.lon,state.lat],r))),state.name+' is inside India geometry')
 }
-const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe'})
+const browser=await chromium.launch({args:['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'], executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe'})
 const url=process.env.PCI_BROWSER_URL||'http://127.0.0.1:3000/'
 const errors=[]
 await mkdir('test-results',{recursive:true})
@@ -24,7 +24,7 @@ async function open(options={}){
   const page=await browser.newPage({viewport:{width:1440,height:1000},...options})
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{if(r.url().startsWith(url)&&r.status()>=400&&['image','script','stylesheet','document'].includes(r.request().resourceType()))errors.push(r.status()+' '+r.url())})
-  await page.goto(url,{waitUntil:'networkidle'})
+  await page.goto(url,{waitUntil:'load'})
   await page.evaluate(()=>window.scrollTo({top:scrollY+document.querySelector('.reach-earth').getBoundingClientRect().top-110,behavior:'instant'}))
   return page
 }
@@ -163,7 +163,7 @@ try{
   await reduced.close()
   const saved=await browser.newPage({viewport:{width:1440,height:1000}})
   await saved.addInitScript(()=>localStorage.setItem('pci-pause-motion','yes'))
-  await saved.goto(url,{waitUntil:'networkidle'});await saved.locator('.earth-explorer').scrollIntoViewIfNeeded();await ready(saved)
+  await saved.goto(url,{waitUntil:'load'});await saved.locator('.earth-explorer').scrollIntoViewIfNeeded();await ready(saved)
   assert.equal(await saved.getByRole('button',{name:'Resume rotation'}).isDisabled(),true)
   await saved.close()
   const noJS=await open({javaScriptEnabled:false})

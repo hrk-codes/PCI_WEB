@@ -10,6 +10,7 @@ import { Ambient } from '@/components/ambient'
 import { AboutCable } from '@/components/about-cable'
 import { Reach } from '@/components/reach'
 import { ProductFilm } from '@/components/product-film'
+import { youtubeChannel } from '@/content/videos'
 import { catalogue, company, edited, shareImage, siteUrl, structured } from '@/lib/content'
 
 // Prerendered and served ready-made; CMS edits refresh it at once (site-content hook in payload.config.ts).
@@ -21,6 +22,7 @@ export default async function Home() {
   const organization = {
     '@type': 'Organization', '@id': siteUrl + '/#organization', name: company, alternateName: 'PCI Cables',
     url: siteUrl + '/', logo: siteUrl + '/media/brand/pci-logo-512.png', image: siteUrl + shareImage.url,
+    sameAs: [youtubeChannel],
     foundingDate: '2013', email: 'info@pcicablesindustries.com', telephone: '+919990301351',
     contactPoint: ['+919990301351', '+919062207003'].map(telephone => ({
       '@type': 'ContactPoint', contactType: 'sales', telephone, email: 'info@pcicablesindustries.com',

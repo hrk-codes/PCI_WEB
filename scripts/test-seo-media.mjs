@@ -10,13 +10,13 @@ for (const name of ['landscape','portrait']) {
     assert.match(res.headers.get('cache-control'),/immutable/)
   }
 }
-const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || (process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined)})
+const browser=await chromium.launch({args:['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'], executablePath:process.env.CHROME_PATH || (process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined)})
 try {
   const page=await browser.newPage({viewport:{width:1366,height:768}})
   page.setDefaultTimeout(20000)
   await page.goto(base)
   await page.waitForFunction(()=>document.querySelector('.hero-film-video').currentTime>0)
-  await page.locator('.header-logo-canvas canvas').first().waitFor()
+  await page.locator('.brand-mark-live[data-drawing=yes]').first().waitFor()
   async function changes(selector){
     const target=page.locator(selector).first()
     await target.waitFor()
@@ -24,9 +24,10 @@ try {
     await page.waitForTimeout(1200)
     assert.ok(!initial.equals(await target.screenshot()),selector+' should animate')
   }
-  await changes('.header-logo-canvas')
-  await page.locator('.about-cable').evaluate(el=>window.scrollTo({top:el.offsetTop-105,behavior:'instant'}))
-  await page.locator('.cable-webgl canvas').first().waitFor()
+  await changes('.brand-mark-live')
+  await page.locator('.about-cable').evaluate(el=>window.scrollTo({top:el.offsetTop-105+(el.offsetHeight-innerHeight)*.55,behavior:'instant'}))
+  // Live once scrolling has rested; the current then runs through the cables.
+  await page.locator('.cable-webgl canvas[data-pulse=running]').first().waitFor()
   await changes('.cable-webgl')
   await page.goto(base+'/products/acsr/')
   await page.getByRole('button',{name:'Rotate product right'}).click()

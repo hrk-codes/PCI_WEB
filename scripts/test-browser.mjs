@@ -9,7 +9,7 @@ const url = process.env.PCI_BROWSER_URL || 'http://127.0.0.1:3000'
 const paths = [process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].filter(Boolean)
 let executablePath
 for (const path of paths) { try { await access(path); executablePath = path; break } catch {} }
-const browser = await chromium.launch({ headless:true, executablePath })
+const browser = await chromium.launch({args:['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'],  headless:true, executablePath })
 const browserErrors = []
 function track(page) {
   page.on('pageerror',error=>browserErrors.push(error.message))

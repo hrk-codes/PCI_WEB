@@ -267,3 +267,10 @@
 :global(html[data-pci-motion=paused]) .page * { animation: none !important; }
 :global(html[data-pci-motion=paused]) .rigCounter { --kn: 128; }
 :global(html[data-pci-motion=paused]) .rigCurve { stroke-dashoffset: 0; }
+
+/* Phones: labels stay readable without zooming. */
+@media (max-width: 620px) {
+  .rigHead, .rigFoot, .rig figcaption, .isoBody p, .bisFoot, .bisYear { font-size: .71rem; }
+  .isoSystem, .scope span { font-size: .69rem; letter-spacing: .06em; }
+  .isoZoom { font-size: .64rem; }
+}

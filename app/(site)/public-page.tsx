@@ -20,7 +20,7 @@ import { ElecramaStory, elecramaIntro, elecramaSlug, elecramaTitle } from '@/com
 import { EcoPantherStory, ecoPantherIntro, ecoPantherSlug, ecoPantherTitle } from '@/components/eco-panther-story'
 import pageCopy from '@/content/page-copy.json'
 import { productSearch } from '@/content/product-search'
-import { address, articles, catalogue, cleanHtml, company, edited, families, metaDescription, publicDocs, shareImage, siteUrl, structured } from '@/lib/content'
+import { address, articles, catalogue, cleanHtml, company, edited, families, metaDescription, publicDocs, shareImage, siteUrl, structured, videoSchema } from '@/lib/content'
 
 /**
  * Every public page except the homepage. The route files around it decide how each is served: most are prerendered
@@ -264,6 +264,7 @@ export async function PublicPage({ segments, filters = {} }: { segments: string[
     return <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured(breadcrumbs) }}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured(schema!) }}/>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: videoSchema() }}/>
       <ElecramaStory title={d.title} intro={d.summary} date={d.article.date} image={'/media/' + articleImages[elecramaSlug]}>
         {d.html ? <Rich html={d.html}/> : null}
       </ElecramaStory>
@@ -301,7 +302,7 @@ export async function PublicPage({ segments, filters = {} }: { segments: string[
   } else if (d.slug==='clients') {
     body = <ClientDirectory filters={filters}>{d.html ? <Rich html={d.html} /> : null}</ClientDirectory>
   } else if (d.slug==='blog') {
-    body = <BlogPage/>
+    body = <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: videoSchema() }}/><BlogPage/></>
   } else {
     body = <div className="reading"><Rich html={d.html}/></div>
   }

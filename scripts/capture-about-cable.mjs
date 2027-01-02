@@ -4,7 +4,7 @@ import sharp from 'sharp'
 import { chromium } from 'playwright-core'
 
 const url = process.env.PCI_BROWSER_URL || 'http://127.0.0.1:3000/'
-const browser = await chromium.launch({executablePath:process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'})
+const browser = await chromium.launch({args:['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'], executablePath:process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'})
 const poses = [['opening', .2], ['settled', 1]]
 try {
   const page = await browser.newPage({viewport:{width:1280,height:800}, deviceScaleFactor:1, reducedMotion:'reduce'})

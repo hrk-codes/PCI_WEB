@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { getImageProps } from 'next/image'
+import { whenSettled } from '@/lib/when-settled'
 import './hero.css'
 
 export const heroDefaults = {
@@ -17,15 +18,17 @@ const LANDSCAPE_FILM = 'landscape-v8'
 const PORTRAIT_FILM = 'portrait-v8'
 const FILM_RELEASE = `${LANDSCAPE_FILM}:${PORTRAIT_FILM}`
 // New filenames keep Next's image cache from showing the previous film during the first frame.
+/** Phones held upright get the tall film. Every other shape gets the wide one; hero.css keeps its subject in view. */
+const PHONE = '(orientation: portrait) and (max-width: 600px)'
 const filmAsset = (name: string) => `/media/pci-hero-film-${name}`
 
-/** Art-directed poster: landscape on wide screens, portrait on tall phones. It is the LCP image and the reduced-motion view. */
+/** The film's own first frame, so the picture comes to life without a visible change. Art-directed: landscape on wide screens, portrait on tall phones. It is the LCP image and the reduced-motion view. */
 function Poster() {
   const common = {alt:'', sizes:'100vw'}
-  const { props: { srcSet: wide } } = getImageProps({...common, width:1920, height:1080, src:filmAsset(`${LANDSCAPE_FILM}.webp`)})
-  const { props: { srcSet: tall, ...rest } } = getImageProps({...common, width:720, height:1280, src:filmAsset(`${PORTRAIT_FILM}.webp`)})
+  const { props: { srcSet: wide } } = getImageProps({...common, width:1920, height:1080, src:filmAsset(`${LANDSCAPE_FILM}-start.webp`)})
+  const { props: { srcSet: tall, ...rest } } = getImageProps({...common, width:720, height:1280, src:filmAsset(`${PORTRAIT_FILM}-start.webp`)})
   return <picture>
-    <source media="(orientation: portrait) and (max-width: 820px)" srcSet={tall}/>
+    <source media={PHONE} srcSet={tall}/>
     <source srcSet={wide}/>
     <img {...rest} alt="" className="hero-film-poster" fetchPriority="high" loading="eager"/>
   </picture>
@@ -46,19 +49,81 @@ export function HeroFilm({ copy }: { copy: Copy }) {
     el.dataset.film = 'poster'
     setPlaying(false)
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    let visible = true
-    // Data saver or a 2G connection: keep the poster and let the visitor choose to play the film.
+    let visible = true, struggling = false, ready = false, easing = 0
+    // Data saver or a 2G or 3G connection: keep the poster and let the visitor choose to play the film.
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-    const motionOff = () => reduced.matches || connection?.saveData || /2g/.test(connection?.effectiveType ?? '') || document.documentElement.dataset.pciMotion === 'paused'
+    const motionOff = () => struggling || reduced.matches || connection?.saveData || /[23]g/.test(connection?.effectiveType ?? '') || document.documentElement.dataset.pciMotion === 'paused'
     function update() {
       const allowed = choice.current === 'play' || (choice.current === 'auto' && !motionOff())
+      if (allowed && film!.preload !== 'auto') film!.preload = 'auto'
       if (allowed && visible && !document.hidden) {
+        // The film waits, buffered, until the page has finished loading: starting earlier made it catch.
+        if (!ready && choice.current !== 'play') return
         film!.play().catch(() => { /* Autoplay refused: the poster stays and the button offers Play. */ setPlaying(false) })
       } else film!.pause()
     }
     sync.current = update
-    const onPlaying = () => { setPlaying(true); el.dataset.film = 'playing' }
+    // From the still picture the camera gathers speed over a second and a half instead of setting off at full pace.
+    const gather = () => {
+      const from = performance.now()
+      const step = () => {
+        const p = Math.min(1, (performance.now() - from) / 1500)
+        film.playbackRate = .3 + .7 * p * p * (3 - 2 * p)
+        easing = p < 1 ? window.setTimeout(step, 80) : 0
+      }
+      clearTimeout(easing); step()
+    }
+    const show = (opening: boolean) => {
+      // The first frame is the still picture, so the two are exchanged at once. Anywhere else the film fades in.
+      film.style.transitionDuration = opening ? '0s' : ''
+      el.dataset.film = 'playing'
+      if (opening) gather()
+    }
+    // Starting a video decoder can hold an older computer for a second. The film therefore first runs behind the still
+    // picture until its frames arrive evenly, then goes back to the first frame and is shown.
+    let rehearsing = false
+    const rehearse = () => {
+      if (rehearsing) return
+      rehearsing = true
+      const from = performance.now()
+      let last = 0, even = 0
+      const frame = (now: number) => {
+        even = last && now - last < 50 ? even + 1 : 0; last = now
+        if (even < 8 && now - from < 3000) { film.requestVideoFrameCallback(frame); return }
+        film.playbackRate = .3
+        film.addEventListener('seeked', () => film.requestVideoFrameCallback(() => { rehearsing = false; show(true) }), {once:true})
+        film.currentTime = 0
+      }
+      film.requestVideoFrameCallback(frame)
+    }
+    const onPlaying = () => {
+      setPlaying(true)
+      if (el.dataset.film === 'playing') return
+      const opening = film.currentTime < .5
+      if (!film.requestVideoFrameCallback) show(opening)
+      else if (opening) rehearse()
+      else if (!rehearsing) film.requestVideoFrameCallback(() => show(false))
+    }
     const onPause = () => { setPlaying(false) }
+    // A computer that has to drop a third of the frames shows the still picture rather than a stuttering film.
+    const check = setInterval(() => {
+      if (film.paused || choice.current !== 'auto' || !film.getVideoPlaybackQuality) return
+      const { totalVideoFrames:total, droppedVideoFrames:dropped } = film.getVideoPlaybackQuality()
+      if (total < 90) return
+      clearInterval(check)
+      if (dropped / total > .34) { struggling = true; update(); el.dataset.film = 'poster' }
+    }, 1500)
+    // A browser picks the film once. When a window is narrowed or a phone is turned, pick again and carry on from there.
+    const phone = matchMedia(PHONE)
+    const reframe = () => {
+      if (!film.currentSrc) return
+      const at = film.currentTime
+      el.dataset.film = 'poster'
+      film.load()
+      film.addEventListener('loadedmetadata', () => { film.currentTime = at }, {once:true})
+      update()
+    }
+    phone.addEventListener('change', reframe)
     const observer = new IntersectionObserver(entries => { visible = entries[0].isIntersecting; update() }, {threshold:.05})
     const preference = new MutationObserver(() => { if (choice.current === 'auto') update() })
     film.addEventListener('playing', onPlaying); film.addEventListener('pause', onPause)
@@ -67,8 +132,16 @@ export function HeroFilm({ copy }: { copy: Copy }) {
     reduced.addEventListener('change', update)
     document.addEventListener('visibilitychange', update)
     update()
+    let buffering = 0
+    const begin = () => { if (ready) return; clearTimeout(buffering); ready = true; film.removeEventListener('canplaythrough', begin); update() }
+    const settled = whenSettled(() => {
+      if (film.readyState >= 4) return begin()
+      film.addEventListener('canplaythrough', begin)
+      buffering = window.setTimeout(begin, 3000)
+    })
     return () => {
-      observer.disconnect(); preference.disconnect()
+      settled(); clearTimeout(buffering); clearTimeout(easing); film.removeEventListener('canplaythrough', begin)
+      clearInterval(check); observer.disconnect(); preference.disconnect(); phone.removeEventListener('change', reframe)
       film.removeEventListener('playing', onPlaying); film.removeEventListener('pause', onPause)
       reduced.removeEventListener('change', update); document.removeEventListener('visibilitychange', update)
       film.pause()
@@ -88,8 +161,8 @@ export function HeroFilm({ copy }: { copy: Copy }) {
         // A source's error bubbles through React. Let the browser try the next codec first.
         if (event.target === event.currentTarget) setFailed(true)
       }}>
-        <source src={filmAsset(`${PORTRAIT_FILM}.mp4`)} type="video/mp4" media="(orientation: portrait) and (max-width: 820px)"/>
-        <source src={filmAsset(`${PORTRAIT_FILM}.webm`)} type="video/webm" media="(orientation: portrait) and (max-width: 820px)"/>
+        <source src={filmAsset(`${PORTRAIT_FILM}.mp4`)} type="video/mp4" media={PHONE}/>
+        <source src={filmAsset(`${PORTRAIT_FILM}.webm`)} type="video/webm" media={PHONE}/>
         <source src={filmAsset(`${LANDSCAPE_FILM}.mp4`)} type="video/mp4"/>
         <source src={filmAsset(`${LANDSCAPE_FILM}.webm`)} type="video/webm"/>
       </video>}

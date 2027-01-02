@@ -30,6 +30,7 @@ Merged reference-standard cells in the ECO table are repeated for their applicab
 - ACSR page 9 prints `713.18` for ZEBRA steel stranding and `118 50` for DOG total area. Page 10 has inconsistent German mass headings and values. Its column order is retained and the issue is identified in the table note.
 - The French ACSR table on page 12 prints `SL1` in code labels. These labels are retained.
 - ECO page 15 uses inconsistent spellings of the SS reference number and unusual voltage prefixes. The original strings appear in each expanded entry, with a source note. The ECO DOG row is identified as part of the wider ECO series.
+- ECO PANTHER 353 mm² DC resistance: the PDF prints 0.08 and PCI's 2024 post printed 0.846. The site shows 0.0846 Ω/km. With that value an IEEE 738 calculation at the printed conditions gives all three printed current ratings at one conductor temperature (95 °C): 393, 641 and 698 A.
 - PVC page 22 repeats the three-core heading while giving different cable dimensions. It is labelled “Additional three-core table” with the ambiguity stated explicitly. The repeated aluminium heading over the second current group is identified in the note. That group is presented with its adjacent copper resistance and material columns.
 - AAAC covered-conductor page 1 of `mvcc.pdf` prints `19.4.02` for the 33 kV, 241 mm² lay-up. Page 2 repeats a tensile-strength heading above a column measured in amperes. Its A unit and the corresponding 33 kV table identify that column as current capacity. Both issues are documented in the interface.
 

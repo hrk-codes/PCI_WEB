@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { graphicsContext, watchFrames } from '@/lib/device'
 import { reachHub, reachStates, reachExports, type ReachState } from '@/content/reach'
 
 export type EarthData={land:number[][][][];india:number[][][][]}
@@ -17,12 +18,14 @@ function ringContains(ring:number[][],lon:number,lat:number){
 }
 export function inIndia(data:EarthData,lat:number,lon:number){return data.india.some(poly=>ringContains(poly[0],lon,lat)&&!poly.slice(1).some(r=>ringContains(r,lon,lat)))}
 
-export function createEarthScene(host:HTMLElement,data:EarthData,initial:ReachState,callbacks:EarthCallbacks){
+export function createEarthScene(host:HTMLElement,data:EarthData,initial:ReachState,callbacks:EarthCallbacks,light=false){
   const canvas=document.createElement('canvas')
-  const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
+  const context=graphicsContext(canvas,{alpha:true,antialias:true,powerPreference:'low-power'})
   if(!context)return null
   const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0)
+  // Reading back compile reports makes the browser wait for the graphics card; only useful while developing.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
+  renderer.setPixelRatio(Math.min(devicePixelRatio,light?1.25:1.5));renderer.setClearColor(0,0)
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1
   const scene=new T.Scene(),root=new T.Group()
   scene.add(root,new T.AmbientLight(0x8ac0df,1.9))
@@ -137,15 +140,22 @@ export function createEarthScene(host:HTMLElement,data:EarthData,initial:ReachSt
     element.hidden=!show
     element.style.left=((screen.x+1)/2*host.clientWidth)+'px';element.style.top=((1-screen.y)/2*host.clientHeight)+'px'
   }
+  // A device that cannot keep the globe turning smoothly draws fewer pixels, then lets it rest until it is touched.
+  let calm=false,flowing=false
+  let watch=watchFrames(()=>{
+    renderer.setPixelRatio(1);resize()
+    watch=watchFrames(()=>{calm=true})
+  })
   function render(now:number){
     frame=0
     if(disposed||lost||!visible||document.hidden||!warm)return
+    watch(now,flowing);flowing=false
     const dt=Math.min((now-last)/1000,.05);last=now
     const moving=state.reduced||state.paused?1:ease((now-transitionStart)/1100)
     focus=transitionFrom+(targetFocus-transitionFrom)*moving
     if(moving<1){root.quaternion.slerpQuaternions(startQ,targetQ,moving)}
     else if(state.view==='world'){
-      if(!state.selected&&!state.paused&&!state.reduced&&!state.interacting&&!drag)angle+=dt*Math.PI*2/180
+      if(!calm&&!state.selected&&!state.paused&&!state.reduced&&!state.interacting&&!drag)angle+=dt*Math.PI*2/180
       root.quaternion.copy(worldOrientation())
     }else root.quaternion.copy(base)
     camera.position.z=3.25+(1.79-3.25)*focus;camera.lookAt(0,0,0)
@@ -190,9 +200,9 @@ export function createEarthScene(host:HTMLElement,data:EarthData,initial:ReachSt
     host.dataset.ready='yes';canvas.dataset.view=state.view;canvas.dataset.routes=String(domestic.filter(r=>r.line.visible).length);canvas.dataset.angle=angle.toFixed(5)
     canvas.dataset.focus=focus.toFixed(3)
     canvas.dataset.internationalRoutes=String(international.filter(r=>r.line.visible).length)
-    const rotating=state.view==='world'&&!state.selected&&!state.paused&&!state.reduced&&!state.interacting&&!drag
+    const rotating=!calm&&state.view==='world'&&!state.selected&&!state.paused&&!state.reduced&&!state.interacting&&!drag
     // Animates only while the globe is actually on screen (it is drawn a screen early, but never spins unseen).
-    if(onScreen&&(rotating||moving<1||(state.view==='india'&&!state.paused&&!state.reduced&&elapsed<(domestic.length-1)*.08+.75)))schedule()
+    if(onScreen&&(rotating||moving<1||(state.view==='india'&&!state.paused&&!state.reduced&&elapsed<(domestic.length-1)*.08+.75))){flowing=true;schedule()}
   }
   function schedule(){if(!frame&&!disposed)frame=requestAnimationFrame(render)}
   function update(next:ReachState){

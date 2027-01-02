@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import snapshot from '@/content/wordpress.json'
 import catalogue from '@/content/catalogue.json'
+import { videos } from '@/content/videos'
 import { currentSummary } from './stock-summary'
 
 export { snapshot, catalogue }
@@ -57,6 +58,17 @@ export const editedMany = async (slugs: string[]) => {
   return result
 }
 export const edited = cache(async (slug: string) => (await editedMany([slug])).get(slug) || null)
+
+/** Tells search engines about the videos a page shows, and that each one is also on YouTube. */
+export const videoSchema = () => structured({ '@graph': videos.map(video => {
+  const [minutes, seconds] = video.length.split(':').map(Number)
+  const id = video.youtube.split('/').pop()
+  return {
+    '@type': 'VideoObject', name: video.title, description: video.about, uploadDate: video.uploaded,
+    duration: `PT${minutes}M${seconds}S`, thumbnailUrl: siteUrl + video.poster, contentUrl: siteUrl + video.src,
+    embedUrl: 'https://www.youtube.com/embed/' + id, sameAs: video.youtube, publisher: { '@id': siteUrl + '/#organization' },
+  }
+}) })
 
 export function structured(value: Record<string, unknown>) {
   return JSON.stringify({ '@context': 'https://schema.org', ...value }).replace(/</g, '\\u003c')

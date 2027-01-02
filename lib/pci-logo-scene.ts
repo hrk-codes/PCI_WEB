@@ -1,5 +1,7 @@
 import * as T from 'three'
-import { createStudioEnvironment } from '@/lib/studio'
+import { graphicsContext } from '@/lib/device'
+import { createStudioEnvironment, prepareStudioEnvironment } from '@/lib/studio'
+import { scrollRest } from '@/lib/when-settled'
 import { LOGO_WIDTH, MARK_HEIGHT } from '@/lib/pci-logo-geometry'
 import { buildPciMark, ease, span } from '@/lib/pci-mark'
 
@@ -14,14 +16,20 @@ const INTRO_SECONDS = 4.7
 const HOLD_SECONDS = 9, REWIND_SECONDS = .9
 const GLINT_AT = INTRO_SECONDS + 4, GLINT_SECONDS = 1.3
 
-export function createPciLogoScene(host: HTMLElement, {still = false, compact = false}: {still?: boolean; compact?: boolean} = {}) {
+export function createPciLogoScene(host: HTMLElement, {still = false, compact = false, light = false, onReady}: {still?: boolean; compact?: boolean; light?: boolean; onReady?: () => void} = {}) {
   const holdSeconds = compact ? 1.6 : HOLD_SECONDS
   const rewindSeconds = compact ? .65 : REWIND_SECONDS
   const glintAt = compact ? INTRO_SECONDS + .3 : GLINT_AT
   const glintSeconds = compact ? .8 : GLINT_SECONDS
-  const renderer = new T.WebGLRenderer({antialias:true, alpha:true, powerPreference:compact ? 'low-power' : 'high-performance'})
+  const canvas = document.createElement('canvas')
+  const options = {antialias:true, alpha:true, preserveDrawingBuffer:compact}
+  const context = graphicsContext(canvas, {...options, powerPreference:'high-performance'})
+  if (!context) throw new Error('No graphics chip for the live mark.')
+  const renderer = new T.WebGLRenderer({canvas, context, ...options})
+  // Reading back compile reports makes the browser wait for the graphics card; only useful while developing.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
   // Render the small header mark at 4× resolution even on a 1× monitor, then downsample cleanly.
-  renderer.setPixelRatio(compact ? 4 : Math.min(devicePixelRatio || 1, 2))
+  renderer.setPixelRatio(compact ? 4 : Math.min(devicePixelRatio || 1, light ? 1.5 : 2))
   renderer.toneMapping = T.NeutralToneMapping
   renderer.toneMappingExposure = 1
   renderer.shadowMap.enabled = !compact
@@ -31,14 +39,13 @@ export function createPciLogoScene(host: HTMLElement, {still = false, compact = 
   host.appendChild(renderer.domElement)
 
   const scene = new T.Scene()
-  const env = createStudioEnvironment(renderer)
-  scene.environment = env.texture
+  let env: T.WebGLRenderTarget | null = null
   scene.environmentIntensity = .32
   const camera = new T.PerspectiveCamera(20, 1, 10, 2000)
   const key = new T.DirectionalLight(0xffffff, compact ? 1.8 : 2.4)
   key.position.set(-60, 90, 140)
   key.castShadow = !compact
-  key.shadow.mapSize.set(2048, 2048)
+  key.shadow.mapSize.set(light ? 1024 : 2048, light ? 1024 : 2048)
   key.shadow.radius = 9
   key.shadow.blurSamples = 16
   key.shadow.bias = -.0006
@@ -72,7 +79,7 @@ export function createPciLogoScene(host: HTMLElement, {still = false, compact = 
   // Timeline: the intro starts on the first frame the stage is on screen (not when the code loads), holds the
   // finished mark with one glint, then un-draws quickly and plays again. A click does the same at any time.
   let start: number | null = null, rewindFrom: number | null = null
-  let frame = 0, idle = 0, visible = false, disposed = false, lost = false
+  let frame = 0, idle = 0, visible = false, disposed = false, lost = false, prepared = false
 
   function fit() {
     const w = host.clientWidth || 1, h = host.clientHeight || 1
@@ -85,9 +92,21 @@ export function createPciLogoScene(host: HTMLElement, {still = false, compact = 
     camera.updateProjectionMatrix()
   }
 
+  /** The mark at `t` seconds into the drawing, with its light glint `sweep` of the way across. */
+  function draw(t: number, sweep: number) {
+    pose(Math.min(t, INTRO_SECONDS))
+    // The mark turns to face the visitor as it is drawn.
+    const settle = ease(span(t, 0, 3.4))
+    logo.rotation.set(.2 * (1 - settle), -.5 * (1 - settle), 0)
+    logo.position.z = -18 * (1 - settle)
+    glint.intensity = Math.sin(Math.PI * sweep) * (compact ? 180 : 900)
+    glint.position.set(-95 + 190 * sweep, 30 - 35 * sweep, 22)
+    renderer.render(scene, camera)
+  }
+
   function render(now: number) {
     frame = 0
-    if (disposed || lost || !visible || document.hidden) return
+    if (disposed || lost || !prepared || !visible || document.hidden) return
     if (start === null) {
       if (!visible) return
       start = now - (still ? INTRO_SECONDS * 1000 : 0)
@@ -99,19 +118,12 @@ export function createPciLogoScene(host: HTMLElement, {still = false, compact = 
       else { t = INTRO_SECONDS * (1 - ease(p)); rewinding = true }
     } else t = (now - start) / 1000
     if (still) t = Math.max(t, INTRO_SECONDS)
-    // Header and About use the same cable-drawing sequence. Only framing, lighting cost and rest time differ.
+    // The header plays a prepared picture of this same sequence (`compact`, see scripts/render-header-logo.mjs).
     const intro = rewinding || t < INTRO_SECONDS
-    pose(Math.min(t, INTRO_SECONDS))
-    // The mark turns to face the visitor as it is drawn.
-    const settle = ease(span(t, 0, 3.4))
-    logo.rotation.set(.2 * (1 - settle), -.5 * (1 - settle), 0)
-    logo.position.z = -18 * (1 - settle)
     // A light glint runs along the mark as the intro finishes, and once more while it rests.
     const sweep = still || rewinding ? 0 : t < INTRO_SECONDS ? span(t, 3.3, INTRO_SECONDS) : span(t, glintAt, glintAt + glintSeconds)
-    glint.intensity = Math.sin(Math.PI * sweep) * (compact ? 180 : 900)
-    glint.position.set(-95 + 190 * sweep, 30 - 35 * sweep, 22)
-    renderer.render(scene, camera)
-    host.dataset.ready = 'yes'
+    draw(t, sweep)
+    if (!host.dataset.ready) { host.dataset.ready = 'yes'; onReady?.() }
     host.dataset.phase = still ? 'still' : rewinding ? 'rewind' : intro ? 'intro' : 'rest'
     if (still || !visible) return
     if (!intro && t >= INTRO_SECONDS + holdSeconds) { rewindFrom = now; schedule(); return }
@@ -125,9 +137,6 @@ export function createPciLogoScene(host: HTMLElement, {still = false, compact = 
   }
   function schedule() { clearTimeout(idle); if (!frame && !disposed) frame = requestAnimationFrame(render) }
 
-  // Compile every material up front so the first drawn frame is the true start of the intro.
-  renderer.compile(scene, camera)
-  pose(0)
   const resize = new ResizeObserver(() => { fit(); if (start !== null) schedule() })
   resize.observe(host)
   const observer = new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); if (visible) schedule(); else { clearTimeout(idle); cancelAnimationFrame(frame); frame = 0 } })
@@ -139,12 +148,30 @@ export function createPciLogoScene(host: HTMLElement, {still = false, compact = 
   const contextRestored = () => { lost = false; fit(); schedule() }
   renderer.domElement.addEventListener('webglcontextlost', contextLost)
   renderer.domElement.addEventListener('webglcontextrestored', contextRestored)
+  // Everything is compiled up front, so the first drawn frame is the true start of the intro. On a page this happens
+  // in the background and in steps, with the vector mark in place until then: done at once it held phones for a second.
+  const applyEnvironment = (target: T.WebGLRenderTarget) => { env = target; scene.environment = target.texture }
+  pose(0)
+  if (compact) { applyEnvironment(createStudioEnvironment(renderer)); renderer.compile(scene, camera); prepared = true }
+  else void (async () => {
+    const gone = () => disposed || lost
+    const makeEnvironment = await prepareStudioEnvironment(renderer)
+    await scrollRest(); if (gone()) return
+    applyEnvironment(makeEnvironment())
+    await scrollRest(120); if (gone()) return
+    await renderer.compileAsync(scene, camera).catch(() => { /* compiled on the first frame instead */ })
+    await scrollRest(120); if (gone()) return
+    prepared = true
+    schedule()
+  })().catch(() => { /* The vector mark stays. */ })
 
   return {
     /** Un-draws and plays the drawing again (a click on the mark). */
     replay() { if (still || start === null || rewindFrom !== null) return; rewindFrom = performance.now(); schedule() },
     /** Shows the finished mark with no motion (reduced motion, or the site-wide pause); off resumes the cycle. */
     hold(on: boolean) { still = on; rewindFrom = null; if (start !== null) start = performance.now() - INTRO_SECONDS * 1000; schedule() },
+    /** One frame as a picture, for scripts/render-header-logo.mjs. */
+    capture(t: number, sweep: number) { fit(); draw(t, sweep); return renderer.domElement.toDataURL('image/png') },
     dispose() {
       disposed = true
       document.removeEventListener('visibilitychange', visibility)
@@ -152,7 +179,7 @@ export function createPciLogoScene(host: HTMLElement, {still = false, compact = 
       renderer.domElement.removeEventListener('webglcontextrestored', contextRestored)
       cancelAnimationFrame(frame); clearTimeout(idle); resize.disconnect(); observer.disconnect()
       mark.dispose(); backdrop.geometry.dispose()
-      ;(backdrop.material as T.Material).dispose(); env.dispose(); renderer.dispose()
+      ;(backdrop.material as T.Material).dispose(); env?.dispose(); renderer.dispose()
       renderer.domElement.remove()
     },
   }

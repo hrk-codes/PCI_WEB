@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { aboutTimeline, clamp } from '@/lib/about-timeline'
 import { createCableKit } from '@/lib/cable-models'
-import { createStudioEnvironment } from '@/lib/studio'
+import { graphicsContext, watchFrames } from '@/lib/device'
+import { prepareStudioEnvironment } from '@/lib/studio'
+import { scrollRest as idle } from '@/lib/when-settled'
 import { addCurrent, buildCopperCable, currentHalo, drawnMarks, helicalWire, legendShell, motes, pvcGrain, sparks, strandTip, zincSpangle } from '@/lib/cable-scene-fx'
 
 type Anchor = {name:string,object:T.Object3D,path?:SVGPathElement|null,dot?:SVGCircleElement|null,label?:HTMLElement|null,ax:number,ay:number,left:boolean,last:string}
@@ -11,11 +13,13 @@ type Anchor = {name:string,object:T.Object3D,path?:SVGPathElement|null,dot?:SVGC
  * The canvas must only ever be moved by CSS translate: anatomy leader lines are
  * drawn from projected 3D points into the same coordinate space as `.about-art`.
  */
-export function createCableScene(host: HTMLElement, section: HTMLElement) {
+export function createCableScene(host: HTMLElement, section: HTMLElement, light = false) {
   const canvas = document.createElement('canvas')
-  const context = canvas.getContext('webgl2', {alpha:true, antialias:true, powerPreference:'high-performance'})
+  const context = graphicsContext(canvas, {alpha:true, antialias:true, powerPreference:'high-performance'})
   if (!context) return () => {}
   const renderer = new T.WebGLRenderer({canvas, context, alpha:true, antialias:true})
+  // Reading back compile reports makes the browser wait for the graphics card; only useful while developing.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
   renderer.setClearColor(0x000000,0)
   renderer.toneMapping = T.NeutralToneMapping
   renderer.toneMappingExposure = 1
@@ -28,8 +32,8 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
   // Native resolution (antialiased) up to 2x on high-density screens, within a pixel budget. Supersampling standard
   // screens made the canvas 1.5x larger to composite every frame, which is what dropped frames while scrolling.
   // If the device cannot hold a smooth frame rate, `quality` steps down (see render).
-  let quality = Math.min(2,Math.max(devicePixelRatio,1))
-  const pixelBudget = 2.6e6
+  let quality = Math.min(light ? 1.25 : 2,Math.max(devicePixelRatio,1))
+  const pixelBudget = light ? 1.3e6 : 2.6e6
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(32,1,.1,50)
   const cameraHome = new T.Vector3(4,4.7,10)
@@ -37,14 +41,14 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
   // Camera distance for the opened cable and for the settled range (they need different widths).
   let openScale = 1, settledScale = 1
   // Product-photography reflections (strip softboxes), so metal and PVC catch real highlights.
-  const environment = createStudioEnvironment(renderer)
-  scene.environment = environment.texture
+  // They are made in the background; nothing is drawn until they are ready (see the end of this function).
+  let environment:T.WebGLRenderTarget|undefined
   scene.environmentIntensity = .9
   const key = new T.DirectionalLight(0xfff5e7,2.4)
   key.position.set(-4,6,6)
   // Soft shadows between the cables ground them as real objects.
   key.castShadow = true
-  key.shadow.mapSize.set(1024,1024)
+  key.shadow.mapSize.setScalar(light ? 512 : 1024)
   key.shadow.radius = 5
   key.shadow.bias = -.0008
   key.shadow.normalBias = .02
@@ -204,7 +208,10 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
   }
 
   let wantedQuality=0,restTimer=0
-  let visible=true,onScreen=false,frame=0,disposed=false,contextLost=false,sized=false,pending=true,warmed=false
+  let prepared=false,visible=true,onScreen=false,frame=0,disposed=false,contextLost=false,sized=false,pending=true,warmed=false
+  // A device that cannot keep up even with fewer pixels goes back to the prepared artwork, once scrolling rests.
+  let tooSlow=false,flowing=false
+  const watch=watchFrames(()=>{tooSlow=true;settleQuality()})
   let lastFrameAt=0,frameSum=0,frameCount=0
   let progress=Number(getComputedStyle(section).getPropertyValue('--story-progress')) || 0
   let px=0,py=0,cx=0,cy=0
@@ -244,6 +251,7 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
       }
     } else {frameSum=frameCount=0}
     lastFrameAt=now
+    watch(now,flowing);flowing=false
     if(!warmed){warmUp();calibrate()}
     const staticMode=section.dataset.mode!=='cinematic'
     const tl=aboutTimeline(progress)
@@ -297,7 +305,7 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
     const pulseState=looping?'running':'idle'
     if(canvas.dataset.pulse!==pulseState)canvas.dataset.pulse=pulseState
     // The current keeps flowing only while the section is actually on screen.
-    if((looping && onScreen) || Math.abs(px-cx)+Math.abs(py-cy)>.001) schedule()
+    if((looping && onScreen) || Math.abs(px-cx)+Math.abs(py-cy)>.001){flowing=true;schedule()}
   }
   /**
    * Compiles every shader and uploads every texture before the first visible frame. Without this, each part that
@@ -312,7 +320,7 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
     renderer.render(scene,camera)
     hidden.forEach(o=>{o.visible=false})
   }
-  function schedule(){if(!frame && visible && sized && !disposed && !contextLost && !document.hidden)frame=requestAnimationFrame(render)}
+  function schedule(){if(!frame && prepared && visible && sized && !disposed && !contextLost && !document.hidden)frame=requestAnimationFrame(render)}
   function request(){pending=true;schedule()}
   function suspend(){
     cancelAnimationFrame(frame);frame=0
@@ -367,7 +375,7 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
   // "Seen": more than a sliver of the canvas is on screen (the composition sits in its middle, the edges are empty).
   const seenNow=()=>{const r=host.getBoundingClientRect();return Math.min(r.bottom,innerHeight)-Math.max(r.top,0)>r.height*.15}
   function calibrate(){
-    if(calibrated||disposed||contextLost||!sized||seenNow())return
+    if(calibrated||!prepared||disposed||contextLost||!sized||seenNow())return
     calibrated=true
     const hidden:T.Object3D[]=[]
     scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true}})
@@ -377,31 +385,48 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
       if(disposed||contextLost||seenNow()){restore();request();return}
       renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera)
       if(!count)first=now
-      if(++count<=32){requestAnimationFrame(step);return}
+      const spent=now-first
+      // 32 frames take half a second at full speed. A slow device is measured on fewer, so the test never holds it up.
+      if(count++<32&&(spent<700||count<4)){requestAnimationFrame(step);return}
       restore()
-      const fps=1000/((now-first)/32)
+      const fps=1000/(spent/(count-1))
       canvas.dataset.benchFps=fps.toFixed(0)
+      if(fps<12){dispose();return}
       if(fps<55){quality=Math.max(.8,quality*Math.sqrt(fps/60)*.97);resize()}else request()
     }
     requestAnimationFrame(step)
   }
   function settleQuality(){
     clearTimeout(restTimer)
-    restTimer=window.setTimeout(()=>{if(wantedQuality&&!disposed){quality=wantedQuality;wantedQuality=0;resize()}},450)
+    restTimer=window.setTimeout(()=>{if(tooSlow){dispose();return}if(wantedQuality&&!disposed){quality=wantedQuality;wantedQuality=0;resize()}},450)
   }
   addEventListener('scroll',settleQuality,{passive:true})
   // Compile every shader in the background (parallel compile) and upload everything before the section is reached,
   // so the first visible frame is an ordinary one rather than a stall in the middle of a scroll.
-  const hidden:T.Object3D[]=[]
-  scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true}})
-  const compiling=renderer.compileAsync(scene,camera)
-  hidden.forEach(o=>{o.visible=false})
-  compiling.then(()=>{
-    if(disposed||contextLost||warmed)return
-    const warm=()=>{if(!disposed&&!contextLost&&!warmed&&sized){warmUp();calibrate();request()}}
-    if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:800});else warm()
-  }).catch(()=>{})
-  return ()=>{
+  // Each step waits for a pause in scrolling, so an older graphics card never holds the page for all of them at once.
+  const withAll=<R,>(task:()=>R)=>{
+    const hidden:T.Object3D[]=[]
+    scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true}})
+    try{return task()}finally{hidden.forEach(o=>{o.visible=false})}
+  }
+  ;(async()=>{
+    const makeEnvironment=await prepareStudioEnvironment(renderer)
+    if(disposed||contextLost)return
+    await idle();if(disposed||contextLost)return
+    environment=makeEnvironment();scene.environment=environment.texture
+    await idle();if(disposed||contextLost)return
+    await withAll(()=>renderer.compileAsync(scene,camera)).catch(()=>{})
+    await idle();if(disposed||contextLost)return
+    // Shadows first, with the camera turned away so only they are drawn.
+    const away=camera.clone();away.position.set(0,500,0);away.lookAt(0,1000,0);away.updateMatrixWorld()
+    withAll(()=>{renderer.shadowMap.needsUpdate=true;renderer.render(scene,away)})
+    await idle();if(disposed||contextLost)return
+    prepared=true
+    if(!warmed&&sized){warmUp();calibrate()}
+    request()
+  })().catch(()=>{/* The prepared artwork stays. */})
+  function dispose(){
+    if(disposed)return
     disposed=true;cancelAnimationFrame(frame);clearTimeout(restTimer);removeEventListener('scroll',settleQuality);resizeObserver.disconnect();intersection.disconnect();seen.disconnect();modeObserver.disconnect()
     section.removeEventListener('pci-cable-progress',onProgress)
     host.removeEventListener('pointermove',pointer);host.removeEventListener('pointerleave',leave)
@@ -411,7 +436,8 @@ export function createCableScene(host: HTMLElement, section: HTMLElement) {
     ;[grain,tubeMarks,spangle].forEach(t=>t.dispose())
     ;[bareAluminium,earthSteel,copper].forEach(m=>m.dispose())
     ;[powerLegend,bareHalo,earthHalo,bareSparks,copperSparks,dust].forEach(x=>x.dispose())
-    environment.dispose();renderer.dispose();canvas.remove();delete host.dataset.ready
+    environment?.dispose();renderer.dispose();canvas.remove();delete host.dataset.ready
     if(art)delete art.dataset.anchors
   }
+  return dispose
 }

@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import { createStudioEnvironment } from './studio'
+import { prepareStudioEnvironment } from './studio'
 import { buildConductor, conductorMaterials, constructions, type ConductorKind } from './conductor-models'
 import { createCableKit } from './cable-models'
 import { createPowerCoreGeometry, powerCoreStrands } from './power-cable-cores'
@@ -119,6 +119,8 @@ export function productModel(slug: string) {
 /** Render only on input, resize or visibility changes. No continuous animation or automatic rotation. */
 export function createProductViewer(canvas: HTMLCanvasElement, slug: string, onReady: (ready: boolean) => void) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
+  // Reading back compile reports makes the browser wait for the graphics card; only useful while developing.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5))
   renderer.setClearColor(0x000000, 0)
   renderer.toneMapping = T.NeutralToneMapping
@@ -129,7 +131,7 @@ export function createProductViewer(canvas: HTMLCanvasElement, slug: string, onR
   const packedPowerCable = slug === 'pvc-power-cable' || slug === 'lt-xlpe-cable'
   const aerialBunch = slug === 'aerial-bunched-cable'
   let orthographicEnd = false
-  let environment: ReturnType<typeof createStudioEnvironment> | null = null
+  let environment: T.WebGLRenderTarget | null = null
   // Poster capture (scripts/render-product-posters.mjs opens the page with ?poster=1) adds ambient occlusion
   // between strands and layers. The live viewer skips it to stay light.
   const poster = new URLSearchParams(location.search).has('poster')
@@ -232,7 +234,9 @@ export function createProductViewer(canvas: HTMLCanvasElement, slug: string, onR
   const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)))
   ;(async () => {
     await nextFrame(); if (disposed) return
-    environment = createStudioEnvironment(renderer)
+    const makeEnvironment = await prepareStudioEnvironment(renderer)
+    await nextFrame(); if (disposed) return
+    environment = makeEnvironment()
     scene.environment = environment.texture
     scene.environmentIntensity = .85
     await nextFrame(); if (disposed) return

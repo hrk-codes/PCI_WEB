@@ -1,37 +1,31 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { whenSettled } from '@/lib/when-settled'
 
-/** Decorative live mark inside the existing home link; the vector remains the static fallback. */
+/** The 3D mark drawing itself, prepared as one looping picture by scripts/render-header-logo.mjs. */
+const drawing = '/media/brand/pci-logo-drawing-v1.webp'
+
+/**
+ * Decorative moving mark inside the existing home link. The vector logo shows first, and stays when motion is paused,
+ * reduced, or the visitor saves data.
+ */
 export function HeaderLogo() {
-  const host = useRef<HTMLSpanElement>(null)
+  const [loaded, setLoaded] = useState(false)
+  const [moving, setMoving] = useState(false)
   useEffect(() => {
-    const element = host.current!
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    const paused = () => reduced.matches || document.documentElement.dataset.pciMotion === 'paused'
-    let stopped = false
-    let scene: { hold(on: boolean): void; dispose(): void } | undefined
-    // Built once the page has loaded, so it never delays a page; the vector mark shows until then and the intro
-    // starts on the scene's first frame.
-    const cancel = whenSettled(() => {
-      import('@/lib/pci-logo-scene').then(({ createPciLogoScene }) => {
-        if (!stopped) scene = createPciLogoScene(element, { still: paused(), compact: true })
-      }).catch(() => { /* Keep the vector when WebGL is unavailable. */ })
-    })
-    const sync = () => scene?.hold(paused())
+    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    const sync = () => setMoving(!saving && !reduced.matches && document.documentElement.dataset.pciMotion !== 'paused')
+    // Once the page has loaded, so it never delays a page.
+    const cancel = whenSettled(sync)
     const preference = new MutationObserver(sync)
     preference.observe(document.documentElement, { attributes: true, attributeFilter: ['data-pci-motion'] })
     reduced.addEventListener('change', sync)
-    const lost = () => { delete element.dataset.ready }
-    element.addEventListener('webglcontextlost', lost, true)
-    return () => {
-      stopped = true; cancel(); preference.disconnect(); reduced.removeEventListener('change', sync)
-      element.removeEventListener('webglcontextlost', lost, true); scene?.dispose()
-    }
+    return () => { cancel(); preference.disconnect(); reduced.removeEventListener('change', sync) }
   }, [])
-  return <span className="brand-mark brand-mark-live" aria-hidden="true">
+  return <span className="brand-mark brand-mark-live" data-drawing={moving && loaded ? 'yes' : undefined} aria-hidden="true">
     <img src="/media/brand/pci-logo-mark.svg" width={165} height={100} alt="" />
-    <span ref={host} className="header-logo-canvas" data-logo-animation="cable-draw-v3" />
+    {moving && <img className="header-logo-drawing" src={drawing} width={168} height={156} alt="" decoding="async" onLoad={() => setLoaded(true)}/>}
   </span>
 }

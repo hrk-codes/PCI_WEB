@@ -160,3 +160,8 @@
   .role { font-size: .6rem; letter-spacing: .06em; }
   .groupLine { display: block; margin-top: .3rem; font-size: .64rem; font-weight: 700; color: var(--muted); }
 }
+
+/* Phones: labels stay readable without zooming. */
+@media (max-width: 620px) {
+  .structure figcaption, .groupLine { font-size: .7rem; }
+}

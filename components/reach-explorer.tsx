@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import Image from 'next/image'
 import { reachHub, reachStates, reachExports, type ReachState } from '@/content/reach'
 import type { createEarthScene } from '@/lib/earth-scene'
+import { lightDevice } from '@/lib/device'
 import { whenScrollRests } from '@/lib/when-settled'
 import './reach.css'
 
@@ -126,7 +127,7 @@ export function ReachExplorer(){
           if(stopped)return
           const soon=()=>{const rect=element.getBoundingClientRect();return rect.top<innerHeight+120&&rect.bottom>-120}
           cancelRest=whenScrollRests(()=>{
-            try{if(!stopped)controller.current=module.createEarthScene(element,JSON.parse(text),latest.current,{india,hover:setPreview,select})}
+            try{if(!stopped)controller.current=module.createEarthScene(element,JSON.parse(text),latest.current,{india,hover:setPreview,select},lightDevice())}
             catch{/* Static geography and descriptive fallback text remain available. */}
           },soon)
         })

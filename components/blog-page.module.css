@@ -97,3 +97,8 @@ a.youtube:hover svg { transform: scale(1.1); }
 @media (max-width: 560px) {
   .videoRow { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Phones: labels stay readable without zooming. */
+@media (max-width: 620px) {
+  .flag, .when, .length, .legend { font-size: .71rem; }
+}

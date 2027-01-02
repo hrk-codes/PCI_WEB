@@ -131,3 +131,10 @@
 @media (prefers-reduced-motion: reduce) {
   .card, .model, .go, .stage::before { transition: none; }
 }
+
+/* Phones: labels stay readable without zooming. */
+@media (max-width: 620px) {
+  .count, .labelCount, .label small, .enquiry small { font-size: .7rem; letter-spacing: .09em; }
+  .badge, .caption { font-size: .66rem; letter-spacing: .06em; }
+  .highlight { font-size: .73rem; }
+}

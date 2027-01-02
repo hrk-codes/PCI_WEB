@@ -77,3 +77,8 @@
   .summary > div + div { padding-left: 0; border-left: 0; border-top: 1px solid #ffffff1a; }
 }
 @media (prefers-reduced-motion: reduce) { .fill, .fill em { transition: none !important; } }
+
+/* Phones: labels stay readable without zooming. */
+@media (max-width: 620px) {
+  .eyebrow { font-size: .7rem; }
+}

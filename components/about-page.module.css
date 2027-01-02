@@ -213,3 +213,8 @@
   .rangeCard, .rangeImage img { transition: none; }
 }
 :global([data-pci-motion=paused]) .heroLines path { animation: none; }
+
+/* Phones: labels stay readable without zooming. */
+@media (max-width: 620px) {
+  .count { font-size: .71rem; }
+}
