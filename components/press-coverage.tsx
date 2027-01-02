@@ -46,7 +46,7 @@ export function PressCoverage() {
         return <li key={item.pdf} className={styles.issue}>
           <a className={styles.desk} href={item.pdf} target="_blank" rel="noopener" aria-label={`Read the interview with ${item.name}, ${item.issue} (PDF${pdfSize ? `, ${pdfSize}` : ''})`}>
             <span className={styles.sheet}>
-              <Image src={item.sheet} alt="" width={820} height={1061} sizes="(max-width: 620px) 70vw, (max-width: 1000px) 30vw, 300px"/>
+              <Image src={item.sheet} alt="" width={820} height={1061} sizes="(max-width: 620px) 70vw, (max-width: 900px) 34vw, 25vw"/>
             </span>
             {i === 0 && <span className={styles.latest}>Latest</span>}
             <span className={styles.open} aria-hidden="true"><Arrow diagonal/></span>
