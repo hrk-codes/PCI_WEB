@@ -132,7 +132,7 @@ export function createProductViewer(canvas: HTMLCanvasElement, slug: string, onR
   const aerialBunch = slug === 'aerial-bunched-cable'
   let orthographicEnd = false
   let environment: T.WebGLRenderTarget | null = null
-  // Poster capture (scripts/render-product-posters.mjs opens the page with ?poster=1) adds ambient occlusion
+  // Poster capture (tools/render-product-posters.mjs opens the page with ?poster=1) adds ambient occlusion
   // between strands and layers. The live viewer skips it to stay light.
   const poster = new URLSearchParams(location.search).has('poster')
   let composer: EffectComposer | null = null, ao: GTAOPass | null = null

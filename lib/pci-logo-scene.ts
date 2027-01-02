@@ -118,7 +118,7 @@ export function createPciLogoScene(host: HTMLElement, {still = false, compact = 
       else { t = INTRO_SECONDS * (1 - ease(p)); rewinding = true }
     } else t = (now - start) / 1000
     if (still) t = Math.max(t, INTRO_SECONDS)
-    // The header plays a prepared picture of this same sequence (`compact`, see scripts/render-header-logo.mjs).
+    // The header plays a prepared picture of this same sequence (`compact`, see tools/render-header-logo.mjs).
     const intro = rewinding || t < INTRO_SECONDS
     // A light glint runs along the mark as the intro finishes, and once more while it rests.
     const sweep = still || rewinding ? 0 : t < INTRO_SECONDS ? span(t, 3.3, INTRO_SECONDS) : span(t, glintAt, glintAt + glintSeconds)
@@ -170,7 +170,7 @@ export function createPciLogoScene(host: HTMLElement, {still = false, compact = 
     replay() { if (still || start === null || rewindFrom !== null) return; rewindFrom = performance.now(); schedule() },
     /** Shows the finished mark with no motion (reduced motion, or the site-wide pause); off resumes the cycle. */
     hold(on: boolean) { still = on; rewindFrom = null; if (start !== null) start = performance.now() - INTRO_SECONDS * 1000; schedule() },
-    /** One frame as a picture, for scripts/render-header-logo.mjs. */
+    /** One frame as a picture, for tools/render-header-logo.mjs. */
     capture(t: number, sweep: number) { fit(); draw(t, sweep); return renderer.domElement.toDataURL('image/png') },
     dispose() {
       disposed = true

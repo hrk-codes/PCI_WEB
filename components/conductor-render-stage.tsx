@@ -6,7 +6,7 @@ import type { ConductorKind } from '@/lib/conductor-models'
 declare global { interface Window { __pciRenderConductor?: (kind: ConductorKind) => string } }
 
 /**
- * Studio stage for rendering the conductor product images (see scripts/render-conductors.mjs).
+ * Studio stage for rendering the conductor product images (see tools/render-conductors.mjs).
  * `?kind=acsr` previews one conductor; the render script calls `__pciRenderConductor(kind)` for each.
  */
 export function ConductorRenderStage() {

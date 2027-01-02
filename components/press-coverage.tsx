@@ -1,5 +1,3 @@
-import { statSync } from 'node:fs'
-import { join } from 'node:path'
 import Image from 'next/image'
 import { Arrow, Kicker } from './site'
 import styles from './press-coverage.module.css'
@@ -10,25 +8,21 @@ import styles from './press-coverage.module.css'
  */
 const issues = [
   {
-    issue: 'October–November 2025', volume: 'Vol. 15 · Issue 4', page: 6, pdf: '/media/2025-12-ep-info-oct-nov-2025-1.pdf', sheet: '/media/press/ep-info-oct-nov-2025.webp',
+    issue: 'October–November 2025', volume: 'Vol. 15 · Issue 4', page: 6, pdf: '/media/2025-12-ep-info-oct-nov-2025-1.pdf', pdfSize: '1.0 MB', sheet: '/media/press/ep-info-oct-nov-2025.webp',
     name: 'Ranjeet Kumar', role: 'AVP, Sales & Business Development', photo: '/media/leadership/ranjeet-kumar.webp',
     topics: ['₹275 crore turnover in 2024–25', 'Exports to Mozambique and the Philippines', 'MVCC and HTLS conductors'],
   },
   {
-    issue: 'February–March 2025', volume: 'Vol. 14 · Issue 6', page: 30, pdf: '/media/2025-12-ep-info-feb-mar-2025.pdf', sheet: '/media/press/ep-info-feb-mar-2025.webp',
+    issue: 'February–March 2025', volume: 'Vol. 14 · Issue 6', page: 30, pdf: '/media/2025-12-ep-info-feb-mar-2025.pdf', pdfSize: '0.5 MB', sheet: '/media/press/ep-info-feb-mar-2025.webp',
     name: 'Prakash Jha', role: 'Managing Director', photo: '/media/leadership/prakash-jha.webp',
     topics: ['Railway electrification order', 'Exports to Guinea and Liberia', 'Plans for a BSE listing'],
   },
   {
-    issue: 'October–November 2024', volume: 'Vol. 14 · Issue 5', page: 8, pdf: '/media/2025-12-ep-info-oct-nov-2024-1.pdf', sheet: '/media/press/ep-info-oct-nov-2024.webp',
+    issue: 'October–November 2024', volume: 'Vol. 14 · Issue 5', page: 8, pdf: '/media/2025-12-ep-info-oct-nov-2024-1.pdf', pdfSize: '0.8 MB', sheet: '/media/press/ep-info-oct-nov-2024.webp',
     name: 'Ranjeet Kumar', role: 'AVP, Sales & Business Development', photo: '/media/leadership/ranjeet-kumar.webp',
     topics: ['Demand from TBCB and RDSS projects', 'Orders booked for 2025–26', 'Plans for a BSE listing'],
   },
 ]
-
-function size(href: string) {
-  try { return `${(statSync(join(process.cwd(), 'public', href)).size / 1048576).toFixed(1)} MB` } catch { return '' }
-}
 
 export function PressCoverage() {
   return <div className={styles.press}>
@@ -42,9 +36,9 @@ export function PressCoverage() {
 
     <ol className={styles.issues}>
       {issues.map((item, i) => {
-        const pdfSize = size(item.pdf)
+        const { pdfSize } = item
         return <li key={item.pdf} className={styles.issue}>
-          <a className={styles.desk} href={item.pdf} target="_blank" rel="noopener" aria-label={`Read the interview with ${item.name}, ${item.issue} (PDF${pdfSize ? `, ${pdfSize}` : ''})`}>
+          <a className={styles.desk} href={item.pdf} target="_blank" rel="noopener" aria-label={`Read the interview with ${item.name}, ${item.issue} (PDF, ${pdfSize})`}>
             <span className={styles.sheet}>
               <Image src={item.sheet} alt="" width={820} height={1061} sizes="(max-width: 620px) 70vw, (max-width: 900px) 34vw, 25vw"/>
             </span>

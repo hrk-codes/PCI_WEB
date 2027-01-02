@@ -26,7 +26,7 @@ export default withPayload({
       headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
     }, {
       // The version is part of the filename. Bump it whenever the film or poster changes.
-      source: '/media/:file(pci-hero-film-[a-z]+-v[0-9]+[.][a-z0-9]+)',
+      source: '/media/:file(pci-hero-film-[a-z]+-v[0-9]+(?:-start)?[.][a-z0-9]+)',
       headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
     }, { source: '/:path*', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

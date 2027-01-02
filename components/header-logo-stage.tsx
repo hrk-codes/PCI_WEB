@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 
 declare global { interface Window { __pciLogoFrame?: (seconds: number, glint: number) => string } }
 
-/** Draws single frames of the compact 3D mark for scripts/render-header-logo.mjs. Local work only. */
+/** Draws single frames of the compact 3D mark for tools/render-header-logo.mjs. Local work only. */
 export function HeaderLogoStage() {
   const host = useRef<HTMLDivElement>(null)
   useEffect(() => {

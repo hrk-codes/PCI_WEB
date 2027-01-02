@@ -13,7 +13,7 @@ import { createBrandShot } from '@/lib/hero-film/brand-shot'
 import { screenUv, type Shot } from '@/lib/hero-film/studio-set'
 
 /**
- * The homepage opening film "Dawn to current", rendered offline to video (scripts/render-hero-film.mjs). Original 3D,
+ * The homepage opening film "Dawn to current", rendered offline to video (tools/render-hero-film.mjs). Original 3D,
  * nine shots in 32.5 s:
  *  0–4     dawn aerial over misty plains and a transmission line
  *  4–7.5   an engineering scan sweeps up a lattice tower

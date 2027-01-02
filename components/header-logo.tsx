@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { whenSettled } from '@/lib/when-settled'
 
-/** The 3D mark drawing itself, prepared as one looping picture by scripts/render-header-logo.mjs. */
+/** The 3D mark drawing itself, prepared as one looping picture by tools/render-header-logo.mjs. */
 const drawing = '/media/brand/pci-logo-drawing-v1.webp'
 
 /**
